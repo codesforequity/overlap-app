@@ -194,10 +194,16 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
   <!-- 3. QUICK PAGE -->
   <section class="screen" id="scr-quiz">
     <h2>One quick page</h2>
-    <label class="lbl">I'm a</label>
+    <label class="lbl">I am</label>
     <div class="tiles" id="gtiles">
-      <button class="tile" data-g="woman">Woman<small>meeting men</small></button>
-      <button class="tile" data-g="man">Man<small>meeting women</small></button>
+      <button class="tile" data-g="woman">Woman</button>
+      <button class="tile" data-g="man">Man</button>
+    </div>
+    <label class="lbl">Interested in</label>
+    <div class="tiles" id="itiles">
+      <button class="tile" data-i="men">Men</button>
+      <button class="tile" data-i="women">Women</button>
+      <button class="tile" data-i="both">Both</button>
     </div>
     <label class="lbl">Tonight, I'm here to…</label>
     <div id="mcopts">
@@ -321,7 +327,7 @@ var sb=null, user=null, profile=null, token=null, sessionId=null, venueName='The
 var people=[], byId={}, urlCache={}, passed={}, metMe={}, metThem={};
 var roomTimer=null, verifyTimer=null, chatTimer=null, chatMatchId=null, chatSig='';
 var photoFile=null, queueMode='verify', errAt=0, termsReturn='home';
-var draft={gender:null, mc:null, tot:null, dob:null};
+var draft={gender:null, interested:null, mc:null, tot:null, dob:null};
 
 function $(s){return document.querySelector(s)}
 /* Instagram glyph (rounded-square camera outline) — replaces the generic
@@ -437,10 +443,12 @@ function dobContinue(){
 /* ---------- quick page ---------- */
 function syncQuiz(){
   if(draft.gender!=='woman'&&draft.gender!=='man')draft.gender=null; /* gender is Man/Woman only; clear stale saved drafts */
+  if(draft.interested!=='men'&&draft.interested!=='women'&&draft.interested!=='both')draft.interested=null;
   document.querySelectorAll('#gtiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.g===draft.gender))});
+  document.querySelectorAll('#itiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.i===draft.interested))});
   document.querySelectorAll('#mcopts .opt').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.mc===draft.mc))});
   document.querySelectorAll('[data-tot]').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.tot===draft.tot))});
-  $('#btn-quiz').disabled=!(draft.gender&&draft.mc&&draft.tot);
+  $('#btn-quiz').disabled=!(draft.gender&&draft.interested&&draft.mc&&draft.tot);
 }
 
 /* ---------- profile save ---------- */
@@ -491,6 +499,7 @@ function editProfile(){
   if(!profile){toast('Still loading your profile…');return}
   draft.dob=profile.date_of_birth||draft.dob;
   if(profile.gender==='woman'||profile.gender==='man')draft.gender=profile.gender;
+  if(profile.interested_in==='men'||profile.interested_in==='women'||profile.interested_in==='both')draft.interested=profile.interested_in;
   if(Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
     if(p&&p.q==='Tonight, I’m here to…')draft.mc=p.a;
   });
@@ -500,8 +509,8 @@ function editProfile(){
   $('#pname').value=profile.display_name||'';
   $('#pig').value=profile.instagram_username||'';
   $('#btn-save').textContent='Save profile';
-  prepProfileEditor();
-  show('profile');
+  syncQuiz();
+  show('quiz'); /* the editor walks the same steps as setup: I am / Interested in / tonight / this-or-that, then the profile page (Next runs prepProfileEditor) */
 }
 function syncPhotos(uid){
   var finals=[],chain=Promise.resolve();
@@ -546,6 +555,7 @@ function saveProfile(btn){
   btn.disabled=true;btn.textContent='Saving…';
   var uid=user.id,failed=false;
   var row={display_name:name.slice(0,60),date_of_birth:draft.dob,gender:draft.gender,
+    interested_in:draft.interested,
     this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
     profile_completed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
   if(handle)row.instagram_username=handle;
@@ -1035,6 +1045,7 @@ $('#btn-intro2').addEventListener('click',function(){show('intro3')});
 $('#lnk-terms-profile').addEventListener('click',function(e){e.preventDefault();termsReturn='profile';show('terms')});
 $('#btn-terms-back').addEventListener('click',function(){show(termsReturn)});
 $('#gtiles').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;draft.gender=b.dataset.g;saveDraft();syncQuiz()});
+$('#itiles').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;draft.interested=b.dataset.i;saveDraft();syncQuiz()});
 $('#mcopts').addEventListener('click',function(e){var b=e.target.closest('[data-mc]');if(!b)return;draft.mc=b.dataset.mc;saveDraft();syncQuiz()});
 document.querySelectorAll('[data-tot]').forEach(function(t){t.addEventListener('click',function(){draft.tot=t.dataset.tot;saveDraft();syncQuiz()})});
 $('#photoin').addEventListener('change',function(){
