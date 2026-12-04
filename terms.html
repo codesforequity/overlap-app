@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terms of Service — Overlap</title>
+<meta name="description" content="The terms for using Overlap: 18+, community rules, zero tolerance for objectionable content, report and block, and the basics.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:dark;
+  --black:#000000;
+  --ink:#0A0A0F;
+  --hair:rgba(255,255,255,.14);
+  --body:#C9C6D6;
+  --muted:#8E8AA3;
+  --violet:#7B61FF;
+  --sunset:linear-gradient(45deg,#1D1670 0%,#6B2BD9 22%,#C2247F 48%,#F0383F 72%,#FF7A2F 88%,#FFB347 100%);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,"Arial Black",Arial,sans-serif;
+  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--black)}
+body{background:var(--black);color:var(--body);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{background:var(--violet);color:#000}
+:focus{outline:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+img,svg{display:block}
+a{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media (min-width:1024px){.wrap{padding-left:64px;padding-right:64px}body{font-size:18px}}
+.display{font-family:var(--display);font-weight:900;text-transform:uppercase;text-wrap:balance;font-synthesis:none;color:#fff}
+.kicker{font-weight:800;font-size:12px;letter-spacing:.24em;text-transform:uppercase;line-height:1.2;color:var(--violet)}
+.h1{font-size:clamp(38px,9vw,60px);letter-spacing:-.03em;line-height:.95}
+.meta{font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.4;color:var(--muted)}
+.lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.lockup .wordmark{font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.08em;color:#fff}
+.mark{flex:none}
+
+/* ---------- site header ---------- */
+.site-head{background:var(--black);border-bottom:1px solid var(--hair)}
+.head-flex{display:flex;align-items:center;padding-top:16px;padding-bottom:16px}
+.head-nav{margin-left:auto;display:flex;align-items:center;gap:22px}
+.head-nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:10px 0;white-space:nowrap}
+.head-nav a:hover{color:var(--violet)}
+@media (max-width:480px){.head-nav{gap:15px}.head-nav a{font-size:11px;letter-spacing:.12em}}
+
+/* ---------- legal prose ---------- */
+.legal{max-width:760px;padding-top:64px;padding-bottom:88px}
+@media (min-width:1024px){.legal{padding-top:88px;padding-bottom:120px}}
+.legal .kicker{margin-bottom:18px}
+.legal .updated{margin-top:16px}
+.legal h2{font-family:var(--text);font-weight:800;font-size:19px;color:#fff;margin-top:40px;margin-bottom:10px;letter-spacing:.01em}
+.legal p{margin-top:10px}
+.legal ul{margin-top:10px;padding-left:22px}
+.legal li{margin-top:6px}
+.legal a{color:#fff}
+.legal strong{color:#fff}
+
+/* ---------- footer ---------- */
+footer{background:var(--black);padding-top:56px;padding-bottom:40px;border-top:1px solid var(--hair)}
+@media (min-width:1024px){footer{padding-top:72px;padding-bottom:48px}}
+.foot-lines{margin-top:30px;display:flex;flex-direction:column;gap:6px}
+.foot-lines .meta{color:var(--muted)}
+.ig-link{color:var(--violet);text-decoration:none;font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase;display:inline-block;padding:12px 0}
+.ig-link:hover{text-decoration:underline}
+.foot-legal a{color:var(--body);text-decoration:none}
+.foot-legal a:hover{color:#fff;text-decoration:underline}
+@media (min-width:1024px){
+  .foot-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+  .foot-lines{margin-top:0;text-align:right;align-items:flex-end}
+}
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs: sunset gradient + lens clip -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="sunset" gradientUnits="userSpaceOnUse" x1="44" y1="64" x2="68" y2="8">
+      <stop offset="0" stop-color="#1D1670"/><stop offset=".22" stop-color="#6B2BD9"/>
+      <stop offset=".48" stop-color="#C2247F"/><stop offset=".72" stop-color="#F0383F"/>
+      <stop offset=".88" stop-color="#FF7A2F"/><stop offset="1" stop-color="#FFB347"/>
+    </linearGradient>
+    <clipPath id="lensClip"><circle cx="40" cy="36" r="28"/></clipPath>
+  </defs>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header class="site-head">
+  <div class="wrap head-flex">
+    <a class="lockup" href="landing.html" aria-label="Overlap — home">
+      <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
+        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+      </svg>
+      <span class="wordmark">OVERLAP</span>
+    </a>
+    <nav class="head-nav">
+      <a href="index.html">The Room</a>
+      <a href="bars.html">For Bars</a>
+      <a href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= TERMS ================= -->
+<main class="wrap">
+  <div class="legal">
+    <p class="kicker">Legal</p>
+    <h1 class="display h1">Terms of Service</h1>
+    <p class="meta updated">Last updated December 4, 2026</p>
+
+    <h2>18+ only</h2>
+    <p>Overlap is for adults. By creating an account you confirm you are at least 18 years old. If we learn someone is under 18, we remove the account.</p>
+
+    <h2>What Overlap is</h2>
+    <p>Overlap shows you who else is checked in at the same venue, right now, so you can meet in person. You check in by scanning the venue's QR code while a session is open. If you and another person wave at each other — a match — you can chat in the app and see each other's Instagram handles. Anything beyond that is up to you.</p>
+
+    <h2>Presence is temporary</h2>
+    <p>You are only visible while you are checked in. A check-in lasts up to 24 hours; leaving the room or the check-in expiring removes you from it. Matches and chat stay between the two people involved.</p>
+
+    <h2>Community rules</h2>
+    <p>Be yourself, and be decent. The following are not allowed on Overlap:</p>
+    <ul>
+      <li>Harassment, threats, hate speech, or bullying of any kind</li>
+      <li>Impersonation, fake profiles, or photos that aren't you</li>
+      <li>Spam, scams, or using Overlap to promote commercial services</li>
+      <li>Asking anyone for money or financial information</li>
+      <li>Breaking the law, or helping anyone else break it</li>
+    </ul>
+
+    <h2>Zero tolerance for objectionable content</h2>
+    <p>We have <strong>zero tolerance</strong> for objectionable content or abusive behavior — and absolutely zero tolerance for any sexual content involving minors, which we report to the authorities. Every profile has report and block controls. Reports are reviewed and acted on within 24 hours. Blocking someone removes them from your room and your matches immediately.</p>
+
+    <h2>Removal is our call</h2>
+    <p>We may remove any account, profile, photo, or content at our discretion, with or without notice — including for behavior at a venue that other guests or venue staff report to us. Venue staff may also ask anyone to leave the physical venue under their own policies.</p>
+
+    <h2>Safety</h2>
+    <p>Meet in the public areas of the venue, tell a friend where you are, and trust your instincts. Overlap does not run background checks on users, and we can't vouch for anyone you meet.</p>
+
+    <h2>The basics</h2>
+    <p>Overlap is provided as-is, without warranties of any kind. To the extent allowed by law, we are not liable for interactions between users, for anything that happens at a venue, or for indirect or incidental damages arising from using Overlap. If any part of these terms can't be enforced, the rest still applies.</p>
+
+    <h2>Changes and contact</h2>
+    <p>We may update these terms; the current version will always live on this page. Questions: <a href="mailto:info@overlapboston.com">info@overlapboston.com</a>.</p>
+  </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer id="siteFooter">
+  <div class="wrap foot-flex">
+    <a class="lockup" href="landing.html" aria-label="Overlap — back to top">
+      <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
+        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+      </svg>
+      <span class="wordmark">OVERLAP</span>
+    </a>
+    <div class="foot-lines">
+      <a class="ig-link" href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Follow the room @overlapboston</a>
+      <p class="meta foot-legal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="bars.html">For Bars</a> · <a href="mailto:info@overlapboston.com">info@overlapboston.com</a></p>
+      <p class="meta">18+ only. Be good to each other.</p>
+      <p class="meta">© 2026 Overlap IRL. Made in Boston.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

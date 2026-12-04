@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Overlap — See Who's Here.</title>
-<meta name="description" content="Overlap is Tinder, but in real life. Scan the QR at the bar, see who's single in the room right now, wave, match, and say hi. First room: The Point, Boston.">
+<meta name="description" content="Overlap is Tinder, but in real life. Scan the QR at the bar, see who's single in the room right now, wave, match, and say hi. Now opening rooms in Boston — request your bar.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
 <script>
@@ -325,6 +325,37 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 @media (min-width:768px){.pill{display:none}}
 @media (max-width:767px){body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
 
+/* ---------- header nav ---------- */
+.head-nav{margin-left:auto;display:flex;align-items:center;gap:22px}
+.head-nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:10px 0;white-space:nowrap}
+.head-nav a:hover{color:var(--violet)}
+@media (max-width:480px){.head-nav{gap:15px}.head-nav a{font-size:11px;letter-spacing:.12em}}
+
+/* ---------- request-your-bar form ---------- */
+.req-lead{margin-top:24px;max-width:46ch;text-transform:uppercase;letter-spacing:.03em;font-size:15px;line-height:1.65;color:rgba(255,255,255,.92)}
+.bar-form{margin-top:44px;display:flex;flex-direction:column;gap:16px;max-width:560px;position:relative;z-index:1}
+.field{display:flex;flex-direction:column;gap:9px}
+.field span{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+.field input{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px 18px;color:#fff;font-family:var(--text);font-size:17px;width:100%;-webkit-appearance:none;appearance:none}
+.field input::placeholder{color:var(--muted)}
+.field input:focus{border-color:var(--violet)}
+.bar-submit{justify-content:space-between;width:100%;border:none;cursor:pointer}
+@media (min-width:1024px){
+  .bar-form{flex-direction:row;align-items:flex-end;max-width:860px}
+  .field{flex:1}
+  .bar-submit{width:auto;flex:none}
+  .bar-error{position:absolute;left:0;bottom:-32px}
+}
+.bar-error{color:#FF9A8A}
+.bar-error a{color:#FF9A8A}
+.bar-done{margin-top:44px;position:relative;z-index:1}
+.bar-done .lead{text-transform:uppercase;letter-spacing:.03em;font-size:16px;line-height:1.6;color:#fff;max-width:44ch}
+[hidden]{display:none!important}
+
+/* ---------- footer legal ---------- */
+.foot-legal a{color:var(--body);text-decoration:none}
+.foot-legal a:hover{color:#fff;text-decoration:underline}
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -370,6 +401,11 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         </svg>
         <span class="wordmark">OVERLAP</span>
       </a>
+      <div class="head-nav">
+        <a href="index.html">The Room</a>
+        <a href="bars.html">For Bars</a>
+        <a href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Instagram</a>
+      </div>
     </nav>
     <div class="hero-main">
       <div class="hero-grid">
@@ -390,7 +426,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
             <div class="notch"></div>
             <div class="room-head">
               <svg width="30" height="20" viewBox="0 0 112 72"><circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/><circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/><circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/></svg>
-              <span class="rn">THE POINT</span>
+              <span class="rn">THE ROOM</span>
               <span class="live"><span class="dot"></span>LIVE</span>
             </div>
             <div class="person"><span class="avatar av1"></span><span class="bars"><span class="bar" style="width:62%"></span><span class="bar short" style="width:38%"></span></span><span class="chip">Wave</span></div>
@@ -490,17 +526,28 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
   </div>
 </section>
 
-<!-- ================= VENUE ================= -->
-<section class="black pad-lg venue">
+<!-- ================= REQUEST YOUR BAR ================= -->
+<section class="black pad-lg venue" id="request">
   <div class="wrap">
     <div class="reveal">
-      <p class="kicker">First room</p>
-      <h2 class="display h2">Boston<br>starts here.</h2>
+      <p class="kicker">Request your bar</p>
+      <h2 class="display h2">Your bar<br>could be next.</h2>
+      <p class="lead req-lead">We're opening rooms bar by bar, starting in Boston. Tell us where you drink — the most-requested bars get Overlap first.</p>
     </div>
-    <p class="display venue-name reveal" style="--i:1">The Point</p>
-    <p class="venue-street reveal" style="--i:2">Hanover St, Boston</p>
-    <div class="reveal" style="--i:3">
-      <span class="status"><span class="dot"></span>Live tonight. QR at the bar.</span>
+    <form class="bar-form reveal" style="--i:1" id="barForm" data-source="landing" novalidate>
+      <label class="field"><span>Bar name</span>
+        <input id="barName" name="bar_name" type="text" autocomplete="off" placeholder="Your favorite bar" required>
+      </label>
+      <label class="field"><span>City</span>
+        <input id="barCity" name="city" type="text" autocomplete="address-level2" placeholder="Boston" required>
+      </label>
+      <button class="cta bar-submit" type="submit" id="barSubmit">Request this bar
+        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <p class="meta bar-error" id="barError" hidden>That didn't go through — try again, or email <a href="mailto:info@overlapboston.com">info@overlapboston.com</a>.</p>
+    </form>
+    <div class="bar-done reveal" id="barDone" hidden>
+      <p class="lead">You're on the list — we'll bring Overlap to <span data-city>your city</span> bars soon.</p>
     </div>
   </div>
   <svg class="venue-mark" viewBox="0 0 112 72" aria-hidden="true">
@@ -521,7 +568,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       </svg>
     </div>
     <h2 class="display h2 reveal" style="--i:1">Boston,<br>your move.</h2>
-    <p class="lead reveal" style="--i:2">Your person isn't on your phone. They're at The Point.</p>
+    <p class="lead reveal" style="--i:2">Your person isn't on your phone. They're in the room.</p>
     <div class="reveal" style="--i:3">
       <a class="cta" href="index.html">Make your move
         <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
@@ -543,8 +590,9 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     </a>
     <div class="foot-lines">
       <a class="ig-link" href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Follow the room @overlapboston</a>
+      <p class="meta foot-legal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="bars.html">For Bars</a> · <a href="mailto:info@overlapboston.com">info@overlapboston.com</a></p>
       <p class="meta">18+ only. Be good to each other.</p>
-      <p class="meta">© 2026 Overlap. Made in Boston.</p>
+      <p class="meta">© 2026 Overlap IRL. Made in Boston.</p>
     </div>
   </div>
 </footer>
@@ -615,6 +663,52 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       });
     }, { threshold: 0 }).observe(hero);
   }
+})();
+</script>
+<script>
+/* Request-your-bar form: posts bar name + city to Supabase (venue_requests).
+   Insert-only table — no read-back. No Prefer: return header on purpose:
+   asking PostgREST to return the row would trip the (intentionally absent)
+   select policy and fail an otherwise-good insert. */
+(function () {
+  var form = document.getElementById('barForm');
+  if (!form) return;
+  var SUPABASE_URL = 'https://kqlkldqdaqhvcqygngzt.supabase.co';
+  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var bar = document.getElementById('barName').value.trim();
+    var city = document.getElementById('barCity').value.trim();
+    var err = document.getElementById('barError');
+    if (!bar || !city) {
+      if (!bar) document.getElementById('barName').focus();
+      else document.getElementById('barCity').focus();
+      return;
+    }
+    var btn = document.getElementById('barSubmit');
+    btn.disabled = true;
+    if (err) err.hidden = true;
+    fetch(SUPABASE_URL + '/rest/v1/venue_requests', {
+      method: 'POST',
+      headers: {
+        'apikey': ANON_KEY,
+        'Authorization': 'Bearer ' + ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ bar_name: bar, city: city, source: form.getAttribute('data-source') || 'landing' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('insert failed: ' + r.status);
+      var done = document.getElementById('barDone');
+      var cityEl = done.querySelector('[data-city]');
+      if (cityEl) cityEl.textContent = city;
+      form.hidden = true;
+      done.hidden = false;
+      done.classList.add('is-in');
+    }).catch(function () {
+      btn.disabled = false;
+      if (err) err.hidden = false;
+    });
+  });
 })();
 </script>
 </body>

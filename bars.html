@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Bars — Overlap</title>
+<meta name="description" content="Got a venue you want to include? Overlap turns your room into the place singles actually meet — one QR, zero hardware, free launch kit. Request your venue.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  color-scheme:dark;
+  --black:#000000;
+  --card:#111116;
+  --ink:#0A0A0F;
+  --hair:rgba(255,255,255,.14);
+  --body:#C9C6D6;
+  --muted:#8E8AA3;
+  --violet:#7B61FF;
+  --sunset:linear-gradient(45deg,#1D1670 0%,#6B2BD9 22%,#C2247F 48%,#F0383F 72%,#FF7A2F 88%,#FFB347 100%);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,"Arial Black",Arial,sans-serif;
+  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--black);scroll-behavior:smooth}
+body{background:var(--black);color:var(--body);font-family:var(--text);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::selection{background:var(--violet);color:#000}
+:focus{outline:none}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+img,svg{display:block}
+a{-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
+@media (min-width:1024px){.wrap{padding-left:64px;padding-right:64px}body{font-size:18px}}
+.display{font-family:var(--display);font-weight:900;text-transform:uppercase;-webkit-text-stroke:.01em currentColor;text-wrap:balance;font-synthesis:none;hyphens:none;color:#fff}
+.kicker{font-family:var(--text);font-weight:800;font-size:12px;letter-spacing:.24em;text-transform:uppercase;line-height:1.2;color:var(--violet)}
+.kicker.on-grad{color:#fff}
+@media (min-width:1024px){.kicker{font-size:13px}}
+.h1{font-size:clamp(44px,11vw,76px);letter-spacing:-.04em;line-height:.9}
+@media (min-width:1024px){.h1{font-size:clamp(72px,7vw,112px)}}
+.h2{font-size:clamp(36px,10.5vw,60px);letter-spacing:-.035em;line-height:.92}
+@media (min-width:1024px){.h2{font-size:clamp(64px,6.5vw,104px)}}
+.h3{font-size:24px;letter-spacing:-.02em;line-height:1}
+@media (min-width:1024px){.h3{font-size:28px}}
+.lead{font-size:19px;font-weight:500;line-height:1.45;color:var(--body)}
+@media (min-width:1024px){.lead{font-size:22px}}
+.meta{font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.4;color:var(--muted)}
+@media (min-width:1024px){.meta{font-size:14px}}
+.lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.lockup .wordmark{font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.08em;color:#fff}
+.mark{flex:none}
+.cta{display:inline-flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:999px;min-height:56px;padding:10px 10px 10px 28px;font-family:var(--text);font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;line-height:1;text-decoration:none;transition:transform 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms,filter 200ms;-webkit-tap-highlight-color:transparent}
+@media (min-width:1024px){.cta{font-size:16px}}
+.cta .disc{width:38px;height:38px;border-radius:50%;flex:none;background:var(--sunset);display:grid;place-items:center;color:#fff;transition:transform 200ms cubic-bezier(.2,.8,.2,1)}
+.cta .disc svg{width:18px;height:18px}
+@media (hover:hover) and (pointer:fine){.cta:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(240,56,63,.45)}.cta:hover .disc svg{transform:translateX(4px)}}
+.cta:active{transform:scale(.97);filter:brightness(.92);transition-duration:90ms}
+.js .reveal{opacity:0;transform:translateY(24px);transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out);transition-delay:calc(min(var(--i,0),5)*80ms)}
+.js .reveal.is-in{opacity:1;transform:none}
+section{position:relative}
+.grad{background:var(--sunset)}
+.black{background:var(--black)}
+.pad{padding-top:80px;padding-bottom:80px}
+@media (min-width:1024px){.pad{padding-top:144px;padding-bottom:144px}}
+.pad-lg{padding-top:96px;padding-bottom:96px}
+@media (min-width:1024px){.pad-lg{padding-top:160px;padding-bottom:160px}}
+.sec-head .kicker{margin-bottom:20px}
+.sec-head{margin-bottom:52px}
+@media (min-width:1024px){.sec-head{margin-bottom:72px}}
+
+/* ---------- site header ---------- */
+.site-head{background:var(--black);border-bottom:1px solid var(--hair);position:relative;z-index:5}
+.head-flex{display:flex;align-items:center;padding-top:16px;padding-bottom:16px}
+.head-nav{margin-left:auto;display:flex;align-items:center;gap:22px}
+.head-nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:10px 0;white-space:nowrap}
+.head-nav a:hover{color:var(--violet)}
+.head-nav a[aria-current]{color:var(--violet)}
+@media (max-width:480px){.head-nav{gap:15px}.head-nav a{font-size:11px;letter-spacing:.12em}}
+
+/* ---------- pitch hero ---------- */
+.pitch-hero{overflow:hidden}
+.pitch-hero .kicker{margin-bottom:22px}
+.pitch-hero .lead{margin-top:26px;max-width:54ch}
+.pitch-mark{position:absolute;right:-70px;bottom:-56px;width:280px;opacity:.95;pointer-events:none}
+@media (min-width:1024px){.pitch-mark{right:4%;bottom:auto;top:50%;transform:translateY(-50%);width:400px}}
+
+/* ---------- stats ---------- */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (min-width:1024px){.stat-grid{grid-template-columns:repeat(4,1fr);gap:20px}}
+.stat{background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:26px 24px}
+.stat .num{font-family:var(--display);font-weight:900;font-size:clamp(44px,9vw,64px);line-height:.9;letter-spacing:-.03em;color:#fff}
+.stat .what{margin-top:12px;font-size:14px;line-height:1.55;color:var(--body)}
+.stat .src{margin-top:12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.honest{margin-top:28px;max-width:62ch;font-size:15px;line-height:1.6;color:var(--body)}
+.honest strong{color:#fff}
+
+/* ---------- sample recap ---------- */
+.recap{margin-top:56px;background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:28px;max-width:680px}
+@media (min-width:1024px){.recap{padding:36px}}
+.recap-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#000;background:#fff;border-radius:999px;padding:6px 14px}
+.recap h3{font-family:var(--display);font-weight:900;font-size:22px;letter-spacing:-.01em;color:#fff;margin-top:18px;text-transform:uppercase}
+.recap .when{margin-top:4px}
+.recap-rows{margin-top:22px;border-top:1px solid var(--hair)}
+.recap-row{display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:13px 0;border-bottom:1px solid var(--hair)}
+.recap-row .k{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.recap-row .v{font-family:var(--display);font-weight:900;font-size:26px;color:#fff;white-space:nowrap}
+.recap-note{margin-top:18px}
+
+/* ---------- what it looks like ---------- */
+.glass{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:28px}
+.look-grid{display:flex;flex-direction:column;gap:48px;align-items:center}
+@media (min-width:1024px){.look-grid{flex-direction:row;justify-content:center;gap:80px;align-items:flex-start}}
+.look-cap{margin-top:20px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fff}
+.phone{width:290px;max-width:100%;flex:none;background:#0A0A0F;border:1px solid rgba(255,255,255,.28);border-radius:44px;padding:16px 14px 20px;box-shadow:0 40px 80px rgba(0,0,0,.45);transform:rotate(2deg)}
+.phone .notch{width:88px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 16px}
+.phone .room-head{display:flex;align-items:center;gap:8px;padding:0 4px 12px;border-bottom:1px solid var(--hair)}
+.phone .room-head .rn{font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:.14em;color:#fff}
+.phone .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#fff}
+.dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--violet);flex:none}
+.dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--violet);animation:ping 2s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
+.person{display:flex;align-items:center;gap:11px;padding:12px 4px;border-bottom:1px solid var(--hair)}
+.person:last-of-type{border-bottom:none}
+.avatar{width:42px;height:42px;border-radius:50%;flex:none}
+.av1{background:linear-gradient(135deg,#6B2BD9,#C2247F)}
+.av2{background:linear-gradient(135deg,#F0383F,#FF7A2F)}
+.av3{background:linear-gradient(135deg,#1D1670,#6B2BD9)}
+.av4{background:linear-gradient(135deg,#C2247F,#FFB347)}
+.bars{flex:1;display:flex;flex-direction:column;gap:6px}
+.bar{height:9px;border-radius:5px;background:rgba(255,255,255,.28)}
+.bar.short{background:rgba(255,255,255,.16)}
+.chip{flex:none;font-size:10px;font-weight:800;letter-spacing:.14em;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.4);color:#fff}
+.chip.match{border:none;background:var(--sunset)}
+.phone .room-foot{margin-top:14px;background:#fff;color:var(--ink);border-radius:999px;text-align:center;font-weight:800;font-size:11px;letter-spacing:.14em;padding:12px 0}
+.sign{width:290px;max-width:100%;flex:none;background:#050508;border:1px solid rgba(255,255,255,.28);border-radius:18px;padding:30px 24px 26px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,.45);transform:rotate(-2deg)}
+.sign .mark{margin:0 auto}
+.sign .sign-word{margin-top:12px;font-family:var(--display);font-weight:900;font-size:15px;letter-spacing:.22em;color:#fff}
+.sign .sign-head{margin-top:22px;font-family:var(--display);font-weight:900;font-size:31px;line-height:.95;letter-spacing:-.02em;color:#fff;text-transform:uppercase}
+.sign .sign-qr{margin:24px auto 0;width:132px;height:132px;background:#fff;border-radius:12px;display:grid;place-items:center}
+.sign .sign-sub{margin-top:20px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.85);line-height:1.7}
+
+/* ---------- steps ---------- */
+.steps{position:relative}
+.steps::before{content:"";position:absolute;top:8px;bottom:8px;left:43px;width:1px;background:linear-gradient(180deg,rgba(123,97,255,0),rgba(123,97,255,.65) 12%,rgba(123,97,255,.65) 88%,rgba(123,97,255,0))}
+.step{position:relative;display:grid;grid-template-columns:88px 1fr;gap:18px;padding:30px 0}
+.step:first-child{padding-top:6px}
+.step .num{font-family:var(--display);font-weight:900;font-size:88px;line-height:.8;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(123,97,255,.8)}
+.step .h3{margin-bottom:10px}
+.step p{max-width:44ch;text-transform:uppercase;letter-spacing:.03em;font-size:14px;line-height:1.65;color:var(--body)}
+@media (min-width:1024px){
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
+  .steps::before{left:0;right:0;top:47px;bottom:auto;width:auto;height:1px;background:linear-gradient(90deg,rgba(123,97,255,0),rgba(123,97,255,.65) 10%,rgba(123,97,255,.65) 90%,rgba(123,97,255,0))}
+  .step{display:block;padding:0}
+  .step .num{font-size:120px;margin-bottom:26px}
+}
+
+/* ---------- free kit ---------- */
+.kit-grid{display:flex;flex-direction:column;gap:16px}
+@media (min-width:1024px){.kit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
+.kit-note{margin-top:28px;font-size:16px;color:#fff;font-weight:600;max-width:56ch}
+
+/* ---------- request form ---------- */
+.req-lead{margin-top:24px;max-width:46ch;text-transform:uppercase;letter-spacing:.03em;font-size:15px;line-height:1.65;color:rgba(255,255,255,.92)}
+.bar-form{margin-top:44px;display:flex;flex-direction:column;gap:16px;max-width:560px;position:relative;z-index:1}
+.field{display:flex;flex-direction:column;gap:9px}
+.field span{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fff}
+.field input{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px 18px;color:#fff;font-family:var(--text);font-size:17px;width:100%;-webkit-appearance:none;appearance:none}
+.field input::placeholder{color:var(--muted)}
+.field input:focus{border-color:var(--violet)}
+.bar-submit{justify-content:space-between;width:100%;border:none;cursor:pointer}
+@media (min-width:1024px){
+  .bar-form{flex-direction:row;align-items:flex-end;max-width:860px}
+  .field{flex:1}
+  .bar-submit{width:auto;flex:none}
+  .bar-error{position:absolute;left:0;bottom:-32px}
+}
+.bar-error{color:#FF9A8A}
+.bar-error a{color:#FF9A8A}
+.bar-done{margin-top:44px;position:relative;z-index:1}
+.bar-done .lead{text-transform:uppercase;letter-spacing:.03em;font-size:16px;line-height:1.6;color:#fff;max-width:44ch}
+[hidden]{display:none!important}
+.talk-line{margin-top:36px;font-size:16px;color:var(--body)}
+.talk-line a{color:#fff;font-weight:800;text-decoration:none}
+.talk-line a:hover{text-decoration:underline}
+
+/* ---------- footer ---------- */
+footer{background:var(--black);padding-top:56px;padding-bottom:40px;border-top:1px solid var(--hair)}
+@media (min-width:1024px){footer{padding-top:72px;padding-bottom:48px}}
+.foot-lines{margin-top:30px;display:flex;flex-direction:column;gap:6px}
+.foot-lines .meta{color:var(--muted)}
+.ig-link{color:var(--violet);text-decoration:none;font-weight:800;letter-spacing:.14em;font-size:13px;text-transform:uppercase;display:inline-block;padding:12px 0}
+.ig-link:hover{text-decoration:underline}
+.foot-legal a{color:var(--body);text-decoration:none}
+.foot-legal a:hover{color:#fff;text-decoration:underline}
+@media (min-width:1024px){
+  .foot-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
+  .foot-lines{margin-top:0;text-align:right;align-items:flex-end}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal{transform:none;transition:opacity 200ms linear;transition-delay:0s}
+  .cta,.cta .disc svg{transition:none}
+  .cta:hover,.cta:active{transform:none}
+  .dot::after{animation:none;transform:scale(1.8);opacity:.3}
+}
+</style>
+</head>
+<body>
+
+<!-- shared SVG defs: sunset gradient + lens clip -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="sunset" gradientUnits="userSpaceOnUse" x1="44" y1="64" x2="68" y2="8">
+      <stop offset="0" stop-color="#1D1670"/><stop offset=".22" stop-color="#6B2BD9"/>
+      <stop offset=".48" stop-color="#C2247F"/><stop offset=".72" stop-color="#F0383F"/>
+      <stop offset=".88" stop-color="#FF7A2F"/><stop offset="1" stop-color="#FFB347"/>
+    </linearGradient>
+    <clipPath id="lensClip"><circle cx="40" cy="36" r="28"/></clipPath>
+  </defs>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header class="site-head">
+  <div class="wrap head-flex">
+    <a class="lockup" href="landing.html" aria-label="Overlap — home">
+      <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
+        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+      </svg>
+      <span class="wordmark">OVERLAP</span>
+    </a>
+    <nav class="head-nav">
+      <a href="index.html">The Room</a>
+      <a href="bars.html" aria-current="page">For Bars</a>
+      <a href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= PITCH ================= -->
+<section class="black pad pitch-hero">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="kicker">For venue owners</p>
+      <h1 class="display h1">Got a venue?<br>Get it on Overlap.</h1>
+      <p class="lead">Overlap is Tinder, but in real life. Your guests scan one QR, see who's single in your room right now, and actually meet — at your bar, not on their couch. People who meet at your bar come back to your bar, and they bring friends.</p>
+    </div>
+  </div>
+  <svg class="pitch-mark" viewBox="0 0 112 72" aria-hidden="true">
+    <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+    <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+    <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+  </svg>
+</section>
+
+<!-- ================= THE NUMBERS ================= -->
+<section class="black pad" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker">The numbers</p>
+      <h2 class="display h2">Why this works<br>for your bar.</h2>
+    </div>
+    <div class="stat-grid">
+      <div class="stat reveal" style="--i:0">
+        <p class="num">39%</p>
+        <p class="what">of US couples who met in 2017 met online — the most common way couples meet, full stop. The demand is proven. It's just stuck on phones.</p>
+        <p class="src">Stanford · How Couples Meet and Stay Together, PNAS 2019</p>
+      </div>
+      <div class="stat reveal" style="--i:1">
+        <p class="num">78%</p>
+        <p class="what">of dating-app users say the apps leave them emotionally, mentally or physically exhausted — the top reason: never finding a real connection.</p>
+        <p class="src">Forbes Health / OnePoll · 1,000 US app users, 2024</p>
+      </div>
+      <div class="stat reveal" style="--i:2">
+        <p class="num">27%</p>
+        <p class="what">of couples who met in 2017 met in a bar or restaurant — the only in-person way of meeting that grew. Bars are already where it happens.</p>
+        <p class="src">Stanford · How Couples Meet and Stay Together, PNAS 2019</p>
+      </div>
+      <div class="stat reveal" style="--i:3">
+        <p class="num">263</p>
+        <p class="what">check-ins at one NYC bar in a single weekend — 73 matches — when this exact format launched there. One room, one weekend.</p>
+        <p class="src">HookedIRL's published launch numbers · Bleecker Street Bar, NYC</p>
+      </div>
+    </div>
+    <p class="honest reveal" style="--i:2"><strong>Straight with you:</strong> that last number is the category's proof, not ours — Overlap is pre-launch and hasn't run its first night yet. The first Boston bars set the Boston numbers.</p>
+
+    <div class="recap reveal" style="--i:1">
+      <span class="recap-tag">Sample recap</span>
+      <h3>Your Saturday night, by the numbers</h3>
+      <p class="meta when">The report your bar receives the morning after every Overlap night.</p>
+      <div class="recap-rows">
+        <div class="recap-row"><span class="k">Check-ins</span><span class="v">128</span></div>
+        <div class="recap-row"><span class="k">Waves</span><span class="v">412</span></div>
+        <div class="recap-row"><span class="k">Matches</span><span class="v">54</span></div>
+        <div class="recap-row"><span class="k">Busiest hour</span><span class="v">10–11 PM</span></div>
+        <div class="recap-row"><span class="k">Repeat guests</span><span class="v">31</span></div>
+      </div>
+      <p class="meta recap-note">Sample shown so you can see the format — your recap carries your own night's real numbers: check-ins, waves, matches, busiest hour, and how many guests came back from the week before.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT IT LOOKS LIKE ================= -->
+<section class="grad pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker on-grad">What it looks like</p>
+      <h2 class="display h2">One sign.<br>One scan.</h2>
+    </div>
+    <div class="look-grid">
+      <div class="reveal" style="--i:0">
+        <div class="sign" aria-hidden="true">
+          <svg class="mark" width="58" height="38" viewBox="0 0 112 72">
+            <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+            <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+            <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+          </svg>
+          <p class="sign-word">OVERLAP</p>
+          <p class="sign-head">See who's<br>here.</p>
+          <div class="sign-qr">
+            <svg width="64" height="42" viewBox="0 0 112 72" aria-hidden="true">
+              <circle cx="40" cy="36" r="26" fill="none" stroke="#000" stroke-width="7"/>
+              <circle cx="72" cy="36" r="26" fill="none" stroke="#000" stroke-width="7"/>
+            </svg>
+          </div>
+          <p class="sign-sub">Scan to join the room<br>18+ · Free</p>
+        </div>
+        <p class="look-cap">Your entrance sign — in the kit</p>
+      </div>
+      <div class="reveal" style="--i:1">
+        <div class="phone" aria-hidden="true">
+          <div class="notch"></div>
+          <div class="room-head">
+            <svg width="30" height="20" viewBox="0 0 112 72"><circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/><circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/><circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/></svg>
+            <span class="rn">YOUR BAR</span>
+            <span class="live"><span class="dot"></span>LIVE</span>
+          </div>
+          <div class="person"><span class="avatar av1"></span><span class="bars"><span class="bar" style="width:62%"></span><span class="bar short" style="width:38%"></span></span><span class="chip">Wave</span></div>
+          <div class="person"><span class="avatar av2"></span><span class="bars"><span class="bar" style="width:48%"></span><span class="bar short" style="width:55%"></span></span><span class="chip match">Match</span></div>
+          <div class="person"><span class="avatar av3"></span><span class="bars"><span class="bar" style="width:70%"></span><span class="bar short" style="width:30%"></span></span><span class="chip">Wave</span></div>
+          <div class="person"><span class="avatar av4"></span><span class="bars"><span class="bar" style="width:55%"></span><span class="bar short" style="width:42%"></span></span><span class="chip">Wave</span></div>
+          <div class="room-foot">24 PEOPLE HERE NOW</div>
+        </div>
+        <p class="look-cap">What your guests see</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS FOR YOUR BAR ================= -->
+<section class="black pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker">How it works for your bar</p>
+      <h2 class="display h2">Four steps.<br>That's it.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal" style="--i:0">
+        <div class="num">01</div>
+        <div>
+          <h3 class="display h3">Request your bar.</h3>
+          <p>The form below. Bar name and city — thirty seconds.</p>
+        </div>
+      </div>
+      <div class="step reveal" style="--i:1">
+        <div class="num">02</div>
+        <div>
+          <h3 class="display h3">Get your launch kit.</h3>
+          <p>We send your free kit: entrance sign, table stands, guest gifts.</p>
+        </div>
+      </div>
+      <div class="step reveal" style="--i:2">
+        <div class="num">03</div>
+        <div>
+          <h3 class="display h3">Put the sign up.</h3>
+          <p>Guests scan, check in, and your room is live for 24 hours.</p>
+        </div>
+      </div>
+      <div class="step reveal" style="--i:3">
+        <div class="num">04</div>
+        <div>
+          <h3 class="display h3">Get the recap.</h3>
+          <p>Next morning: the night's numbers, straight to your inbox.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FREE LAUNCH KIT ================= -->
+<section class="grad pad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="kicker on-grad">The launch offer</p>
+      <h2 class="display h2">The kit's on us.</h2>
+    </div>
+    <div class="kit-grid">
+      <div class="glass reveal" style="--i:0">
+        <h3 class="display h3">Entrance sign.</h3>
+        <p>The big one for your door or window — your venue's QR, ready to scan.</p>
+      </div>
+      <div class="glass reveal" style="--i:1">
+        <h3 class="display h3">Table stands.</h3>
+        <p>On the bar and the tables, right where people decide to scan.</p>
+      </div>
+      <div class="glass reveal" style="--i:2">
+        <h3 class="display h3">Guest gifts.</h3>
+        <p>A starter set of Overlap koozies and stickers for your guests.</p>
+      </div>
+    </div>
+    <p class="kit-note reveal" style="--i:1">Joining bars get the full launch kit free — sign, stands, and gifts — and we set it up with your staff in minutes. Zero hardware, nothing to install, nothing for your team to run on the night.</p>
+  </div>
+</section>
+
+<!-- ================= REQUEST YOUR VENUE ================= -->
+<section class="black pad-lg" id="request">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="kicker">Request your venue</p>
+      <h2 class="display h2">Put your bar<br>on the list.</h2>
+      <p class="lead req-lead">We're opening rooms bar by bar, starting in Boston. Tell us your venue — we'll reach out about getting you set up.</p>
+    </div>
+    <form class="bar-form reveal" style="--i:1" id="barForm" data-source="bars" novalidate>
+      <label class="field"><span>Bar name</span>
+        <input id="barName" name="bar_name" type="text" autocomplete="off" placeholder="Your bar's name" required>
+      </label>
+      <label class="field"><span>City</span>
+        <input id="barCity" name="city" type="text" autocomplete="address-level2" placeholder="Boston" required>
+      </label>
+      <button class="cta bar-submit" type="submit" id="barSubmit">Request my venue
+        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <p class="meta bar-error" id="barError" hidden>That didn't go through — try again, or email <a href="mailto:hello@overlapboston.com">hello@overlapboston.com</a>.</p>
+    </form>
+    <div class="bar-done reveal" id="barDone" hidden>
+      <p class="lead">You're on the list — we'll bring Overlap to <span data-city>your city</span> bars soon.</p>
+    </div>
+    <p class="talk-line reveal" style="--i:2">Rather talk? <a href="mailto:hello@overlapboston.com">hello@overlapboston.com</a></p>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer id="siteFooter">
+  <div class="wrap foot-flex">
+    <a class="lockup" href="landing.html" aria-label="Overlap — back to top">
+      <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
+        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
+        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
+      </svg>
+      <span class="wordmark">OVERLAP</span>
+    </a>
+    <div class="foot-lines">
+      <a class="ig-link" href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Follow the room @overlapboston</a>
+      <p class="meta foot-legal"><a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a> · <a href="bars.html">For Bars</a> · <a href="mailto:info@overlapboston.com">info@overlapboston.com</a></p>
+      <p class="meta">18+ only. Be good to each other.</p>
+      <p class="meta">© 2026 Overlap IRL. Made in Boston.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var revealEls = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) {
+    revealEls.forEach(function (el) { el.classList.add('is-in'); });
+    return;
+  }
+  var revealIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        en.target.classList.add('is-in');
+        revealIO.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+  revealEls.forEach(function (el) { revealIO.observe(el); });
+})();
+</script>
+<script>
+/* Venue request form: posts bar name + city to Supabase (venue_requests).
+   Insert-only table — no read-back. No Prefer: return header on purpose:
+   asking PostgREST to return the row would trip the (intentionally absent)
+   select policy and fail an otherwise-good insert. */
+(function () {
+  var form = document.getElementById('barForm');
+  if (!form) return;
+  var SUPABASE_URL = 'https://kqlkldqdaqhvcqygngzt.supabase.co';
+  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var bar = document.getElementById('barName').value.trim();
+    var city = document.getElementById('barCity').value.trim();
+    var err = document.getElementById('barError');
+    if (!bar || !city) {
+      if (!bar) document.getElementById('barName').focus();
+      else document.getElementById('barCity').focus();
+      return;
+    }
+    var btn = document.getElementById('barSubmit');
+    btn.disabled = true;
+    if (err) err.hidden = true;
+    fetch(SUPABASE_URL + '/rest/v1/venue_requests', {
+      method: 'POST',
+      headers: {
+        'apikey': ANON_KEY,
+        'Authorization': 'Bearer ' + ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ bar_name: bar, city: city, source: form.getAttribute('data-source') || 'landing' })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('insert failed: ' + r.status);
+      var done = document.getElementById('barDone');
+      var cityEl = done.querySelector('[data-city]');
+      if (cityEl) cityEl.textContent = city;
+      form.hidden = true;
+      done.hidden = false;
+      done.classList.add('is-in');
+    }).catch(function () {
+      btn.disabled = false;
+      if (err) err.hidden = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
