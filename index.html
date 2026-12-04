@@ -165,6 +165,7 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
     <div class="grow"></div>
     <div class="dots fu d3"><i></i><i></i><i class="on"></i></div>
     <button class="btn fu d4" id="btn-start">I'm here — check me in</button>
+    <button class="btn ghost fu d4" id="btn-scanentry" style="margin-top:10px">📷 Scan the venue sign</button>
     <p class="muted small center fu d4" style="margin-top:12px">For people at the venue, right now.</p>
     <p class="center fu d4" style="margin-top:10px"><a class="tlink" id="lnk-terms-intro">Terms &amp; community rules</a></p>
   </section>
@@ -647,8 +648,11 @@ function recheck(manual){
    (Chrome/Android); WKWebView and iOS Safari don't, so jsQR is loaded
    on demand there. A photo of the sign can be decoded instead (the
    file input below). Every successful scan — and every iOS universal
-   link — enters through window.ovAcceptVenueUrl, which stores the
-   token exactly like liveWanted() does and continues into checkIn(). */
+   link — enters through window.ovAcceptVenueUrl, which applies the
+   URL's full entry semantics (venue token AND test flag, exactly like
+   a page load) and routes through enterFlow(): sign-in/onboarding
+   first if needed, with the pending venue carried through so check-in
+   resumes automatically the moment the profile is complete. */
 var scanStream=null, scanTimer=null, scanDetector=null, scanCanvas=null, scanLastNag=0;
 function scanStatus(msg){var s=$('#scanstatus');if(s)s.textContent=msg||''}
 function ensureJsQR(){
@@ -667,22 +671,37 @@ function makeDetector(){
   if(!('BarcodeDetector' in window))return null;
   try{return new window.BarcodeDetector({formats:['qr_code']})}catch(e){return null}
 }
+/* Shared entry routing — the exact semantics of loading the app with a
+   venue URL in a browser: existing session -> afterAuth (which resumes
+   onboarding where it left off, or checks in); no session + test mode ->
+   anonymous sign-in; no session + live mode -> the email screen, whose
+   sign-in link carries the venue token, so check-in resumes after the
+   round trip and after onboarding. Used by the intro button and by
+   ovAcceptVenueUrl (scan + universal link). */
+function enterFlow(){
+  if(!initSb()){showQueue('notoken');return}
+  sb.auth.getSession().then(function(r){
+    if(r.data&&r.data.session){user=r.data.session.user;afterAuth()}
+    else if(testMode())anonBoot();
+    else show('email');
+  },function(){show('home')});
+}
 window.ovAcceptVenueUrl=function(raw){
-  var t=null;
+  var t=null,isTest=false;
   if(raw!=null){
-    try{t=new URL(String(raw)).searchParams.get('venue')}catch(e){}
+    try{var u=new URL(String(raw));t=u.searchParams.get('venue');isTest=u.searchParams.get('test')==='1'}catch(e){}
     if(!t&&/^[A-Za-z0-9_-]{16,}$/.test(String(raw).trim()))t=String(raw).trim();
   }
   if(!t)return false;
   token=t;
-  try{sessionStorage.setItem('ov_venue',t)}catch(e){}
+  try{
+    sessionStorage.setItem('ov_venue',t);
+    if(isTest)sessionStorage.setItem('ov_test','1');else sessionStorage.removeItem('ov_test');
+  }catch(e){}
+  _test=null; /* venue params just changed — testMode() must re-derive, not reuse its cached value */
   stopScan();
   toast('Venue found ✓');
-  if(user){afterAuth()}
-  else if(sb){sb.auth.getSession().then(function(r){
-    if(r.data&&r.data.session){user=r.data.session.user;afterAuth()}else show('home');
-  },function(){show('home')})}
-  else show('home');
+  enterFlow();
   return true;
 };
 function acceptScanText(txt){
@@ -1021,14 +1040,8 @@ function doLeave(){
 }
 
 /* ---------- bindings ---------- */
-$('#btn-start').addEventListener('click',function(){
-  if(!sb){showQueue('notoken');return}
-  sb.auth.getSession().then(function(res){
-    if(res.data&&res.data.session){user=res.data.session.user;afterAuth()}
-    else if(testMode())anonBoot();
-    else show('email');
-  });
-});
+$('#btn-start').addEventListener('click',function(){enterFlow()});
+$('#btn-scanentry').addEventListener('click',function(){showQueue('notoken')});
 $('#btn-dob').addEventListener('click',dobContinue);
 $('#btn-email').addEventListener('click',function(){sendLink(this)});
 $('#btn-quiz').addEventListener('click',function(){prepProfileEditor();show('profile')});
