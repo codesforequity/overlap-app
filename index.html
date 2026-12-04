@@ -13,17 +13,25 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-/* Safe areas: viewport-fit=cover (in the meta tag) makes the WKWebView /
+/* App shell (build 108): the document itself NEVER scrolls. html/body are
+   locked to the viewport height with overflow hidden and overscroll
+   disabled, so there is no rubber-band drag of the whole page — in build
+   107 the document scrolled, and in the WKWebView the bounce dragged the
+   "fixed" tab bar along with the page and left stale rendered tiles of
+   other screens behind (the doubled tab bars / ghost titles / a room
+   card lingering on the Profile tab in Mitchell's screen recording).
+   Each screen is now a clipped flex column whose header stays put; only
+   its inner .scrolly region scrolls, so a hidden screen's content can
+   never be painted into the visible one.
+   Safe areas: viewport-fit=cover (in the meta tag) makes the WKWebView /
    browser draw edge-to-edge, so the app itself must keep its chrome out
-   of the status bar and home indicator via env(safe-area-inset-*). Every
-   screen lives inside #app, so the top inset is applied once here: on a
-   notched phone the first screen content starts below the status bar; in
-   a regular browser the insets are 0 and the layout is exactly as before.
-   The plain declarations come first as fallbacks for engines without
-   env() support. */
-#app{max-width:380px;margin:0 auto;padding:20px 16px 48px;min-height:100vh;display:flex;flex-direction:column;
-  padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
-#app.withtabs{padding-bottom:112px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+   of the status bar and home indicator via env(safe-area-inset-*). The
+   top inset is applied once on #app; the bottom inset lives in each
+   .scrolly's bottom padding. In a regular browser the insets are 0 and
+   the layout is exactly as before. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app{max-width:380px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(20px + env(safe-area-inset-top)) 16px 0}
 h1.logo{font-size:44px;font-weight:800;letter-spacing:-1px;margin:0;text-align:center}
 h2{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:-.3px}
 .tagline{text-align:center;color:var(--muted);font-size:17px;margin:10px 0 0}
@@ -49,8 +57,21 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
   border:2px solid var(--line);border-radius:14px;color:var(--text);padding:15px;font-size:16px;
   font-weight:600;cursor:pointer;margin-top:10px;min-height:56px}
 .opt[aria-pressed="true"]{border-color:var(--coral);background:#2a1712}
-.screen{display:none;flex-direction:column;flex:1}
+.screen{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .screen.on{display:flex}
+/* The single scroll region inside each screen: momentum scrolling,
+   overscroll contained (a hard flick at the end of a list never drags
+   the shell), no horizontal movement, and bottom clearance for the
+   home indicator — plus the fixed tab bar when it's showing. It is a
+   flex column so the .grow spacers inside screens keep working:
+   children never shrink, they overflow into the scroll. */
+.scrolly{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;
+  padding-bottom:36px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+.scrolly>*{flex-shrink:0}
+body.tabs-on .scrolly{padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.leavewrap{text-align:center;margin:26px 0 2px}
+.textbtn{background:none;border:0;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;padding:12px 20px;text-decoration:underline}
 /* room */
 .feed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:6px}
 .dotlive{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;animation:pl 1.6s infinite}
@@ -97,8 +118,13 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 .photobox img{max-width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin:0 auto}
 /* onboarding — one idea per screen, big type, staggered fade-up entrances,
    progress dots, a single clear action per screen (Benched pattern) */
-.screen.on{animation:scrIn .38s cubic-bezier(.2,.7,.3,1) both}
-@keyframes scrIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* Opacity only — NO transform on the screen container. A transformed
+   screen becomes its own compositing layer in the WKWebView, and in
+   build 107 those layers went stale across tab switches (the room's
+   matched card lingering on the Profile tab). The fade-up entrances
+   below are on in-screen children and are unaffected. */
+.screen.on{animation:scrIn .25s ease-out both}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
 .fu{opacity:0}
 .screen.on .fu{animation:fu .55s cubic-bezier(.2,.7,.3,1) both}
 .screen.on .fu.d1{animation-delay:.05s}.screen.on .fu.d2{animation-delay:.16s}
@@ -142,7 +168,9 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
    account (post-onboarding). Fixed to the bottom edge with a translucent
    blurred background; its own bottom padding IS the home-indicator inset,
    so the bar's background runs to the screen edge while its buttons sit
-   above the indicator. Content scrolls clear via #app.withtabs above. */
+   above the indicator. Content scrolls clear via the .scrolly bottom
+   padding (body.tabs-on) above. The document never scrolls, so this
+   fixed bar truly stays fixed — no bounce drags it around. */
 #tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,13,20,.86);
   -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
   border-top:1px solid var(--line);padding-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
@@ -165,6 +193,7 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
        All data steps and gates (birthdate, sign-in, quiz, profile)
        are unchanged — this flow only presents them. -->
   <section class="screen" id="scr-home">
+    <div class="scrolly">
     <div class="grow"></div>
     <h1 class="logo fu d1">Overlap</h1>
     <div class="radarx fu d2"><i></i><i></i><i></i><b></b></div>
@@ -173,10 +202,12 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div class="grow"></div>
     <div class="dots fu d3"><i class="on"></i><i></i><i></i></div>
     <button class="btn fu d4" id="btn-intro1">Continue</button>
+    </div>
   </section>
 
   <!-- INTRO 2/3 -->
   <section class="screen" id="scr-intro2">
+    <div class="scrolly">
     <div class="grow"></div>
     <div class="wavex fu d1">👋</div>
     <p class="big fu d2">Wave at someone.</p>
@@ -184,10 +215,12 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div class="grow"></div>
     <div class="dots fu d3"><i></i><i class="on"></i><i></i></div>
     <button class="btn fu d4" id="btn-intro2">Continue</button>
+    </div>
   </section>
 
   <!-- INTRO 3/3 -->
   <section class="screen" id="scr-intro3">
+    <div class="scrolly">
     <div class="grow"></div>
     <div class="ringsx fu d1"><i></i><i></i></div>
     <p class="big fu d2">Then just say hi.</p>
@@ -198,33 +231,39 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <button class="btn ghost fu d4" id="btn-scanentry" style="margin-top:10px">📷 Scan the venue sign</button>
     <p class="muted small center fu d4" style="margin-top:12px">For people at the venue, right now.</p>
     <p class="center fu d4" style="margin-top:10px"><a class="tlink" id="lnk-terms-intro">Terms &amp; community rules</a></p>
+    </div>
   </section>
 
   <!-- 2. BIRTHDATE GATE (18+) -->
   <section class="screen" id="scr-dob">
     <h2>Quick age check</h2>
     <p class="muted">Overlap is for adults — 18 and up only. We ask for your real birthdate.</p>
+    <div class="scrolly">
     <label class="lbl" for="dobin">Date of birth</label>
     <input class="field" type="date" id="dobin" autocomplete="bday">
     <p class="small" id="dobmsg" style="min-height:18px"></p>
     <div class="grow"></div>
     <button class="btn" id="btn-dob">Continue</button>
+    </div>
   </section>
 
   <!-- EMAIL SIGN-IN (live mode) -->
   <section class="screen" id="scr-email">
     <h2>Sign in</h2>
     <p class="muted">We'll email you a sign-in link — tap it on this phone and you'll land right back here.</p>
+    <div class="scrolly">
     <label class="lbl" for="lemail">Email</label>
     <input class="field" type="email" id="lemail" placeholder="you@email.com" autocomplete="email">
     <p class="small" id="lemsg" style="min-height:18px"></p>
     <div class="grow"></div>
     <button class="btn" id="btn-email">Email me a sign-in link</button>
+    </div>
   </section>
 
   <!-- 3. QUICK PAGE -->
   <section class="screen" id="scr-quiz">
     <h2>One quick page</h2>
+    <div class="scrolly">
     <label class="lbl">I am</label>
     <div class="tiles" id="gtiles">
       <button class="tile" data-g="woman">Woman</button>
@@ -249,12 +288,14 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     </div>
     <div class="grow"></div>
     <button class="btn" id="btn-quiz" disabled>Next</button>
+    </div>
   </section>
 
   <!-- 4. PROFILE -->
   <section class="screen" id="scr-profile">
     <h2 id="profileh2">Create your profile</h2>
     <p class="muted small">This is the card people in the room will see.</p>
+    <div class="scrolly">
     <label class="lbl" for="pname">First name</label>
     <input class="field" id="pname" maxlength="30" placeholder="First name" autocomplete="given-name" style="font-weight:700">
     <label class="lbl" for="pig">Instagram</label>
@@ -283,10 +324,12 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div class="grow"></div>
     <button class="btn" id="btn-save">Create profile &amp; go live</button>
     <p class="center" style="margin-top:10px"><a class="tlink" id="lnk-terms-profile">Terms &amp; community rules</a></p>
+    </div>
   </section>
 
   <!-- QUEUE / WAITING -->
   <section class="screen" id="scr-queue">
+    <div class="scrolly">
     <div class="grow"></div>
     <h2 class="center" id="qtitle">Hang tight</h2>
     <p class="muted center" id="qmsg"></p>
@@ -301,47 +344,47 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div id="qmatches" style="margin-top:18px"></div>
     <div class="grow"></div>
     <button class="btn ghost" id="btn-recheck">Re-check</button>
+    </div>
   </section>
 
-  <!-- 5/6. ROOM -->
+  <!-- 5/6. ROOM — header is title + live count ONLY (build 108): Edit
+       profile lives on the Profile tab now, and Leave sits at the bottom
+       of the feed (renderRoom appends it). No buttons up here. -->
   <section class="screen" id="scr-app">
     <div style="display:flex;align-items:center;justify-content:space-between">
       <div>
         <div style="font-size:19px;font-weight:800" id="hv">The Point</div>
         <div class="feed" style="margin:0"><span class="dotlive"></span><span id="hvs">Live now</span></div>
       </div>
-      <div style="display:flex;gap:8px">
-        <button class="btn ghost sm" id="btn-editprofile" style="width:auto;padding:10px 16px">Edit profile</button>
-        <button class="btn ghost sm" id="btn-leave" style="width:auto;padding:10px 16px">Leave</button>
-      </div>
     </div>
-    <div id="room" style="margin-top:8px"></div>
+    <div id="room" class="scrolly" style="margin-top:8px"></div>
   </section>
 
   <!-- WAVES TAB — everyone who waved at you; works outside a live room -->
   <section class="screen" id="scr-waves">
     <h2>Waved at you 👋</h2>
     <p class="muted small">Wave back to match. Waves stick around after you leave the room — wave back while you're both still checked in.</p>
-    <div id="waveslist" style="margin-top:6px"></div>
+    <div id="waveslist" class="scrolly" style="margin-top:6px"></div>
   </section>
 
   <!-- MATCHES TAB — all matches, forever; chat opens from here -->
   <section class="screen" id="scr-matches">
     <h2>Matches</h2>
     <p class="muted small">Matches never expire — and neither does the chat.</p>
-    <div id="matcheslist" style="margin-top:6px"></div>
+    <div id="matcheslist" class="scrolly" style="margin-top:6px"></div>
   </section>
 
   <!-- PROFILE TAB — your own profile, view + edit entry point -->
   <section class="screen" id="scr-me">
     <h2>Your profile</h2>
-    <div id="mebody" style="margin-top:6px"></div>
+    <div id="mebody" class="scrolly" style="margin-top:6px"></div>
   </section>
 
   <!-- TERMS -->
   <section class="screen" id="scr-terms">
     <h2>Terms &amp; community rules</h2>
-    <div class="terms" style="overflow-y:auto">
+    <div class="scrolly">
+    <div class="terms">
       <p><b>Adults only.</b> Overlap is 18+. Your birthdate must be real — under-18s are removed.</p>
       <p><b>Be yourself.</b> One profile, your own photo, your real first name. No fake profiles, no impersonating anyone.</p>
       <p><b>Be decent.</b> No harassment, threats, or hate. No unwanted explicit messages or photos. Zero tolerance for objectionable content — and absolutely no sexual content involving minors, ever.</p>
@@ -352,6 +395,7 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     </div>
     <div class="grow"></div>
     <button class="btn" id="btn-terms-back">Back</button>
+    </div>
   </section>
 
 </div>
@@ -404,7 +448,16 @@ var toastT=null;
 function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},3400)}
 function errText(e){var m=(e&&(e.message||e.details))||String(e||'error');return String(m).split('\n')[0].slice(0,90)}
 function liveErrToast(e){var n=Date.now();if(n-errAt<30000)return;errAt=n;toast('⚠️ '+errText(e))}
-function show(id){if(id!=='queue'&&typeof stopScan==='function')stopScan();document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+id)});syncTabs(id)}
+function show(id){
+  if(id!=='queue'&&typeof stopScan==='function')stopScan();
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+id)});
+  /* Screen isolation: exactly one screen is .on (the rest are
+     display:none and clipped by the shell), and the incoming screen's
+     scroll region restarts at the top — the native tab-switch behavior,
+     and it forces a fresh paint of this screen's own content only. */
+  var sc=document.querySelector('#scr-'+id+' .scrolly');if(sc)sc.scrollTop=0;
+  syncTabs(id);
+}
 
 /* ---------- entry detection (identical semantics to v1) ---------- */
 function liveWanted(){
@@ -732,7 +785,7 @@ function loadQueueMatches(){
 /* ---------- tab bar (post-onboarding) ----------
    Room / Waves / Matches / Profile. The bar exists only once the user
    has a completed profile; syncTabs (called from show()) owns its
-   visibility, the active tab, and the content-clearance class. Waves
+   visibility and the active tab (body.tabs-on handles clearance). Waves
    and Matches are NOT room-bound: waves come from get_my_waves
    (migration 12 — every unmatched wave aimed at the user, no check-in
    needed) and matches from get_my_matches, so both tabs work the
@@ -745,8 +798,7 @@ function syncTabs(cur){
   var bar=$('#tabbar');if(!bar)return;
   var tab=TAB_SCREENS[cur],on=tabsEligible()&&!!tab;
   bar.hidden=!on;
-  document.body.classList.toggle('tabs-on',on);
-  $('#app').classList.toggle('withtabs',on);
+  document.body.classList.toggle('tabs-on',on); /* drives the toast offset and the .scrolly bottom clearance */
   if(!on)return;
   document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
   if(tab==='waves')loadWaves();
@@ -1153,7 +1205,10 @@ function renderRoom(){
   if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardHTML).join('');
   if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardHTML).join('');
   if(!people.length)h+='<div class="radar"><div style="font-size:38px">🎉</div><b style="font-size:18px">You’re in</b><span class="muted small">Nobody else has checked in yet. As people scan the sign and join, they show up here automatically.</span></div>';
-  var sc=window.scrollY;el.innerHTML=h;window.scrollTo(0,sc);
+  /* Leave lives at the bottom of the feed (build 108) — the room header
+     is title + live count only; Edit profile is on the Profile tab. */
+  h+='<div class="leavewrap"><button class="textbtn" data-act="leave">Leave room</button></div>';
+  var sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc; /* #room is the scroll region now — preserve ITS scroll, not the window's */
 }
 
 /* ---------- waves / pass / met ---------- */
@@ -1293,7 +1348,6 @@ $('#btn-scan').addEventListener('click',startScan);
 $('#btn-scancancel').addEventListener('click',function(){stopScan();scanStatus('')});
 $('#btn-scanphoto').addEventListener('click',function(){$('#scanfile').click()});
 $('#scanfile').addEventListener('change',function(){if(this.files&&this.files[0])scanPhotoFile(this.files[0]);this.value=''});
-$('#btn-leave').addEventListener('click',leaveSheet);
 $('#lnk-terms-intro').addEventListener('click',function(e){e.preventDefault();termsReturn='intro3';show('terms')});
 $('#btn-intro1').addEventListener('click',function(){show('intro2')});
 $('#btn-intro2').addEventListener('click',function(){show('intro3')});
@@ -1326,7 +1380,6 @@ $('#drinkpresets').addEventListener('click',function(e){
   var b=e.target.closest('[data-drink]');if(!b)return;
   $('#pdrink').value=b.dataset.drink;
 });
-$('#btn-editprofile').addEventListener('click',editProfile);
 $('#tabbar').addEventListener('click',function(e){
   var b=e.target.closest('[data-tab]');if(!b)return;
   var t=b.dataset.tab;
@@ -1357,6 +1410,7 @@ $('#room').addEventListener('click',function(e){
   if(act==='wave')doWave(id);else if(act==='pass')doPass(id);
   else if(act==='met')doMet(id);else if(act==='chat')openChat(id);
   else if(act==='safety')safetySheet(id);
+  else if(act==='leave')leaveSheet();
 });
 $('#sheet').addEventListener('click',function(e){
   var b=e.target.closest('[data-s]');if(!b)return;
