@@ -13,7 +13,17 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
-#app{max-width:380px;margin:0 auto;padding:20px 16px 48px;min-height:100vh;display:flex;flex-direction:column}
+/* Safe areas: viewport-fit=cover (in the meta tag) makes the WKWebView /
+   browser draw edge-to-edge, so the app itself must keep its chrome out
+   of the status bar and home indicator via env(safe-area-inset-*). Every
+   screen lives inside #app, so the top inset is applied once here: on a
+   notched phone the first screen content starts below the status bar; in
+   a regular browser the insets are 0 and the layout is exactly as before.
+   The plain declarations come first as fallbacks for engines without
+   env() support. */
+#app{max-width:380px;margin:0 auto;padding:20px 16px 48px;min-height:100vh;display:flex;flex-direction:column;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+#app.withtabs{padding-bottom:112px;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 h1.logo{font-size:44px;font-weight:800;letter-spacing:-1px;margin:0;text-align:center}
 h2{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:-.3px}
 .tagline{text-align:center;color:var(--muted);font-size:17px;margin:10px 0 0}
@@ -67,6 +77,7 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
 #sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 #sheetwrap[hidden]{display:none}
 #sheet{background:#14141c;width:100%;max-width:380px;max-height:92vh;border-radius:20px 20px 0 0;
+  max-height:calc(92vh - env(safe-area-inset-top));
   padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 #sheet h2{font-size:20px}
 #chatmsgs{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px;min-height:180px}
@@ -76,8 +87,10 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
 #chatin{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:16px;padding:12px}
 #chatrow .btn{width:auto;margin-top:0;padding:12px 18px;min-height:48px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#26262f;color:#fff;
+  bottom:calc(26px + env(safe-area-inset-bottom));
   padding:12px 18px;border-radius:999px;font-size:14px;z-index:60;max-width:92vw;text-align:center;
   box-shadow:0 6px 24px rgba(0,0,0,.5)}
+body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 #toast[hidden]{display:none}
 .radar{text-align:center;padding:38px 10px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .photobox{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
@@ -125,6 +138,23 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
 #scanframe:after{content:'Point at the venue sign';position:absolute;left:0;right:0;bottom:-34px;text-align:center;
   font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 #scanstatus{font-size:13px;color:var(--muted);text-align:center;min-height:18px;margin:12px 0 0;line-height:1.45}
+/* bottom tab bar — standard iOS pattern, shown only once the user has an
+   account (post-onboarding). Fixed to the bottom edge with a translucent
+   blurred background; its own bottom padding IS the home-indicator inset,
+   so the bar's background runs to the screen edge while its buttons sit
+   above the indicator. Content scrolls clear via #app.withtabs above. */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,13,20,.86);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  border-top:1px solid var(--line);padding-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+#tabbar[hidden]{display:none}
+#tabbar .tabs{max-width:380px;margin:0 auto;display:flex}
+.tabbtn{flex:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:7px 0 6px;position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.tabbtn svg{width:24px;height:24px}
+.tabbtn.on{color:var(--coral)}
+.tabbadge{position:absolute;top:1px;left:calc(50% + 1px);min-width:18px;height:18px;border-radius:9px;
+  background:var(--coral);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;padding:0 5px}
+.tabbadge[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -223,7 +253,7 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
 
   <!-- 4. PROFILE -->
   <section class="screen" id="scr-profile">
-    <h2>Create your profile</h2>
+    <h2 id="profileh2">Create your profile</h2>
     <p class="muted small">This is the card people in the room will see.</p>
     <label class="lbl" for="pname">First name</label>
     <input class="field" id="pname" maxlength="30" placeholder="First name" autocomplete="given-name" style="font-weight:700">
@@ -288,6 +318,26 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
     <div id="room" style="margin-top:8px"></div>
   </section>
 
+  <!-- WAVES TAB — everyone who waved at you; works outside a live room -->
+  <section class="screen" id="scr-waves">
+    <h2>Waved at you 👋</h2>
+    <p class="muted small">Wave back to match. Waves stick around after you leave the room — wave back while you're both still checked in.</p>
+    <div id="waveslist" style="margin-top:6px"></div>
+  </section>
+
+  <!-- MATCHES TAB — all matches, forever; chat opens from here -->
+  <section class="screen" id="scr-matches">
+    <h2>Matches</h2>
+    <p class="muted small">Matches never expire — and neither does the chat.</p>
+    <div id="matcheslist" style="margin-top:6px"></div>
+  </section>
+
+  <!-- PROFILE TAB — your own profile, view + edit entry point -->
+  <section class="screen" id="scr-me">
+    <h2>Your profile</h2>
+    <div id="mebody" style="margin-top:6px"></div>
+  </section>
+
   <!-- TERMS -->
   <section class="screen" id="scr-terms">
     <h2>Terms &amp; community rules</h2>
@@ -305,6 +355,16 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
   </section>
 
 </div>
+
+<!-- TAB BAR — post-onboarding only (Room / Waves / Matches / Profile) -->
+<nav id="tabbar" hidden>
+  <div class="tabs">
+    <button class="tabbtn" data-tab="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></button>
+    <button class="tabbtn" data-tab="waves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="1.7" fill="currentColor" stroke="none"/><path d="M6 13.5a4.5 4.5 0 0 1 4.5 4.5"/><path d="M6 9.8a8.2 8.2 0 0 1 8.2 8.2"/><path d="M6 6.1a11.9 11.9 0 0 1 11.9 11.9"/></svg><span>Waves</span><span class="tabbadge" id="tabbadge" hidden></span></button>
+    <button class="tabbtn" data-tab="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span></button>
+    <button class="tabbtn" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></button>
+  </div>
+</nav>
 
 <!-- SHEET (chat / menus) -->
 <div id="sheetwrap" hidden><div id="sheet"></div></div>
@@ -329,6 +389,7 @@ var people=[], byId={}, urlCache={}, passed={}, metMe={}, metThem={};
 var roomTimer=null, verifyTimer=null, chatTimer=null, chatMatchId=null, chatSig='';
 var photoFile=null, queueMode='verify', errAt=0, termsReturn='home';
 var draft={gender:null, interested:null, mc:null, tot:null, dob:null};
+var editMode=false; /* true while the setup screens are being used as the profile editor */
 
 function $(s){return document.querySelector(s)}
 /* Instagram glyph (rounded-square camera outline) — replaces the generic
@@ -343,7 +404,7 @@ var toastT=null;
 function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},3400)}
 function errText(e){var m=(e&&(e.message||e.details))||String(e||'error');return String(m).split('\n')[0].slice(0,90)}
 function liveErrToast(e){var n=Date.now();if(n-errAt<30000)return;errAt=n;toast('⚠️ '+errText(e))}
-function show(id){if(id!=='queue'&&typeof stopScan==='function')stopScan();document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+id)})}
+function show(id){if(id!=='queue'&&typeof stopScan==='function')stopScan();document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+id)});syncTabs(id)}
 
 /* ---------- entry detection (identical semantics to v1) ---------- */
 function liveWanted(){
@@ -407,6 +468,7 @@ function afterAuth(){
   });
 }
 function startOnboarding(){
+  editMode=false;syncEditLabels();
   if(draft.dob){show('quiz');syncQuiz();return}
   show('dob');
 }
@@ -492,6 +554,42 @@ function prepProfileEditor(){
     });
   });
 }
+/* Edit mode (an account exists; the user tapped Edit profile): the
+   setup screens double as the editor, but they speak like one — every
+   step ends in Save, never Next — and saving lands on the Profile tab.
+   Onboarding (editMode=false) keeps its Next / Create profile & go live
+   labels and its go-live routing. */
+function syncEditLabels(){
+  $('#btn-quiz').textContent=editMode?'Save':'Next';
+  $('#btn-save').textContent=editMode?'Save':'Create profile & go live';
+  var h=$('#profileh2');if(h)h.textContent=editMode?'Edit your profile':'Create your profile';
+}
+/* Edit mode, quiz screen: its Save is a real save of the answers on
+   this screen (gender / interested-in / tonight / this-or-that), then
+   on to the profile-details screen. The drink prompt — edited there —
+   is carried over from the stored profile so saving here can't wipe
+   it; other stored prompts are preserved exactly as saveProfile does. */
+function quizSave(btn){
+  if(!sb||!user){toast('Still connecting… try again in a sec');return}
+  btn.disabled=true;btn.textContent='Saving…';
+  var drink='';
+  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order'&&p.a)drink=p.a});
+  var prompts=[{q:'Tonight, I’m here to…',a:draft.mc}];
+  if(drink)prompts.push({q:'My go-to drink order',a:drink});
+  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
+    if(p&&p.q!=='Tonight, I’m here to…'&&p.q!=='My go-to drink order')prompts.push(p);
+  });
+  var row={gender:draft.gender,interested_in:draft.interested,
+    this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
+    prompts:prompts,updated_at:new Date().toISOString()};
+  sb.from('profiles').update(row).eq('id',user.id).then(function(res){
+    btn.disabled=false;syncEditLabels();
+    if(res.error){toast('⚠️ '+errText(res.error));return}
+    toast('Saved ✓');
+    fetchProfile().then(function(p){if(p)profile=p});
+    prepProfileEditor();show('profile');
+  });
+}
 /* Edit an existing profile from the room: hydrate the draft and the
    form from the stored profile so saving an edit can't blank fields
    (gender/dob are NOT NULL) — this is how profiles made before the
@@ -509,9 +607,10 @@ function editProfile(){
   saveDraft();
   $('#pname').value=profile.display_name||'';
   $('#pig').value=profile.instagram_username||'';
-  $('#btn-save').textContent='Save profile';
+  editMode=true;
   syncQuiz();
-  show('quiz'); /* the editor walks the same steps as setup: I am / Interested in / tonight / this-or-that, then the profile page (Next runs prepProfileEditor) */
+  syncEditLabels();
+  show('quiz'); /* the editor walks the same steps as setup: I am / Interested in / tonight / this-or-that, then the profile page — in edit mode each step ends in Save (see syncEditLabels / quizSave) */
 }
 function syncPhotos(uid){
   var finals=[],chain=Promise.resolve();
@@ -576,15 +675,16 @@ function saveProfile(btn){
     if(ex.data)return sb.from('profiles').update(row).eq('id',uid);
     return sb.from('profiles').insert(Object.assign({id:uid},row));
   }).then(function(res){
-    if(res&&res.error){failed=true;btn.disabled=false;btn.textContent='Create profile & go live';toast('⚠️ '+errText(res.error))}
+    if(res&&res.error){failed=true;btn.disabled=false;btn.textContent=editMode?'Save':'Create profile & go live';toast('⚠️ '+errText(res.error))}
   }).then(function(){
     if(failed)return null;
     return syncPhotos(uid);
   }).then(function(){
     if(failed)return;
-    btn.disabled=false;btn.textContent='Create profile & go live';
+    btn.disabled=false;btn.textContent=editMode?'Save':'Create profile & go live';
     fetchProfile().then(function(prof){
       profile=prof;
+      if(editMode){toast('Profile saved ✓');show('me');return}
       if(prof&&prof.instagram_verified_at)checkIn();
       else{showQueue('verify');startVerifyPoll()}
     });
@@ -629,6 +729,146 @@ function loadQueueMatches(){
     });
   });
 }
+/* ---------- tab bar (post-onboarding) ----------
+   Room / Waves / Matches / Profile. The bar exists only once the user
+   has a completed profile; syncTabs (called from show()) owns its
+   visibility, the active tab, and the content-clearance class. Waves
+   and Matches are NOT room-bound: waves come from get_my_waves
+   (migration 12 — every unmatched wave aimed at the user, no check-in
+   needed) and matches from get_my_matches, so both tabs work the
+   morning after, outside any live room. */
+var TAB_SCREENS={app:'room',queue:'room',waves:'waves',matches:'matches',me:'profile'};
+var wavesCache=null, matchesCache=null, wavePassed={}, badgeTimer=null;
+try{(JSON.parse(localStorage.getItem('ov2pass_waves')||'[]')).forEach(function(id){wavePassed[id]=true})}catch(e){}
+function tabsEligible(){return !!(user&&profile&&profile.profile_completed_at)}
+function syncTabs(cur){
+  var bar=$('#tabbar');if(!bar)return;
+  var tab=TAB_SCREENS[cur],on=tabsEligible()&&!!tab;
+  bar.hidden=!on;
+  document.body.classList.toggle('tabs-on',on);
+  $('#app').classList.toggle('withtabs',on);
+  if(!on)return;
+  document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  if(tab==='waves')loadWaves();
+  if(tab==='matches')loadMatchesTab();
+  if(tab==='profile')renderMe();
+  refreshBadge();
+  if(!badgeTimer)badgeTimer=setInterval(function(){if(!$('#tabbar').hidden)refreshBadge()},20000);
+}
+function setBadge(n){
+  var b=$('#tabbadge');if(!b)return;
+  b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
+}
+function pendingWaveRows(rows){
+  return (rows||[]).filter(function(r){return !wavePassed[r.sender_id]});
+}
+function refreshBadge(){
+  if(!sb||!user||!tabsEligible()){setBadge(0);return}
+  if(wavesCache){setBadge(pendingWaveRows(wavesCache.map(function(w){return w.r})).length);return}
+  sb.rpc('get_my_waves',{}).then(function(res){
+    if(res.error)return;
+    setBadge(pendingWaveRows(res.data||[]).length);
+  });
+}
+function wavePerson(r,url){
+  var pr=Array.isArray(r.prompts)?r.prompts:[];
+  var drinkPr=null;
+  pr.forEach(function(x){if(x&&x.q==='My go-to drink order'&&x.a)drinkPr=x});
+  var tot=null;
+  if(/say it all/i.test(r.this_or_that||''))tot='🗣️ Cards on the table';
+  else if(/guessing/i.test(r.this_or_that||''))tot='🎭 Keeps you guessing';
+  var h=0;for(var i=0;i<r.sender_id.length;i++)h=(h*31+r.sender_id.charCodeAt(i))>>>0;
+  return {id:r.sender_id,name:r.display_name,img:url,prompt:drinkPr||(pr.length?pr[0]:null),tot:tot,
+    bio:r.bio||null,ig:null,st:'hewaved',matchId:null,tone:TONES[h%TONES.length],waveSessionId:r.venue_session_id};
+}
+function loadWaves(){
+  var el=$('#waveslist');if(!el||!sb||!user)return;
+  sb.rpc('get_my_waves',{}).then(function(res){
+    if(res.error){liveErrToast(res.error);return}
+    var rows=res.data||[];
+    Promise.all(rows.map(function(r){
+      return signUrl(r.primary_photo_path).then(function(u){return {r:r,url:u}});
+    })).then(function(list){
+      wavesCache=list;renderWaves();refreshBadge();
+    });
+  });
+}
+function renderWaves(){
+  var el=$('#waveslist');if(!el||!wavesCache)return;
+  var list=wavesCache.filter(function(w){return !wavePassed[w.r.sender_id]});
+  if(!list.length){
+    el.innerHTML='<div class="radar"><div style="font-size:38px">👋</div><b style="font-size:18px">No waves yet</b><span class="muted small">When someone in a room waves at you, they show up here — and stay here after you leave.</span></div>';
+    return;
+  }
+  el.innerHTML=list.map(function(w){
+    var p=wavePerson(w.r,w.url);byId[p.id]=p;return cardHTML(p);
+  }).join('');
+}
+function doWaveBack(id){
+  var p=byId[id],sid=(p&&p.waveSessionId)||sessionId;
+  if(!sid){toast('Wave back from the room while you’re both checked in 👋');return}
+  sb.rpc('send_wave',{p_recipient_id:id,p_session_id:sid}).then(function(res){
+    if(res.error){
+      var c=errText(res.error);
+      if(c.indexOf('both_users_must_be_checked_in')>=0)toast('You’re not both checked in right now — wave back from the room while you’re both there 👋');
+      else toast('⚠️ '+c);
+      return;
+    }
+    if(res.data&&res.data.matched)toast('It’s a match 💬 Say hi — chat’s open');
+    else toast('Waved back 👋');
+    wavesCache=null;loadWaves();refreshBadge();
+    if(sessionId)fetchRoom();
+  });
+}
+function doWavePass(id){
+  wavePassed[id]=true;
+  try{localStorage.setItem('ov2pass_waves',JSON.stringify(Object.keys(wavePassed)))}catch(e){}
+  renderWaves();refreshBadge();
+}
+function loadMatchesTab(){
+  var el=$('#matcheslist');if(!el||!sb||!user)return;
+  sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error){liveErrToast(res.error);return}
+    var rows=res.data||[];matchesCache=rows;
+    Promise.all(rows.map(function(m){return signUrl(m.primary_photo_path)})).then(function(urls){
+      if(!rows.length){
+        el.innerHTML='<div class="radar"><div style="font-size:38px">💘</div><b style="font-size:18px">No matches yet</b><span class="muted small">Wave at someone in the room — when they wave back, the match lands here and never expires.</span></div>';
+        return;
+      }
+      el.innerHTML=rows.map(function(m,i){
+        var h=0;for(var j=0;j<m.other_user_id.length;j++)h=(h*31+m.other_user_id.charCodeAt(j))>>>0;
+        var p={id:m.other_user_id,name:m.display_name,ig:m.instagram_username||null,img:urls[i]||null,
+          prompt:null,tot:null,bio:m.bio||null,st:'matched',matchId:m.match_id,tone:TONES[h%TONES.length]};
+        byId[p.id]=p;
+        metMe[p.id]=!!m.i_confirmed;metThem[p.id]=!!m.they_confirmed;
+        return cardHTML(p);
+      }).join('');
+    });
+  });
+}
+function renderMe(){
+  var el=$('#mebody');if(!el||!profile)return;
+  var drink=null;
+  if(Array.isArray(profile.prompts))profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order'&&p.a)drink=p});
+  var chips='';
+  if(drink)chips+='<span class="chip">💘 '+esc(drink.a)+'</span>';
+  if(profile.gender)chips+='<span class="chip">'+(profile.gender==='woman'?'Woman':'Man')+'</span>';
+  if(profile.interested_in)chips+='<span class="chip">Interested in '+(profile.interested_in==='both'?'men &amp; women':esc(profile.interested_in))+'</span>';
+  el.innerHTML='<div class="pcard"><div id="mephoto"></div><div class="body">'+
+    '<span class="nm">'+esc(profile.display_name||'')+'</span>'+
+    (profile.bio?'<p class="prompt" style="margin-top:6px">'+esc(profile.bio)+'</p>':'')+
+    (chips?'<div>'+chips+'</div>':'')+
+    (profile.instagram_username?'<div class="igline">'+igLink(profile.instagram_username)+'</div>':'')+
+    '<div class="actions"><button class="btn" id="btn-meedit">Edit profile</button></div>'+
+    '</div></div>';
+  var eb=$('#btn-meedit');if(eb)eb.addEventListener('click',editProfile);
+  if(sb&&user)sb.from('profile_photos').select('storage_path').eq('user_id',user.id).eq('is_primary',true).maybeSingle().then(function(r){
+    if(r.data&&r.data.storage_path)signUrl(r.data.storage_path).then(function(u){
+      var ph=$('#mephoto');if(ph&&u)ph.innerHTML='<img class="ph" src="'+esc(u)+'" alt="">';
+    });
+  });
+}
+
 function startVerifyPoll(){stopVerifyPoll();verifyTimer=setInterval(function(){recheck(false)},5000)}
 function stopVerifyPoll(){if(verifyTimer){clearInterval(verifyTimer);verifyTimer=null}}
 function recheck(manual){
@@ -932,6 +1172,7 @@ function doMet(id){
   sb.rpc('confirm_met',{p_match_id:p.matchId}).then(function(res){
     if(res.error){toast('⚠️ '+errText(res.error));return}
     metMe[id]=true;toast('You tapped 🤝');renderRoom();fetchRoom();
+    if($('#scr-matches').classList.contains('on'))loadMatchesTab();
   });
 }
 
@@ -1033,6 +1274,7 @@ function leaveSheet(){
 }
 function doLeave(){
   stopChatPoll();stopVerifyPoll();
+  editMode=false;syncEditLabels();
   if(roomTimer){clearInterval(roomTimer);roomTimer=null}
   closeSheet();
   var done=function(){sessionId=null;people=[];byId={};toast('You left the room 👋');show('home')};
@@ -1044,7 +1286,7 @@ $('#btn-start').addEventListener('click',function(){enterFlow()});
 $('#btn-scanentry').addEventListener('click',function(){showQueue('notoken')});
 $('#btn-dob').addEventListener('click',dobContinue);
 $('#btn-email').addEventListener('click',function(){sendLink(this)});
-$('#btn-quiz').addEventListener('click',function(){prepProfileEditor();show('profile')});
+$('#btn-quiz').addEventListener('click',function(){if(editMode)quizSave(this);else{prepProfileEditor();show('profile')}});
 $('#btn-save').addEventListener('click',function(){saveProfile(this)});
 $('#btn-recheck').addEventListener('click',function(){recheck(true)});
 $('#btn-scan').addEventListener('click',startScan);
@@ -1085,6 +1327,26 @@ $('#drinkpresets').addEventListener('click',function(e){
   $('#pdrink').value=b.dataset.drink;
 });
 $('#btn-editprofile').addEventListener('click',editProfile);
+$('#tabbar').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b)return;
+  var t=b.dataset.tab;
+  if(t==='room'){if(sessionId)show('app');else if(token)checkIn();else showQueue('notoken')}
+  else if(t==='waves')show('waves');
+  else if(t==='matches')show('matches');
+  else if(t==='profile')show('me');
+});
+$('#waveslist').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var id=b.dataset.id,act=b.dataset.act;
+  if(act==='wave')doWaveBack(id);else if(act==='pass')doWavePass(id);
+  else if(act==='safety')safetySheet(id);
+});
+$('#matcheslist').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var id=b.dataset.id,act=b.dataset.act;
+  if(act==='chat')openChat(id);else if(act==='met')doMet(id);
+  else if(act==='safety')safetySheet(id);
+});
 $('#qmatches').addEventListener('click',function(e){
   var b=e.target.closest('[data-qchat]');if(!b)return;
   openChat(b.dataset.qchat);
