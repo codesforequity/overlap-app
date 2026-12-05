@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Overlap — See Who's Here.</title>
-<meta name="description" content="Overlap is Tinder, but in real life. Scan the QR at the bar, see who's single in the room right now, wave, match, and say hi. Now opening rooms in Boston — request your bar.">
+<title>Overlap: See Who's Here.</title>
+<meta name="description" content="Overlap is Tinder, but in real life. Scan the QR at the bar, see who's single in the room right now, wave, match, and say hi. Now opening rooms in Boston. Request your bar.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
 <script>
@@ -393,7 +393,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
   </svg>
   <div class="wrap">
     <nav>
-      <a class="lockup" href="landing.html" aria-label="Overlap — home">
+      <a class="lockup" href="landing.html" aria-label="Overlap home">
         <svg class="mark mark-draw" width="52" height="34" viewBox="0 0 112 72" role="img" aria-label="Overlap">
           <circle class="lensfill" cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="#000"/>
           <g class="gA"><circle class="ring" cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6" pathLength="100"/></g>
@@ -532,8 +532,8 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     <div class="reveal">
       <p class="kicker">Where next</p>
       <h2 class="display h2">See who's<br>on your flight.</h2>
-      <p class="lead req-lead">Bars are tonight. Airports are next. A terminal is just a room with a deadline — hundreds of people stuck in the same place, killing the same hour. And the best room in the building is your flight: same gate, same destination, nowhere to be but here.</p>
-      <p class="meta" style="margin-top:28px;letter-spacing:.18em;text-transform:uppercase">On the roadmap — bars first, airports next</p>
+      <p class="lead req-lead">Bars are tonight. Airports are next. A terminal is just a room with a deadline: hundreds of people stuck in the same place, killing the same hour. And the best room in the building is your flight: same gate, same destination, nowhere to be but here.</p>
+      <p class="meta" style="margin-top:28px;letter-spacing:.18em;text-transform:uppercase">On the roadmap: bars first, airports next</p>
     </div>
   </div>
   <svg class="venue-mark" viewBox="0 0 112 72" aria-hidden="true">
@@ -549,7 +549,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     <div class="reveal">
       <p class="kicker">Request your bar</p>
       <h2 class="display h2">Your bar<br>could be next.</h2>
-      <p class="lead req-lead">We're opening rooms bar by bar, starting in Boston. Tell us where you drink — the most-requested bars get Overlap first.</p>
+      <p class="lead req-lead">We're opening rooms bar by bar, starting in Boston. Tell us where you drink. The most-requested bars get Overlap first.</p>
     </div>
     <form class="bar-form reveal" style="--i:1" id="barForm" data-source="landing" novalidate>
       <label class="field"><span>Bar name</span>
@@ -561,10 +561,10 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       <button class="cta bar-submit" type="submit" id="barSubmit">Request this bar
         <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </button>
-      <p class="meta bar-error" id="barError" hidden>That didn't go through — try again, or email <a href="mailto:info@overlapboston.com">info@overlapboston.com</a>.</p>
+      <p class="meta bar-error" id="barError" hidden>That didn't go through. Try again, or email <a href="mailto:info@overlapboston.com">info@overlapboston.com</a>.</p>
     </form>
     <div class="bar-done reveal" id="barDone" hidden>
-      <p class="lead">You're on the list — we'll bring Overlap to <span data-city>your city</span> bars soon.</p>
+      <p class="lead">You're on the list. We'll bring Overlap to <span data-city>your city</span> bars soon.</p>
     </div>
   </div>
   <svg class="venue-mark" viewBox="0 0 112 72" aria-hidden="true">
@@ -597,7 +597,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 <!-- ================= FOOTER ================= -->
 <footer id="siteFooter">
   <div class="wrap foot-flex">
-    <a class="lockup" href="landing.html" aria-label="Overlap — back to top">
+    <a class="lockup" href="landing.html" aria-label="Overlap back to top">
       <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
         <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
         <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
@@ -684,7 +684,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 </script>
 <script>
 /* Request-your-bar form: posts bar name + city to Supabase (venue_requests).
-   Insert-only table — no read-back. No Prefer: return header on purpose:
+   Insert-only table, no read-back. No Prefer: return header on purpose:
    asking PostgREST to return the row would trip the (intentionally absent)
    select policy and fail an otherwise-good insert. */
 (function () {
