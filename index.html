@@ -640,23 +640,23 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     <div class="scen reveal" id="scen">
       <div class="scen-stage">
         <figure class="scen-slide" data-scen>
-          <img src="assets/scenarios/flight.jpg" alt="Passengers seated in an airplane cabin" decoding="async">
+          <img src="assets/scenarios/flight.jpg?v=3" alt="An airplane wing over golden clouds at sunset, a cocktail on the tray table" decoding="async">
           <figcaption class="scen-cap"><span class="display scen-h">See who's on your flight.</span></figcaption>
         </figure>
         <figure class="scen-slide" data-scen>
-          <img src="assets/scenarios/airport.jpg" alt="Travelers walking through an airport terminal with their luggage" decoding="async">
+          <img src="assets/scenarios/airport.jpg?v=3" alt="An empty airport bar at dusk, cocktails on the counter and a plane at the gate outside" decoding="async">
           <figcaption class="scen-cap"><span class="display scen-h">See who's at the airport.</span></figcaption>
         </figure>
         <figure class="scen-slide on" data-scen>
-          <img src="assets/scenarios/bar.jpg" alt="A packed bar, people talking over drinks" decoding="async">
+          <img src="assets/scenarios/bar.jpg?v=3" alt="A neon lit bar with drinks lined up on the counter" decoding="async">
           <figcaption class="scen-cap"><span class="scen-live">Live now</span><span class="display scen-h">See who's at your bar.</span></figcaption>
         </figure>
         <figure class="scen-slide" data-scen>
-          <img src="assets/scenarios/concert.jpg" alt="A concert crowd with hands and phones up, facing the stage" decoding="async">
+          <img src="assets/scenarios/concert.jpg?v=3" alt="A festival stage at sunset, confetti in the air and beams of stage light" decoding="async">
           <figcaption class="scen-cap"><span class="display scen-h">See who's at the concert.</span></figcaption>
         </figure>
         <figure class="scen-slide" data-scen>
-          <img src="assets/scenarios/game.jpg" alt="Fans cheering in the stands at a game" decoding="async">
+          <img src="assets/scenarios/game.jpg?v=3" alt="A stadium at night under the lights, confetti falling over empty seats" decoding="async">
           <figcaption class="scen-cap"><span class="display scen-h">See who's at the game.</span></figcaption>
         </figure>
       </div>
@@ -866,7 +866,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     var slides = Array.prototype.slice.call(root.querySelectorAll(slideSel));
     var tabs = Array.prototype.slice.call(root.querySelectorAll(tabSel));
     if (slides.length < 2) return;
-    var i = initial || 0, timer = null;
+    var i = initial || 0, timer = null, hovering = false;
     function show(n) {
       i = ((n % slides.length) + slides.length) % slides.length;
       slides.forEach(function (sl, k) { sl.classList.toggle('on', k === i); });
@@ -878,9 +878,17 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     function start() { if (reduce || timer) return; timer = setInterval(function () { show(i + 1); }, ms); }
     function stop() { if (timer) { clearInterval(timer); timer = null; } }
     tabs.forEach(function (t, k) { t.addEventListener('click', function () { show(k); stop(); start(); }); });
-    root.addEventListener('mouseenter', stop);
-    root.addEventListener('mouseleave', start);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    /* Pause only for a real mouse or pen hover. Touch input also fires the
+       mouse events, and on a phone there is no matching leave event, so the
+       old mouseenter pause could stop the timer for good and freeze the
+       rotation on whatever slide was up. */
+    root.addEventListener('pointerenter', function (e) { if (e.pointerType === 'touch') return; hovering = true; stop(); });
+    root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; hovering = false; start(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (!hovering) start(); });
+    /* Watchdog: while the page is visible and nobody is hovering, the timer
+       must be running. If anything stopped it, restart it, so a slide can
+       never stick on screen. */
+    setInterval(function () { if (!document.hidden && !hovering) start(); }, ms);
     show(i);
     start();
   }
