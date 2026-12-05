@@ -13,7 +13,7 @@
 (function () {
   try {
     if (new URLSearchParams(location.search).has('venue')) {
-      location.replace('index.html' + location.search + location.hash);
+      location.replace('app.html' + location.search + location.hash);
       return;
     }
   } catch (e) { /* fall through and show the landing page */ }
@@ -402,7 +402,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <span class="wordmark">OVERLAP</span>
       </a>
       <div class="head-nav">
-        <a href="index.html">The Room</a>
+        <a href="app.html">The Room</a>
         <a href="bars.html">For Bars</a>
         <a href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Instagram</a>
       </div>
@@ -417,7 +417,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
             <span data-in style="--i:2">Here.</span>
           </h1>
           <p class="sub" data-in>Scan the QR. See who's single in the room right now. Wave. Match. Say hi.</p>
-          <a class="cta" id="heroCta" href="index.html" data-in>Enter the room
+          <a class="cta" id="heroCta" href="app.html" data-in>Enter the room
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
@@ -587,7 +587,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     <h2 class="display h2 reveal" style="--i:1">Boston,<br>your move.</h2>
     <p class="lead reveal" style="--i:2">Your person isn't on your phone. They're in the room.</p>
     <div class="reveal" style="--i:3">
-      <a class="cta" href="index.html">Make your move
+      <a class="cta" href="app.html">Make your move
         <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
@@ -616,7 +616,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 
 <!-- sticky mobile CTA -->
 <div class="pill" id="stickyPill">
-  <a class="cta" href="index.html">Enter the room
+  <a class="cta" href="app.html">Enter the room
     <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
   </a>
 </div>

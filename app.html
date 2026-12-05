@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Overlap: See who's here. Then say hi.</title>
+<style>
+:root{
+  --bg:#0b0b10; --card:#17171f; --card2:#1f1f2a; --line:#2a2a38;
+  --text:#f4f4f7; --muted:#9a9aad; --coral:#ff5b4a; --coral-d:#e04a3c;
+  --green:#2faf86; --radius:18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+/* App shell (build 108): the document itself NEVER scrolls. html/body are
+   locked to the viewport height with overflow hidden and overscroll
+   disabled, so there is no rubber-band drag of the whole page. In build
+   107 the document scrolled, and in the WKWebView the bounce dragged the
+   "fixed" tab bar along with the page and left stale rendered tiles of
+   other screens behind (the doubled tab bars / ghost titles / a room
+   card lingering on the Profile tab in Mitchell's screen recording).
+   Each screen is now a clipped flex column whose header stays put; only
+   its inner .scrolly region scrolls, so a hidden screen's content can
+   never be painted into the visible one.
+   Safe areas: viewport-fit=cover (in the meta tag) makes the WKWebView /
+   browser draw edge-to-edge, so the app itself must keep its chrome out
+   of the status bar and home indicator via env(safe-area-inset-*). The
+   top inset is applied once on #app; the bottom inset lives in each
+   .scrolly's bottom padding. In a regular browser the insets are 0 and
+   the layout is exactly as before. */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app{max-width:380px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(20px + env(safe-area-inset-top)) 16px 0}
+h1.logo{font-size:44px;font-weight:800;letter-spacing:-1px;margin:0;text-align:center}
+h2{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:-.3px}
+.tagline{text-align:center;color:var(--muted);font-size:17px;margin:10px 0 0}
+.muted{color:var(--muted)} .small{font-size:13px} .center{text-align:center}
+.grow{flex:1}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:17px;font-weight:700;
+  background:var(--coral);color:#fff;cursor:pointer;margin-top:14px;min-height:56px}
+.btn:active{background:var(--coral-d)}
+.btn[disabled]{opacity:.4;cursor:default}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.btn.sm{min-height:46px;padding:10px;font-size:15px;margin-top:0}
+.btn.green{background:var(--green)}
+.field{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;
+  color:var(--text);font-size:17px;padding:15px;margin-top:10px;min-height:56px}
+.field:focus{outline:2px solid var(--coral);border-color:transparent}
+label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:22px}
+.tiles{display:flex;gap:10px;margin-top:10px}
+.tile{flex:1;background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--text);
+  padding:16px 8px;font-size:16px;font-weight:700;cursor:pointer;min-height:64px}
+.tile small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:3px}
+.tile[aria-pressed="true"]{border-color:var(--coral);background:#2a1712}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);
+  border:2px solid var(--line);border-radius:14px;color:var(--text);padding:15px;font-size:16px;
+  font-weight:600;cursor:pointer;margin-top:10px;min-height:56px}
+.opt[aria-pressed="true"]{border-color:var(--coral);background:#2a1712}
+.screen{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--bg)}
+.screen.on{display:flex}
+/* The single scroll region inside each screen: momentum scrolling,
+   overscroll contained (a hard flick at the end of a list never drags
+   the shell), no horizontal movement, and bottom clearance for the
+   home indicator, plus the fixed tab bar when it's showing. It is a
+   flex column so the .grow spacers inside screens keep working:
+   children never shrink, they overflow into the scroll. */
+.scrolly{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;background:var(--bg);
+  padding-bottom:36px;padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+.scrolly>*{flex-shrink:0}
+body.tabs-on .scrolly{padding-bottom:100px;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.leavewrap{text-align:center;margin:26px 0 2px}
+.textbtn{background:none;border:0;color:var(--muted);font-size:15px;font-weight:600;cursor:pointer;padding:12px 20px;text-decoration:underline}
+/* room */
+.feed{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.dotlive{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;animation:pl 1.6s infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.35}}
+.sect{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin:22px 0 10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-bottom:14px}
+.pcard .ph{width:100%;height:300px;object-fit:cover;object-position:center 22%;display:block;background:var(--card2)}
+.pcard .avatar{width:100%;height:300px;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;color:#fff}
+.pcard .body{padding:14px}
+.pcard .nm{font-size:21px;font-weight:800}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;
+  padding:5px 11px;font-size:13px;margin:8px 6px 0 0}
+.prompt{margin-top:10px;font-size:15px;color:var(--text)}
+.prompt span{color:var(--muted);font-size:13px;display:block}
+.igline{margin-top:10px;font-size:16px;font-weight:700}
+.igline a{color:var(--coral);text-decoration:none}
+.tlink{color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
+.terms p{font-size:14px;line-height:1.5;margin:0 0 12px}
+.terms b{color:var(--text)}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions .btn{margin-top:0}
+.kebab{background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer;padding:2px 8px;line-height:1}
+/* sheet / chat */
+#sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+#sheetwrap[hidden]{display:none}
+#sheet{background:#14141c;width:100%;max-width:380px;max-height:92vh;border-radius:20px 20px 0 0;
+  max-height:calc(92vh - env(safe-area-inset-top));
+  padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#sheet h2{font-size:20px}
+#chatmsgs{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 2px;flex:1;min-height:0}
+.msg{max-width:78%;padding:10px 13px;border-radius:16px;background:var(--card2);font-size:15px;align-self:flex-start;word-wrap:break-word}
+.msg.me{background:var(--coral);color:#fff;align-self:flex-end}
+#chatrow{display:flex;gap:8px;margin-top:10px}
+#chatin{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:16px;padding:12px}
+#chatrow .btn{width:auto;margin-top:0;padding:12px 18px;min-height:48px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#26262f;color:#fff;
+  bottom:calc(26px + env(safe-area-inset-bottom));
+  padding:12px 18px;border-radius:999px;font-size:14px;z-index:60;max-width:92vw;text-align:center;
+  box-shadow:0 6px 24px rgba(0,0,0,.5)}
+body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+#toast[hidden]{display:none}
+.radar{text-align:center;padding:38px 10px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.photobox{margin-top:10px;border:2px dashed var(--line);border-radius:14px;padding:14px;text-align:center}
+.photobox img{max-width:100%;height:180px;object-fit:cover;border-radius:10px;display:block;margin:0 auto}
+/* onboarding: one idea per screen, big type, staggered fade-up entrances,
+   progress dots, a single clear action per screen (Benched pattern) */
+/* Screen switches are INSTANT (build 111). The old build faded the
+   incoming screen in over 0.25s; in the WKWebView that crossfade left
+   both screens painted at once mid-switch, and Mitchell's recordings
+   kept catching the previous screen bleeding through (and, twice, a
+   stale rendered tile of non app content flashing inside the feed
+   during fast scrolls). Now the outgoing screen hides the same frame
+   the incoming one shows, every screen and scroll region carries a
+   solid background, and there is no blended frame to go stale. The
+   fade-up entrances below live on in-screen children of the intro
+   screens only and are unaffected. */
+.fu{opacity:0}
+.screen.on .fu{animation:fu .55s cubic-bezier(.2,.7,.3,1) both}
+.screen.on .fu.d1{animation-delay:.05s}.screen.on .fu.d2{animation-delay:.16s}
+.screen.on .fu.d3{animation-delay:.27s}.screen.on .fu.d4{animation-delay:.38s}
+@keyframes fu{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.big{font-size:41px;font-weight:800;letter-spacing:-.8px;line-height:1.07;text-align:center;margin:0}
+.sub{text-align:center;color:var(--muted);font-size:16px;line-height:1.5;margin:14px 6px 0}
+.dots{display:flex;gap:7px;justify-content:center;margin:20px 0 2px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--coral)}
+.radarx{position:relative;width:150px;height:150px;margin:26px auto 4px}
+.radarx i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--coral);opacity:0;animation:rg 2.6s ease-out infinite}
+.radarx i:nth-child(2){animation-delay:.85s}.radarx i:nth-child(3){animation-delay:1.7s}
+.radarx b{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--coral)}
+@keyframes rg{0%{transform:scale(.12);opacity:.9}100%{transform:scale(1);opacity:0}}
+.wavex{font-size:76px;text-align:center;margin:30px 0 6px;animation:wv 2.4s ease-in-out infinite}
+@keyframes wv{0%,55%,100%{transform:rotate(0)}8%{transform:rotate(18deg)}24%{transform:rotate(-12deg)}40%{transform:rotate(14deg)}}
+.ringsx{position:relative;width:176px;height:110px;margin:34px auto 10px}
+.ringsx i{position:absolute;width:104px;height:104px;border-radius:50%;border:5px solid var(--coral);top:0;left:0}
+.ringsx i:last-child{left:auto;right:0;border-color:var(--green);animation:fl 3.4s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* onboarding "liked you" visual + the Liked you tab's anonymous cards:
+   gray-gradient tiles with a heart in a dark circle, deliberately no
+   photo, no name, nothing to unblur (the server sends counts only) */
+.likesx{display:flex;gap:10px;justify-content:center;margin:30px auto 6px}
+.likesx i{width:62px;height:80px;border-radius:14px;background:linear-gradient(160deg,#3d3d4b,#22222d 65%,#2e2e3b);
+  display:flex;align-items:center;justify-content:center;animation:fl 3.4s ease-in-out infinite}
+.likesx i:nth-child(2){animation-delay:.45s}.likesx i:nth-child(3){animation-delay:.9s}
+.likesx i b,.likecard .lheart{border-radius:50%;background:rgba(9,9,15,.62);display:flex;align-items:center;justify-content:center}
+.likesx i b{width:36px;height:36px}
+.likesx svg{width:19px;height:19px;fill:#8650D0}
+.likesgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.likecard{aspect-ratio:1/1.12;border-radius:18px;background:linear-gradient(160deg,#3d3d4b,#22222d 65%,#2e2e3b);
+  display:flex;align-items:center;justify-content:center}
+.likecard .lheart{width:58px;height:58px}
+.likecard svg{width:27px;height:27px;fill:#8650D0}
+.likehead{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:6px 0 0}
+.liketeaser{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;color:var(--text);font:inherit;font-size:15px;font-weight:700;padding:14px;cursor:pointer;margin:0 0 12px}
+/* profile photo grid: up to 4, first tile is the primary */
+#photogrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.ptile{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--card2);border:1px solid var(--line);cursor:pointer;padding:0;display:block}
+.ptile img{width:100%;height:100%;object-fit:cover;display:block}
+.ptile .main{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:800;text-align:center;padding:2px 0;letter-spacing:.4px}
+.ptile .del{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.ptile.add{display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--muted);border:2px dashed var(--line);background:transparent}
+.presetbtn{cursor:pointer;font:inherit;color:var(--text)}
+.presetbtn[aria-pressed="true"]{border-color:var(--coral);background:#2a1712}
+/* onboarding back chevron (build 111): top left of every step after the
+   first, standard iOS placement; entered data is never cleared by
+   going back, the screens are all still in the DOM */
+.backbtn{align-self:flex-start;background:none;border:0;color:var(--text);cursor:pointer;
+  padding:8px 14px 8px 2px;margin:0 0 2px -2px;display:flex;align-items:center;min-height:40px;min-width:44px}
+.backbtn svg{width:24px;height:24px}
+/* room countdown (build 111): the time left in your own 24h window,
+   ticking in the room header next to the live count */
+#hvt{font-variant-numeric:tabular-nums}
+/* matches checkerboard (build 111): photo tiles, name overlaid, a red
+   bubble on tiles whose match has unread messages */
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mtile{position:relative;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--card2);
+  cursor:pointer;aspect-ratio:3/4;display:block;width:100%;font:inherit}
+.mtile img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.mtile .mav{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:36px;font-weight:800;color:#fff}
+.mtile .mname{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;font-size:13px;font-weight:700;
+  color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.mubadge{position:absolute;top:6px;right:6px;min-width:20px;height:20px;border-radius:10px;background:#ff3b30;
+  color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;padding:0 6px;z-index:2}
+/* venue scan: the live camera preview sits inline in the queue page,
+   framed by the app's own UI (no separate scanner screen) */
+#scanbox{margin-top:18px}
+#scanview{position:relative;width:100%;aspect-ratio:1/1;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
+#scanview video{width:100%;height:100%;object-fit:cover;display:block}
+#scanframe{position:absolute;inset:11%;border:3px solid rgba(255,255,255,.92);border-radius:18px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.38);pointer-events:none}
+#scanframe:after{content:'Point at the venue sign';position:absolute;left:0;right:0;bottom:-34px;text-align:center;
+  font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#scanstatus{font-size:13px;color:var(--muted);text-align:center;min-height:18px;margin:12px 0 0;line-height:1.45}
+/* bottom tab bar: standard iOS pattern, shown only once the user has an
+   account (post-onboarding). Fixed to the bottom edge with a translucent
+   blurred background; its own bottom padding IS the home-indicator inset,
+   so the bar's background runs to the screen edge while its buttons sit
+   above the indicator. Content scrolls clear via the .scrolly bottom
+   padding (body.tabs-on) above. The document never scrolls, so this
+   fixed bar truly stays fixed. No bounce drags it around. */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,13,20,.86);
+  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+  border-top:1px solid var(--line);padding-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+#tabbar[hidden]{display:none}
+#tabbar .tabs{max-width:380px;margin:0 auto;display:flex}
+.tabbtn{flex:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:7px 0 6px;position:relative;
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.tabbtn svg{width:24px;height:24px}
+.tabbtn.on{color:var(--coral)}
+.tabbadge{position:absolute;top:1px;left:calc(50% + 1px);min-width:18px;height:18px;border-radius:9px;
+  background:#ff3b30;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;padding:0 5px}
+.tabbadge[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- 1. INTRO 1/4, Benched-style: one idea per full screen, big type,
+       staggered fade-up, progress dots, a single action per screen.
+       All data steps and gates (birthdate, sign-in, quiz, profile)
+       are unchanged. This flow only presents them. -->
+  <section class="screen" id="scr-home">
+    <div class="scrolly">
+    <div class="grow"></div>
+    <h1 class="logo fu d1">Overlap</h1>
+    <div class="radarx fu d2"><i></i><i></i><i></i><b></b></div>
+    <p class="big fu d2">See who's here.</p>
+    <p class="sub fu d3">Everyone in the room, on one page: the people actually around you tonight, not profiles across town.</p>
+    <div class="grow"></div>
+    <div class="dots fu d3"><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="btn fu d4" id="btn-intro1">Continue</button>
+    </div>
+  </section>
+
+  <!-- INTRO 2/4 -->
+  <section class="screen" id="scr-intro2">
+    <div class="scrolly">
+    <button class="backbtn" data-back="home" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div class="grow"></div>
+    <div class="wavex fu d1">👋</div>
+    <p class="big fu d2">Wave at someone.</p>
+    <p class="sub fu d3">If they wave back, it's a match. Your Instagram stays hidden until you both wave. Then it's right there.</p>
+    <div class="grow"></div>
+    <div class="dots fu d3"><i></i><i class="on"></i><i></i><i></i></div>
+    <button class="btn fu d4" id="btn-intro2">Continue</button>
+    </div>
+  </section>
+
+  <!-- INTRO 3/4, anonymous likes (build 109): when someone likes you,
+       you never learn who until you like them back and it's a match.
+       This screen teaches the mechanic before anyone signs up. -->
+  <section class="screen" id="scr-intro3">
+    <div class="scrolly">
+    <button class="backbtn" data-back="intro2" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div class="grow"></div>
+    <div class="likesx fu d1"><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i></div>
+    <p class="big fu d2">Someone might like you here.</p>
+    <p class="sub fu d3">You won’t know who until you like them back. Then it’s a match.</p>
+    <div class="grow"></div>
+    <div class="dots fu d3"><i></i><i></i><i class="on"></i><i></i></div>
+    <button class="btn fu d4" id="btn-intro3">Continue</button>
+    </div>
+  </section>
+
+  <!-- INTRO 4/4 -->
+  <section class="screen" id="scr-intro4">
+    <div class="scrolly">
+    <button class="backbtn" data-back="intro3" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <div class="grow"></div>
+    <div class="ringsx fu d1"><i></i><i></i></div>
+    <p class="big fu d2">Then just say hi.</p>
+    <p class="sub fu d3">You're already in the same room. No swiping, no pen pals. Overlap just makes the first move easy.</p>
+    <div class="grow"></div>
+    <div class="dots fu d3"><i></i><i></i><i></i><i class="on"></i></div>
+    <button class="btn fu d4" id="btn-start">I'm here, check me in</button>
+    <button class="btn ghost fu d4" id="btn-scanentry" style="margin-top:10px">📷 Scan the venue sign</button>
+    <p class="muted small center fu d4" style="margin-top:12px">For people at the venue, right now.</p>
+    <p class="center fu d4" style="margin-top:10px"><a class="tlink" id="lnk-terms-intro">Terms &amp; community rules</a></p>
+    </div>
+  </section>
+
+  <!-- 2. BIRTHDATE GATE (18+) -->
+  <section class="screen" id="scr-dob">
+    <button class="backbtn" data-back="intro4" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2>Quick age check</h2>
+    <p class="muted">Overlap is for adults, 18 and up only. We ask for your real birthdate.</p>
+    <div class="scrolly">
+    <label class="lbl" for="dobin">Date of birth</label>
+    <input class="field" type="date" id="dobin" autocomplete="bday">
+    <p class="small" id="dobmsg" style="min-height:18px"></p>
+    <div class="grow"></div>
+    <button class="btn" id="btn-dob">Continue</button>
+    </div>
+  </section>
+
+  <!-- EMAIL SIGN-IN (live mode) -->
+  <section class="screen" id="scr-email">
+    <button class="backbtn" data-back="intro4" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2>Sign in</h2>
+    <p class="muted">We'll email you a sign-in link. Tap it on this phone and you'll land right back here.</p>
+    <div class="scrolly">
+    <label class="lbl" for="lemail">Email</label>
+    <input class="field" type="email" id="lemail" placeholder="you@email.com" autocomplete="email">
+    <p class="small" id="lemsg" style="min-height:18px"></p>
+    <div class="grow"></div>
+    <button class="btn" id="btn-email">Email me a sign-in link</button>
+    </div>
+  </section>
+
+  <!-- 3. QUICK PAGE -->
+  <section class="screen" id="scr-quiz">
+    <button class="backbtn" data-back="dob" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2>One quick page</h2>
+    <div class="scrolly">
+    <label class="lbl">I am</label>
+    <div class="tiles" id="gtiles">
+      <button class="tile" data-g="woman">Woman</button>
+      <button class="tile" data-g="man">Man</button>
+    </div>
+    <label class="lbl">Interested in</label>
+    <div class="tiles" id="itiles">
+      <button class="tile" data-i="men">Men</button>
+      <button class="tile" data-i="women">Women</button>
+      <button class="tile" data-i="both">Both</button>
+    </div>
+    <label class="lbl">Tonight, I'm here to…</label>
+    <div id="mcopts">
+      <button class="opt" data-mc="Meet someone new"><span>💘</span>Meet someone new</button>
+      <button class="opt" data-mc="Make new friends"><span>👋</span>Make new friends</button>
+      <button class="opt" data-mc="See where the night goes"><span>🌙</span>See where the night goes</button>
+    </div>
+    <label class="lbl">First date: say it all, or keep them guessing?</label>
+    <div class="tiles">
+      <button class="tile" data-tot="say"><span style="font-size:20px">🗣️</span> Say it all<small>Cards on the table</small></button>
+      <button class="tile" data-tot="guess"><span style="font-size:20px">🎭</span> Keep 'em guessing<small>Slow reveal</small></button>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="btn-quiz" disabled>Next</button>
+    </div>
+  </section>
+
+  <!-- 4. PROFILE -->
+  <section class="screen" id="scr-profile">
+    <button class="backbtn" data-back="quiz" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+    <h2 id="profileh2">Create your profile</h2>
+    <p class="muted small">This is the card people in the room will see.</p>
+    <div class="scrolly">
+    <label class="lbl" for="pname">First name</label>
+    <input class="field" id="pname" maxlength="30" placeholder="First name" autocomplete="given-name" style="font-weight:700">
+    <label class="lbl" for="pig">Instagram</label>
+    <input class="field" id="pig" maxlength="31" placeholder="@yourhandle" autocapitalize="off" autocorrect="off" spellcheck="false" style="font-weight:700">
+    <p class="muted small" id="ighint" style="margin-top:6px">Only shown to someone when you match.</p>
+    <label class="lbl" for="pdrink">My go-to drink order</label>
+    <div id="drinkpresets" style="margin-top:2px">
+      <button type="button" class="chip presetbtn" data-drink="Espresso martini">Espresso martini</button>
+      <button type="button" class="chip presetbtn" data-drink="Spicy margarita">Spicy margarita</button>
+      <button type="button" class="chip presetbtn" data-drink="Aperol spritz">Aperol spritz</button>
+      <button type="button" class="chip presetbtn" data-drink="Negroni">Negroni</button>
+      <button type="button" class="chip presetbtn" data-drink="Old fashioned">Old fashioned</button>
+      <button type="button" class="chip presetbtn" data-drink="French 75">French 75</button>
+      <button type="button" class="chip presetbtn" data-drink="Mojito">Mojito</button>
+      <button type="button" class="chip presetbtn" data-drink="Whatever’s on draft">Whatever’s on draft</button>
+      <button type="button" class="chip presetbtn" data-drink="Bartender’s choice">Bartender’s choice</button>
+    </div>
+    <input class="field" id="pdrink" maxlength="60" placeholder="Or type your own" autocomplete="off">
+    <label class="lbl">Photos (up to 4)</label>
+    <div id="photogrid"></div>
+    <p class="muted small" id="phmsg" style="margin-top:8px">A clear photo of you. People wave at faces, not initials.</p>
+    <input type="file" id="photoin" accept="image/*" multiple hidden>
+    <label class="lbl" for="pbio">Bio</label>
+    <textarea class="field" id="pbio" rows="2" maxlength="140" placeholder="A line or two about you"></textarea>
+    <p class="small muted" style="margin-top:6px"><span id="biocount">0</span>/140</p>
+    <div class="grow"></div>
+    <button class="btn" id="btn-save">Create profile &amp; go live</button>
+    <p class="center" style="margin-top:10px"><a class="tlink" id="lnk-terms-profile">Terms &amp; community rules</a></p>
+    </div>
+  </section>
+
+  <!-- QUEUE / WAITING -->
+  <section class="screen" id="scr-queue">
+    <div class="scrolly">
+    <div class="grow"></div>
+    <h2 class="center" id="qtitle">Hang tight</h2>
+    <p class="muted center" id="qmsg"></p>
+    <div id="scanbox" hidden>
+      <div id="scanview" hidden><video id="scanvideo" playsinline muted autoplay></video><div id="scanframe"></div></div>
+      <p id="scanstatus"></p>
+      <button class="btn" id="btn-scan">📷 Scan the venue sign</button>
+      <button class="btn ghost" id="btn-scanphoto">Use a photo instead</button>
+      <input type="file" id="scanfile" accept="image/*" hidden>
+      <button class="btn ghost" id="btn-scancancel" hidden>Cancel scan</button>
+    </div>
+    <div id="qmatches" style="margin-top:18px"></div>
+    <div class="grow"></div>
+    <button class="btn ghost" id="btn-recheck">Re-check</button>
+    </div>
+  </section>
+
+  <!-- 5/6. ROOM: header is title + live count ONLY (build 108): Edit
+       profile lives on the Profile tab now, and Leave sits at the bottom
+       of the feed (renderRoom appends it). No buttons up here. -->
+  <section class="screen" id="scr-app">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:19px;font-weight:800" id="hv">The Point</div>
+        <div class="feed" style="margin:0"><span class="dotlive"></span><span id="hvs">Live now</span><span id="hvt"></span></div>
+      </div>
+    </div>
+    <div id="room" class="scrolly" style="margin-top:8px"></div>
+  </section>
+
+  <!-- LIKED YOU TAB: anonymous likes (build 109, migration 13): the
+       server hands out counts only, never a waver's identity, so this
+       screen renders blurred cards. There is nothing here to unblur.
+       Identity arrives only with a match (Matches tab). Works outside
+       a live room: likes wait for you. -->
+  <section class="screen" id="scr-waves">
+    <h2>Liked you</h2>
+    <div id="likeslist" class="scrolly" style="margin-top:6px"></div>
+  </section>
+
+  <!-- MATCHES TAB: all matches, forever; chat opens from here -->
+  <section class="screen" id="scr-matches">
+    <h2>Matches</h2>
+    <p class="muted small">Matches never expire, and neither does the chat.</p>
+    <div id="matcheslist" class="scrolly" style="margin-top:6px"></div>
+  </section>
+
+  <!-- PROFILE TAB: your own profile, view + edit entry point -->
+  <section class="screen" id="scr-me">
+    <h2>Your profile</h2>
+    <div id="mebody" class="scrolly" style="margin-top:6px"></div>
+  </section>
+
+  <!-- TERMS -->
+  <section class="screen" id="scr-terms">
+    <h2>Terms &amp; community rules</h2>
+    <div class="scrolly">
+    <div class="terms">
+      <p><b>Adults only.</b> Overlap is 18+. Your birthdate must be real. Under-18s are removed.</p>
+      <p><b>Be yourself.</b> One profile, your own photo, your real first name. No fake profiles, no impersonating anyone.</p>
+      <p><b>Be decent.</b> No harassment, threats, or hate. No unwanted explicit messages or photos. Zero tolerance for objectionable content, and absolutely no sexual content involving minors, ever.</p>
+      <p><b>No spam.</b> No advertising, scams, or mass messaging.</p>
+      <p><b>Reports are acted on.</b> Report or block anyone from their card or your chat. We review every report and act within 24 hours. We can remove anyone, at any time, for breaking these rules.</p>
+      <p><b>Meet smart.</b> Overlap just makes the introduction. Meet in public, tell a friend where you'll be, and look out for each other.</p>
+      <p class="muted">By using Overlap you agree to these rules.</p>
+    </div>
+    <div class="grow"></div>
+    <button class="btn" id="btn-terms-back">Back</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- TAB BAR: post-onboarding only (Room / Liked / Matches / Profile) -->
+<nav id="tabbar" hidden>
+  <div class="tabs">
+    <button class="tabbtn" data-tab="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></button>
+    <button class="tabbtn" data-tab="waves"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="tabbadge" id="tabbadge" hidden></span></button>
+    <button class="tabbtn" data-tab="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span><span class="tabbadge" id="tabbadge-m" hidden></span></button>
+    <button class="tabbtn" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></button>
+  </div>
+</nav>
+
+<!-- SHEET (chat / menus) -->
+<div id="sheetwrap" hidden><div id="sheet"></div></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+/* ================================================================
+   Overlap v2: radically simplified UX, same backend as v1.
+   Live mode: ?venue=<token> (or a stored venue token / session).
+   Test mode: ?venue=<token>&test=1, anonymous sign-in, typed IG
+   handle self-stamped verified at save (TEST ONLY shortcut, same
+   as v1). Chat has NO timer. Age gate is a real birthdate, 18+.
+   Report/Block write to the existing reports/blocks tables; the
+   room RPC already hides blocked pairs. Pass is per-night, local.
+   ================================================================ */
+var SUPA_URL='https://kqlkldqdaqhvcqygngzt.supabase.co', SUPA_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
+var TONES=['#2E48F0','#FF5B4A','#2FAF86','#8650D0','#F3B53A','#4aa3d8','#e8707a','#5b9a86'];
+var sb=null, user=null, profile=null, token=null, sessionId=null, venueName='The Point';
+var people=[], byId={}, urlCache={}, passed={}, metMe={}, metThem={};
+var matchSet={}; /* other_user_id -> match_id, from get_my_matches (any session) */
+var presenceEndsAt=0, cdTimer=null; /* my own 24h check-in window (migration 7) */
+var matchesSeenAt=0; /* when the Matches tab was last opened (tab badge, build 111) */
+try{matchesSeenAt=+localStorage.getItem('ov_matches_seen_at')||0}catch(e){}
+var roomTimer=null, verifyTimer=null, chatTimer=null, chatMatchId=null, chatSig='';
+var photoFile=null, queueMode='verify', errAt=0, termsReturn='home';
+var draft={gender:null, interested:null, mc:null, tot:null, dob:null};
+var editMode=false; /* true while the setup screens are being used as the profile editor */
+
+function $(s){return document.querySelector(s)}
+/* Instagram glyph (rounded-square camera outline), which replaces the generic
+   camera emoji anywhere a handle is displayed. currentColor so it takes
+   the accent color of the span wrapped around it. */
+var IG_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="0.8" fill="currentColor" stroke="none"/></svg>';
+function igLink(handle){
+  return '<span style="color:var(--coral)">'+IG_SVG+'</span> <a href="https://instagram.com/'+esc(handle)+'" target="_blank" rel="noopener">@'+esc(handle)+'</a>';
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var toastT=null;
+function toast(m){var t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},3400)}
+function errText(e){var m=(e&&(e.message||e.details))||String(e||'error');return String(m).split('\n')[0].slice(0,90)}
+function liveErrToast(e){var n=Date.now();if(n-errAt<30000)return;errAt=n;toast('⚠️ '+errText(e))}
+function show(id){
+  if(id!=='queue'&&typeof stopScan==='function')stopScan();
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id==='scr-'+id)});
+  /* Screen isolation: exactly one screen is .on (the rest are
+     display:none and clipped by the shell), and the incoming screen's
+     scroll region restarts at the top, the native tab-switch behavior,
+     and it forces a fresh paint of this screen's own content only. */
+  var sc=document.querySelector('#scr-'+id+' .scrolly');if(sc)sc.scrollTop=0;
+  syncTabs(id);
+}
+
+/* ---------- entry detection (identical semantics to v1) ---------- */
+function liveWanted(){
+  try{
+    var t=new URLSearchParams(location.search).get('venue');
+    if(t){token=t;try{sessionStorage.setItem('ov_venue',t)}catch(e){}return true}
+    try{token=sessionStorage.getItem('ov_venue')}catch(e){}
+    if(token)return true;
+    var ref=SUPA_URL.split('//')[1].split('.')[0];
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('sb-'+ref+'-auth-token')===0)return true}
+  }catch(e){}
+  return false;
+}
+var _test=null;
+function testMode(){
+  if(_test!=null)return _test;
+  var on=false;
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('test')==='1'&&q.get('venue')){try{sessionStorage.setItem('ov_test','1')}catch(e){}on=true}
+    else if(sessionStorage.getItem('ov_venue')&&sessionStorage.getItem('ov_test')==='1')on=true;
+  }catch(e){}
+  _test=on;return on;
+}
+
+/* ---------- draft persistence (survives the magic-link round trip) ---------- */
+function saveDraft(){try{localStorage.setItem('ov2_draft',JSON.stringify(draft))}catch(e){}}
+function loadDraft(){try{var d=JSON.parse(localStorage.getItem('ov2_draft')||'null');if(d)draft=d}catch(e){}}
+
+/* ---------- auth + routing ---------- */
+function initSb(){if(!sb&&window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_ANON);return !!sb}
+function fetchProfile(){
+  if(!user)return Promise.resolve(null);
+  return sb.from('profiles').select('*').eq('id',user.id).maybeSingle()
+    .then(function(r){return r.data||null},function(){return null});
+}
+function route(){
+  sb.auth.getSession().then(function(res){
+    var session=res.data&&res.data.session;
+    if(!session){
+      if(testMode()){anonBoot();return}
+      show('home');return;
+    }
+    user=session.user;
+    afterAuth();
+  },function(){show('home')});
+}
+var anonBootBusy=false;
+function anonBoot(){
+  if(anonBootBusy)return;anonBootBusy=true;
+  var mint=function(){
+    sb.auth.signInAnonymously().then(function(res){
+      anonBootBusy=false;
+      if(res.error||!res.data||!res.data.session){toast('⚠️ '+errText(res.error||'Anonymous sign-in failed'));show('home');return}
+      user=res.data.session.user;
+      afterAuth();
+    },function(e){anonBootBusy=false;toast('⚠️ '+errText(e));show('home')});
+  };
+  /* Restore before mint (build 111): a new anonymous user is created
+     ONLY when no session exists. getSession() is re-checked here, at
+     the last moment before minting, because the first check can race
+     the client still loading the stored session (in the app the
+     session now lives in durable native storage, see the payload
+     bridge). On Dec 5 that race, plus a boot path that only restored
+     when a venue heuristic said so, minted Mitchell a brand new guest
+     account on relaunch and orphaned his matches. */
+  sb.auth.getSession().then(function(res){
+    if(res.data&&res.data.session){anonBootBusy=false;user=res.data.session.user;afterAuth();return}
+    mint();
+  },mint);
+}
+function afterAuth(){
+  fetchProfile().then(function(prof){
+    profile=prof;
+    if(!prof||!prof.profile_completed_at){startOnboarding();return}
+    if(!prof.instagram_verified_at){showQueue('verify');startVerifyPoll();return}
+    checkIn();
+  });
+}
+function startOnboarding(){
+  editMode=false;syncEditLabels();
+  if(draft.dob){show('quiz');syncQuiz();return}
+  show('dob');
+}
+
+/* ---------- email sign-in (live mode) ---------- */
+function sendLink(btn){
+  var em=($('#lemail').value||'').trim(),msg=$('#lemsg');
+  if(!/.+@.+\..+/.test(em)){msg.textContent='Enter a valid email.';return}
+  btn.disabled=true;btn.textContent='Sending…';
+  var url=location.origin+location.pathname+(token?('?venue='+encodeURIComponent(token)):'');
+  sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:url}}).then(function(res){
+    if(res.error){btn.disabled=false;btn.textContent='Email me a sign-in link';msg.textContent=res.error.message;return}
+    btn.textContent='Link sent ✓';
+    msg.textContent='Check '+em+' and tap the link on this phone. You will land right back here, signed in.';
+  });
+}
+
+/* ---------- birthdate gate (18+, real date) ---------- */
+function ageFrom(dobStr){
+  var d=new Date(dobStr+'T00:00:00');if(isNaN(d))return -1;
+  var now=new Date(),a=now.getFullYear()-d.getFullYear();
+  var m=now.getMonth()-d.getMonth();
+  if(m<0||(m===0&&now.getDate()<d.getDate()))a--;
+  return a;
+}
+function dobContinue(){
+  var v=($('#dobin').value||'').trim(),msg=$('#dobmsg');
+  var age=ageFrom(v);
+  if(!v||age<0||age>120){msg.textContent='Enter your real date of birth.';return}
+  if(age<18){msg.textContent='Sorry, Overlap is 18+. Come back when you are.';return}
+  draft.dob=v;saveDraft();
+  show('quiz');syncQuiz();
+}
+
+/* ---------- quick page ---------- */
+function syncQuiz(){
+  if(draft.gender!=='woman'&&draft.gender!=='man')draft.gender=null; /* gender is Man/Woman only; clear stale saved drafts */
+  if(draft.interested!=='men'&&draft.interested!=='women'&&draft.interested!=='both')draft.interested=null;
+  document.querySelectorAll('#gtiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.g===draft.gender))});
+  document.querySelectorAll('#itiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.i===draft.interested))});
+  document.querySelectorAll('#mcopts .opt').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.mc===draft.mc))});
+  document.querySelectorAll('[data-tot]').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.tot===draft.tot))});
+  $('#btn-quiz').disabled=!(draft.gender&&draft.interested&&draft.mc&&draft.tot);
+}
+
+/* ---------- profile save ---------- */
+function igClean(v){return (v||'').trim().replace(/^@+/,'').trim()}
+/* ---------- profile photos: up to 4, first one is primary ----------
+   Editor state: editPhotos = [{path (stored) | file (new), url}].
+   Storage lives in public.profile_photos (migration 1). The first
+   entry becomes is_primary, which is what get_room_people /
+   get_my_matches surface as primary_photo_path. Existing single-photo
+   profiles are just the one-entry case and keep working. */
+var editPhotos=[];
+function renderPhotoGrid(){
+  var g=$('#photogrid');if(!g)return;
+  var h='';
+  editPhotos.forEach(function(ep,i){
+    h+='<div class="ptile" data-setprimary="'+i+'"><img src="'+esc(ep.url)+'" alt="">'+
+      (i===0?'<span class="main">MAIN</span>':'')+
+      '<button type="button" class="del" data-delphoto="'+i+'" aria-label="Remove photo">✕</button></div>';
+  });
+  if(editPhotos.length<4)h+='<label class="ptile add" for="photoin">＋</label>';
+  g.innerHTML=h;
+  var m=$('#phmsg');
+  if(m)m.textContent=editPhotos.length?'Your main photo is the one the room sees. Tap another photo to make it main; ✕ removes it.':'A clear photo of you. People wave at faces, not initials.';
+}
+/* Drink preset chips (build 111): tapping a chip fills the field AND
+   highlights the chip; typing a custom drink clears the highlight
+   unless the text matches a chip exactly. */
+function syncDrinkChips(){
+  var inp=$('#pdrink');if(!inp)return;
+  var v=(inp.value||'').trim();
+  document.querySelectorAll('#drinkpresets [data-drink]').forEach(function(c){
+    c.setAttribute('aria-pressed',String(!!v&&c.dataset.drink===v));
+  });
+}
+function prepProfileEditor(){
+  renderPhotoGrid();
+  syncDrinkChips();
+  if(profile&&profile.bio!=null){var b=$('#pbio');if(b&&!b.value){b.value=profile.bio;$('#biocount').textContent=String(b.value.length)}}
+  if(profile&&Array.isArray(profile.prompts)){
+    var dp=null;profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order')dp=p});
+    var di=$('#pdrink');if(di&&dp&&dp.a&&!di.value)di.value=dp.a;
+  }
+  syncDrinkChips();
+  if(!sb||!user||editPhotos.length)return;
+  sb.from('profile_photos').select('storage_path,is_primary,created_at').eq('user_id',user.id)
+    .order('is_primary',{ascending:false}).order('created_at',{ascending:true}).then(function(r){
+    var rows=r.data||[];if(!rows.length||editPhotos.length)return;
+    Promise.all(rows.map(function(row){
+      return signUrl(row.storage_path).then(function(u){return {path:row.storage_path,file:null,url:u||''}});
+    })).then(function(list){
+      editPhotos=list.filter(function(ep){return !!ep.url});renderPhotoGrid();
+    });
+  });
+}
+/* Edit mode (an account exists; the user tapped Edit profile): the
+   setup screens double as the editor, but they speak like one: every
+   step ends in Save, never Next, and saving lands on the Profile tab.
+   Onboarding (editMode=false) keeps its Next / Create profile & go live
+   labels and its go-live routing. */
+function syncEditLabels(){
+  $('#btn-quiz').textContent=editMode?'Save':'Next';
+  $('#btn-save').textContent=editMode?'Save':'Create profile & go live';
+  var h=$('#profileh2');if(h)h.textContent=editMode?'Edit your profile':'Create your profile';
+}
+/* Edit mode, quiz screen: its Save is a real save of the answers on
+   this screen (gender / interested-in / tonight / this-or-that), then
+   on to the profile-details screen. The drink prompt, edited there,
+   is carried over from the stored profile so saving here can't wipe
+   it; other stored prompts are preserved exactly as saveProfile does. */
+function quizSave(btn){
+  if(!sb||!user){toast('Still connecting… try again in a sec');return}
+  btn.disabled=true;btn.textContent='Saving…';
+  var drink='';
+  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order'&&p.a)drink=p.a});
+  var prompts=[{q:'Tonight, I’m here to…',a:draft.mc}];
+  if(drink)prompts.push({q:'My go-to drink order',a:drink});
+  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
+    if(p&&p.q!=='Tonight, I’m here to…'&&p.q!=='My go-to drink order')prompts.push(p);
+  });
+  var row={gender:draft.gender,interested_in:draft.interested,
+    this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
+    prompts:prompts,updated_at:new Date().toISOString()};
+  sb.from('profiles').update(row).eq('id',user.id).then(function(res){
+    btn.disabled=false;syncEditLabels();
+    if(res.error){toast('⚠️ '+errText(res.error));return}
+    toast('Saved ✓');
+    fetchProfile().then(function(p){if(p)profile=p});
+    prepProfileEditor();show('profile');
+  });
+}
+/* Edit an existing profile from the room: hydrate the draft and the
+   form from the stored profile so saving an edit can't blank fields
+   (gender/dob are NOT NULL). This is how profiles made before the
+   drink step (or any field) pick it up later. */
+function editProfile(){
+  if(!profile){toast('Still loading your profile…');return}
+  draft.dob=profile.date_of_birth||draft.dob;
+  if(profile.gender==='woman'||profile.gender==='man')draft.gender=profile.gender;
+  if(profile.interested_in==='men'||profile.interested_in==='women'||profile.interested_in==='both')draft.interested=profile.interested_in;
+  if(Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
+    if(p&&p.q==='Tonight, I’m here to…')draft.mc=p.a;
+  });
+  if(/say it all/i.test(profile.this_or_that||''))draft.tot='say';
+  else if(/guessing/i.test(profile.this_or_that||''))draft.tot='guess';
+  saveDraft();
+  $('#pname').value=profile.display_name||'';
+  $('#pig').value=profile.instagram_username||'';
+  editMode=true;
+  syncQuiz();
+  syncEditLabels();
+  show('quiz'); /* the editor walks the same steps as setup: I am / Interested in / tonight / this-or-that, then the profile page. In edit mode each step ends in Save (see syncEditLabels / quizSave) */
+}
+function syncPhotos(uid){
+  var finals=[],chain=Promise.resolve();
+  editPhotos.forEach(function(ep){
+    chain=chain.then(function(){
+      if(ep.path){finals.push(ep.path);return}
+      if(!ep.file)return;
+      if(ep.file.size>5*1024*1024){toast('Photo over 5MB, skipped');return}
+      var ext=((ep.file.name||'').split('.').pop()||'jpg').toLowerCase();
+      var rid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now()+Math.floor(Math.random()*1e9));
+      var path=uid+'/'+rid+'.'+ext;
+      return sb.storage.from('profile-photos').upload(path,ep.file,{contentType:ep.file.type||'image/jpeg',upsert:false}).then(function(up){
+        if(up.error){toast('A photo upload failed, continuing');return}
+        finals.push(path);
+      });
+    });
+  });
+  return chain.then(function(){
+    return sb.from('profile_photos').select('storage_path').eq('user_id',uid).then(function(cur){
+      var existing=(cur.data||[]).map(function(r){return r.storage_path});
+      var keep={};finals.forEach(function(p){keep[p]=true});
+      var removed=existing.filter(function(p){return !keep[p]});
+      var added=finals.filter(function(p){return existing.indexOf(p)<0});
+      var ops=[sb.from('profile_photos').update({is_primary:false}).eq('user_id',uid).eq('is_primary',true)];
+      added.forEach(function(p){ops.push(sb.from('profile_photos').insert({user_id:uid,storage_path:p,is_primary:false,moderation_status:'approved'}))});
+      if(removed.length){
+        ops.push(sb.from('profile_photos').delete().eq('user_id',uid).in('storage_path',removed));
+        ops.push(sb.storage.from('profile-photos').remove(removed));
+      }
+      return Promise.all(ops).then(function(){
+        if(finals.length)return sb.from('profile_photos').update({is_primary:true}).eq('user_id',uid).eq('storage_path',finals[0]);
+      }).then(function(res){if(res&&res.error)toast('Photo save failed, continuing without it')});
+    });
+  });
+}
+function saveProfile(btn){
+  if(!sb||!user){toast('Still connecting… try again in a sec');return}
+  var name=($('#pname').value||'').trim();
+  if(!name){toast('Add your first name');return}
+  if(!draft.dob){show('dob');toast('Age check first');return}
+  var handle=igClean($('#pig').value);
+  btn.disabled=true;btn.textContent='Saving…';
+  var uid=user.id,failed=false;
+  var row={display_name:name.slice(0,60),date_of_birth:draft.dob,gender:draft.gender,
+    interested_in:draft.interested,
+    this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
+    profile_completed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+  if(handle)row.instagram_username=handle;
+  row.bio=(($('#pbio').value||'').trim().slice(0,140))||null;
+  /* Prompts: the two app-managed ones (tonight + drink of choice, stored
+     exactly as the seeded profiles store it: {q:'My go-to drink order'}),
+     plus any other prompts already on the profile, preserved untouched. */
+  var drink=($('#pdrink').value||'').trim().slice(0,60);
+  var prompts=[{q:'Tonight, I’m here to…',a:draft.mc}];
+  if(drink)prompts.push({q:'My go-to drink order',a:drink});
+  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
+    if(p&&p.q!=='Tonight, I’m here to…'&&p.q!=='My go-to drink order')prompts.push(p);
+  });
+  row.prompts=prompts;
+  if(testMode()&&handle){row.instagram_verified_at=new Date().toISOString()}
+  sb.from('profiles').select('id').eq('id',uid).maybeSingle().then(function(ex){
+    if(ex.data)return sb.from('profiles').update(row).eq('id',uid);
+    return sb.from('profiles').insert(Object.assign({id:uid},row));
+  }).then(function(res){
+    if(res&&res.error){failed=true;btn.disabled=false;btn.textContent=editMode?'Save':'Create profile & go live';toast('⚠️ '+errText(res.error))}
+  }).then(function(){
+    if(failed)return null;
+    return syncPhotos(uid);
+  }).then(function(){
+    if(failed)return;
+    btn.disabled=false;btn.textContent=editMode?'Save':'Create profile & go live';
+    fetchProfile().then(function(prof){
+      profile=prof;
+      if(editMode){toast('Profile saved ✓');show('me');return}
+      if(prof&&prof.instagram_verified_at)checkIn();
+      else{showQueue('verify');startVerifyPoll()}
+    });
+  });
+}
+
+/* ---------- queue / waiting ---------- */
+function showQueue(mode){
+  queueMode=mode;
+  var t=$('#qtitle'),m=$('#qmsg');
+  var sbx=$('#scanbox');if(sbx)sbx.hidden=(mode!=='notoken');
+  if(mode!=='notoken')stopScan();
+  if(mode==='verify'){t.textContent='Almost there 🙌';m.textContent='Your profile is saved. We’re verifying your Instagram. This page re-checks every few seconds, or tap Re-check.'}
+  else if(mode==='room'){t.textContent='You’re approved ✓';m.textContent='The venue session isn’t open yet. When it opens, this page checks you in automatically, or tap Re-check.'}
+  else{t.textContent='Scan the venue sign 📷';m.textContent='Scan the QR code on the venue sign with the camera right here. That’s how we know where to check you in.'}
+  show('queue');
+  loadQueueMatches();
+}
+/* Missed connections (HookedIRL's 24h-room idea, within this backend):
+   matches and chat never expire. The message RPCs don't gate on an
+   active check-in, so last night's matches stay reachable here even
+   after your check-in ends. Presence in the live room is separate. */
+function loadQueueMatches(){
+  var el=$('#qmatches');if(!el)return;
+  el.innerHTML='';
+  if(!sb||!user||queueMode==='verify')return;
+  sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error||!res.data||!res.data.length)return;
+    Promise.all(res.data.map(function(m){return signUrl(m.primary_photo_path)})).then(function(urls){
+      var h='<div class="sect">Your matches: chat stays open</div>';
+      res.data.forEach(function(m,i){
+        byId[m.other_user_id]={id:m.other_user_id,name:m.display_name,ig:m.instagram_username||null,
+          img:urls[i]||null,prompt:null,tot:null,bio:m.bio||null,st:'matched',matchId:m.match_id,tone:'#2a2a38'};
+        metMe[m.other_user_id]=!!m.i_confirmed;metThem[m.other_user_id]=!!m.they_confirmed;
+        h+='<div class="pcard"><div class="body"><div style="display:flex;gap:10px;align-items:center">'+
+          (urls[i]?'<img src="'+esc(urls[i])+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'')+
+          '<span class="nm" style="font-size:18px">'+esc(m.display_name)+'</span></div>'+
+          (m.instagram_username?'<div class="igline">'+igLink(m.instagram_username)+'</div>':'')+
+          '<div class="actions"><button class="btn" data-qchat="'+m.other_user_id+'">Chat 💬</button></div></div></div>';
+      });
+      el.innerHTML=h;
+    });
+  });
+}
+/* ---------- tab bar (post-onboarding) ----------
+   Room / Liked / Matches / Profile. The bar exists only once the user
+   has a completed profile; syncTabs (called from show()) owns its
+   visibility and the active tab (body.tabs-on handles clearance).
+   Liked and Matches are NOT room-bound: likes come from
+   get_my_like_counts (migration 13: COUNTS ONLY, never a waver's
+   identity; anonymity is enforced server-side) and matches from
+   get_my_matches, so both tabs work the morning after, outside any
+   live room. */
+var TAB_SCREENS={app:'room',queue:'room',waves:'waves',matches:'matches',me:'profile'};
+var likesCache=null, likesHere=0, matchesCache=null, badgeTimer=null;
+function tabsEligible(){return !!(user&&profile&&profile.profile_completed_at)}
+function syncTabs(cur){
+  var bar=$('#tabbar');if(!bar)return;
+  var tab=TAB_SCREENS[cur],on=tabsEligible()&&!!tab;
+  bar.hidden=!on;
+  document.body.classList.toggle('tabs-on',on); /* drives the toast offset and the .scrolly bottom clearance */
+  if(!on)return;
+  document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  if(tab==='waves')loadLikes();
+  if(tab==='matches'){noteMatchesSeen();loadMatchesTab()}
+  if(tab==='profile')renderMe();
+  refreshBadge();
+  if(!badgeTimer)badgeTimer=setInterval(function(){if(!$('#tabbar').hidden)refreshBadge()},20000);
+}
+function setBadge(n){
+  var b=$('#tabbadge');if(!b)return;
+  b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
+}
+/* Matches tab bubble (build 111): standard iOS red bubble counting
+   matches created since the Matches tab was last opened. Opening the
+   tab clears it (noteMatchesSeen, called from syncTabs). The Liked
+   bubble above counts pending likes; both share the .tabbadge style
+   and update on the same refresh and 20s poll cycle. */
+function setMatchesBadge(){
+  var b=$('#tabbadge-m');if(!b)return;
+  var n=0;
+  if(matchesCache)matchesCache.forEach(function(m){if(Date.parse(m.matched_at||'')>matchesSeenAt)n++});
+  b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
+}
+function noteMatchesSeen(){
+  matchesSeenAt=Date.now();
+  try{localStorage.setItem('ov_matches_seen_at',String(matchesSeenAt))}catch(e){}
+  setMatchesBadge();
+}
+function refreshBadge(){
+  if(!sb||!user||!tabsEligible()){setBadge(0);setMatchesBadge();return}
+  if(likesCache)setBadge(likesCache.total);
+  else sb.rpc('get_my_like_counts',{}).then(function(res){
+    if(res.error)return;
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    setBadge(likesCache.total);
+  });
+  if(matchesCache)setMatchesBadge();
+  else sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error)return;
+    matchesCache=res.data||[];
+    matchesCache.forEach(function(m){matchSet[m.other_user_id]=m.match_id});
+    setMatchesBadge();
+  });
+}
+/* ---------- Liked you (anonymous likes) ----------
+   The client NEVER receives an unmatched waver's identity. Migration
+   13 dropped the identity-returning RPC, tightened the waves table to
+   sender-only reads, and removed the per-person waved-at-you flag
+   from get_room_people. All this screen gets is counts, so the cards
+   are pure decoration: one blurred tile per pending like, no names,
+   no photos, no per-card actions. The only way to learn who is to
+   wave at them in the room. A match reveals them (Matches tab). */
+var HEART_PATH='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+function likeCardHTML(){
+  return '<div class="likecard"><div class="lheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+HEART_PATH+'"/></svg></div></div>';
+}
+function loadLikes(){
+  var el=$('#likeslist');if(!el||!sb||!user)return;
+  sb.rpc('get_my_like_counts',{p_session_id:sessionId||null}).then(function(res){
+    if(res.error){liveErrToast(res.error);return}
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    likesHere=likesCache.here;
+    renderLikes();refreshBadge();
+  });
+}
+function renderLikes(){
+  var el=$('#likeslist');if(!el||!likesCache)return;
+  if(!likesCache.total){
+    el.innerHTML='<div class="radar"><div style="font-size:38px">💜</div><b style="font-size:18px">No likes yet</b><span class="muted small">When someone in a room likes you, a blurred card lands here. You only find out who if you like them back.</span></div>';
+    return;
+  }
+  var inRoom=!!sessionId, n=inRoom?likesCache.here:likesCache.total, h='';
+  if(inRoom)h+='<p class="muted small" style="margin:0">At '+esc(venueName)+'</p>';
+  h+='<p class="likehead">'+(inRoom?'Someone liked you here':'Someone liked you')+'</p>';
+  h+='<p class="muted" style="margin-top:8px">Like people who are in the room. If one of them liked you, you’ll both know when you match.</p>';
+  if(n>0){
+    h+='<div class="likesgrid">';
+    for(var i=0;i<n;i++)h+=likeCardHTML();
+    h+='</div>';
+    h+='<p class="muted small center" style="margin-top:14px">You’ll only find out who liked you if you like them back. Then it’s a match.</p>';
+  }else{
+    h+='<p class="muted" style="margin-top:12px">No likes in this room yet. Your '+likesCache.total+' waiting '+(likesCache.total===1?'like is':'likes are')+' from other rooms. Likes reveal when you match in a room.</p>';
+  }
+  if(inRoom&&likesCache.total>n)h+='<p class="muted small" style="margin-top:10px">+ '+(likesCache.total-n)+' more from other rooms. They reveal when you match there.</p>';
+  if(!inRoom)h+='<p class="muted small" style="margin-top:12px">'+likesCache.total+' '+(likesCache.total===1?'like':'likes')+' waiting. Check in at a venue and wave at people in the room. If one of them liked you, it’s a match and you’ll both know.</p>';
+  el.innerHTML=h;
+}
+/* Matches checkerboard (build 111): a photo grid of every match,
+   name overlaid on the tile, tap a tile to open that chat. A tile
+   whose match has unread messages carries a red bubble with the
+   count (migration 15: get_my_unread_counts; opening the chat marks
+   them read). Matches never expire, so the grid lists them all. */
+function loadMatchesTab(){
+  var el=$('#matcheslist');if(!el||!sb||!user)return;
+  var unread={};
+  var pCounts=sb.rpc('get_my_unread_counts',{}).then(function(res){
+    (res.data||[]).forEach(function(r){unread[r.match_id]=r.unread_count});
+  },function(){});
+  sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error){liveErrToast(res.error);return}
+    var rows=res.data||[];matchesCache=rows;
+    rows.forEach(function(m){matchSet[m.other_user_id]=m.match_id});
+    setMatchesBadge();
+    Promise.all([pCounts,Promise.all(rows.map(function(m){return signUrl(m.primary_photo_path)}))]).then(function(vals){
+      var urls=vals[1];
+      if(!rows.length){
+        el.innerHTML='<div class="radar"><div style="font-size:38px">💘</div><b style="font-size:18px">No matches yet</b><span class="muted small">Wave at someone in the room. When they wave back, the match lands here and never expires.</span></div>';
+        return;
+      }
+      el.innerHTML='<div class="mgrid">'+rows.map(function(m,i){
+        var h=0;for(var j=0;j<m.other_user_id.length;j++)h=(h*31+m.other_user_id.charCodeAt(j))>>>0;
+        var p={id:m.other_user_id,name:m.display_name,ig:m.instagram_username||null,img:urls[i]||null,
+          prompt:null,tot:null,bio:m.bio||null,st:'matched',matchId:m.match_id,tone:TONES[h%TONES.length]};
+        byId[p.id]=p;
+        metMe[p.id]=!!m.i_confirmed;metThem[p.id]=!!m.they_confirmed;
+        var u=unread[m.match_id]||0;
+        return '<button class="mtile" data-mchat="'+m.other_user_id+'">'+
+          (urls[i]?'<img src="'+esc(urls[i])+'" alt="">':'<span class="mav" style="background:'+p.tone+'">'+esc((m.display_name||'?').charAt(0).toUpperCase())+'</span>')+
+          (u?'<span class="mubadge">'+(u>99?'99+':u)+'</span>':'')+
+          '<span class="mname">'+esc(m.display_name)+'</span></button>';
+      }).join('')+'</div>';
+    });
+  });
+}
+function renderMe(){
+  var el=$('#mebody');if(!el||!profile)return;
+  var drink=null;
+  if(Array.isArray(profile.prompts))profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order'&&p.a)drink=p});
+  var chips='';
+  if(drink)chips+='<span class="chip">💘 '+esc(drink.a)+'</span>';
+  if(profile.gender)chips+='<span class="chip">'+(profile.gender==='woman'?'Woman':'Man')+'</span>';
+  if(profile.interested_in)chips+='<span class="chip">Interested in '+(profile.interested_in==='both'?'men &amp; women':esc(profile.interested_in))+'</span>';
+  el.innerHTML='<div class="pcard"><div id="mephoto"></div><div class="body">'+
+    '<span class="nm">'+esc(profile.display_name||'')+'</span>'+
+    (profile.bio?'<p class="prompt" style="margin-top:6px">'+esc(profile.bio)+'</p>':'')+
+    (chips?'<div>'+chips+'</div>':'')+
+    (profile.instagram_username?'<div class="igline">'+igLink(profile.instagram_username)+'</div>':'')+
+    '<div class="actions"><button class="btn" id="btn-meedit">Edit profile</button></div>'+
+    '</div></div>';
+  var eb=$('#btn-meedit');if(eb)eb.addEventListener('click',editProfile);
+  if(sb&&user)sb.from('profile_photos').select('storage_path').eq('user_id',user.id).eq('is_primary',true).maybeSingle().then(function(r){
+    if(r.data&&r.data.storage_path)signUrl(r.data.storage_path).then(function(u){
+      var ph=$('#mephoto');if(ph&&u)ph.innerHTML='<img class="ph" src="'+esc(u)+'" alt="">';
+    });
+  });
+}
+
+function startVerifyPoll(){stopVerifyPoll();verifyTimer=setInterval(function(){recheck(false)},5000)}
+function stopVerifyPoll(){if(verifyTimer){clearInterval(verifyTimer);verifyTimer=null}}
+function recheck(manual){
+  if(queueMode==='verify'){
+    fetchProfile().then(function(prof){
+      if(prof&&prof.instagram_verified_at){profile=prof;stopVerifyPoll();toast('You’re approved ✓ Checking you in…');checkIn()}
+      else if(manual)toast('Not approved yet. Hang tight 🙌');
+    });
+  }else if(queueMode==='room'){checkIn()}
+  else if(manual)toast('Scan the venue sign to check in 📷');
+}
+
+/* ---------- venue scan: inline camera, right in this page ----------
+   The live preview is a <video> INSIDE the queue screen, framed by the
+   app's own UI. Never a separate scanner screen, never a trip to
+   Safari. Decoding uses BarcodeDetector where the platform ships it
+   (Chrome/Android); WKWebView and iOS Safari don't, so jsQR is loaded
+   on demand there. A photo of the sign can be decoded instead (the
+   file input below). Every successful scan, and every iOS universal
+   link, enters through window.ovAcceptVenueUrl, which applies the
+   URL's full entry semantics (venue token AND test flag, exactly like
+   a page load) and routes through enterFlow(): sign-in/onboarding
+   first if needed, with the pending venue carried through so check-in
+   resumes automatically the moment the profile is complete. */
+var scanStream=null, scanTimer=null, scanDetector=null, scanCanvas=null, scanLastNag=0;
+function scanStatus(msg){var s=$('#scanstatus');if(s)s.textContent=msg||''}
+function ensureJsQR(){
+  if(window.jsQR)return Promise.resolve(true);
+  if(ensureJsQR.p)return ensureJsQR.p;
+  ensureJsQR.p=new Promise(function(res){
+    var sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+    sc.onload=function(){res(!!window.jsQR)};
+    sc.onerror=function(){res(false)};
+    document.head.appendChild(sc);
+  });
+  return ensureJsQR.p;
+}
+function makeDetector(){
+  if(!('BarcodeDetector' in window))return null;
+  try{return new window.BarcodeDetector({formats:['qr_code']})}catch(e){return null}
+}
+/* Shared entry routing: the exact semantics of loading the app with a
+   venue URL in a browser: existing session -> afterAuth (which resumes
+   onboarding where it left off, or checks in); no session + test mode ->
+   anonymous sign-in; no session + live mode -> the email screen, whose
+   sign-in link carries the venue token, so check-in resumes after the
+   round trip and after onboarding. Used by the intro button and by
+   ovAcceptVenueUrl (scan + universal link). */
+function enterFlow(){
+  if(!initSb()){showQueue('notoken');return}
+  sb.auth.getSession().then(function(r){
+    if(r.data&&r.data.session){user=r.data.session.user;afterAuth()}
+    else if(testMode())anonBoot();
+    else show('email');
+  },function(){show('home')});
+}
+window.ovAcceptVenueUrl=function(raw){
+  var t=null,isTest=false;
+  if(raw!=null){
+    try{var u=new URL(String(raw));t=u.searchParams.get('venue');isTest=u.searchParams.get('test')==='1'}catch(e){}
+    if(!t&&/^[A-Za-z0-9_-]{16,}$/.test(String(raw).trim()))t=String(raw).trim();
+  }
+  if(!t)return false;
+  token=t;
+  try{
+    sessionStorage.setItem('ov_venue',t);
+    if(isTest)sessionStorage.setItem('ov_test','1');else sessionStorage.removeItem('ov_test');
+  }catch(e){}
+  _test=null; /* venue params just changed, so testMode() must re-derive, not reuse its cached value */
+  stopScan();
+  toast('Venue found ✓');
+  enterFlow();
+  return true;
+};
+function acceptScanText(txt){
+  if(window.ovAcceptVenueUrl(txt))return true;
+  var n=Date.now();
+  if(n-scanLastNag>3500){scanLastNag=n;toast('That QR isn’t an Overlap venue sign')}
+  return false;
+}
+function scanFrame(){
+  var v=$('#scanvideo');if(!v||!scanStream||v.readyState<2)return;
+  if(scanDetector){
+    scanDetector.detect(v).then(function(codes){
+      if(codes&&codes.length)acceptScanText(codes[0].rawValue);
+    }).catch(function(){scanDetector=null;ensureJsQR()});
+    return;
+  }
+  if(!window.jsQR)return;
+  var w=v.videoWidth,h=v.videoHeight;if(!w||!h)return;
+  if(!scanCanvas)scanCanvas=document.createElement('canvas');
+  scanCanvas.width=w;scanCanvas.height=h;
+  var cx=scanCanvas.getContext('2d',{willReadFrequently:true});
+  cx.drawImage(v,0,0,w,h);
+  var code=window.jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'dontInvert'});
+  if(code&&code.data)acceptScanText(code.data);
+}
+function startScan(){
+  if(scanStream)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    scanStatus('This browser can’t open the camera here. Use “Use a photo instead”, or point your phone’s Camera app at the venue sign.');
+    return;
+  }
+  scanDetector=makeDetector();
+  if(!scanDetector)ensureJsQR();
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(function(stream){
+    scanStream=stream;
+    var view=$('#scanview'),cancel=$('#btn-scancancel'),go=$('#btn-scan'),ph=$('#btn-scanphoto');
+    if(view)view.hidden=false;
+    if(cancel)cancel.hidden=false;
+    if(go)go.hidden=true;
+    if(ph)ph.hidden=true;
+    scanStatus('Camera on. Point at the QR code on the venue sign.');
+    var v=$('#scanvideo');v.srcObject=stream;
+    var pr=v.play&&v.play();if(pr&&pr.catch)pr.catch(function(){});
+    scanTimer=setInterval(scanFrame,280);
+  }).catch(function(err){
+    if(err&&(err.name==='NotAllowedError'||err.name==='SecurityError')){
+      scanStatus('Camera access is off for Overlap. Turn it on in iPhone Settings (Settings → Overlap → Camera). In a browser: allow camera access for this site. Then tap Scan again, or use a photo of the sign instead.');
+    }else{
+      scanStatus('Couldn’t open the camera. Use “Use a photo instead”, or point your phone’s Camera app at the venue sign.');
+    }
+  });
+}
+function stopScan(){
+  if(scanTimer){clearInterval(scanTimer);scanTimer=null}
+  if(scanStream){scanStream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});scanStream=null}
+  var view=$('#scanview'),cancel=$('#btn-scancancel'),go=$('#btn-scan'),ph=$('#btn-scanphoto');
+  if(view)view.hidden=true;
+  if(cancel)cancel.hidden=true;
+  if(go)go.hidden=false;
+  if(ph)ph.hidden=false;
+}
+function scanPhotoFile(file){
+  if(!file)return;
+  scanStatus('Looking for the QR code in your photo…');
+  function done(txt){
+    if(txt&&acceptScanText(txt)){scanStatus('');return}
+    scanStatus('No Overlap QR found in that photo. Try again, closer and straight-on.');
+  }
+  var det=makeDetector();
+  if(det&&window.createImageBitmap){
+    createImageBitmap(file).then(function(bmp){return det.detect(bmp)}).then(function(codes){
+      done(codes&&codes.length?codes[0].rawValue:null);
+    }).catch(function(){done(null)});
+    return;
+  }
+  ensureJsQR().then(function(ok){
+    if(!ok){scanStatus('The scanner couldn’t load. Check your connection and try again.');return}
+    var img=new Image();
+    img.onload=function(){
+      var c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+      var cx=c.getContext('2d');cx.drawImage(img,0,0);
+      var code=window.jsQR(cx.getImageData(0,0,c.width,c.height).data,c.width,c.height);
+      URL.revokeObjectURL(img.src);
+      done(code&&code.data);
+    };
+    img.onerror=function(){done(null)};
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+/* ---------- check-in ---------- */
+function checkIn(){
+  if(!token){showQueue('notoken');return}
+  sb.rpc('check_in_with_venue_token',{p_token:token}).then(function(res){
+    if(res.error){
+      var c=errText(res.error);
+      if(c.indexOf('venue_session_not_open')>=0){showQueue('room');startVerifyPoll()}
+      else if(c.indexOf('instagram_not_verified')>=0){showQueue('verify');startVerifyPoll()}
+      else if(c.indexOf('profile_incomplete')>=0){stopVerifyPoll();startOnboarding()}
+      else toast('⚠️ '+c);
+      return;
+    }
+    stopVerifyPoll();
+    sessionId=res.data.venue_session_id;
+    presenceEndsAt=res.data.expires_at?Date.parse(res.data.expires_at):0;
+    loadPasses();
+    sb.from('venues').select('name').eq('id',res.data.venue_id).maybeSingle().then(function(v){
+      if(v.data&&v.data.name){venueName=v.data.name;$('#hv').textContent=venueName}
+    });
+    show('app');
+    startRoom();
+    startCountdown();
+  });
+}
+/* Room countdown (build 111): the header ticks down the time left in
+   YOUR check-in window. Presence ends at the earlier of the venue
+   session's end and check-in + 24h (migration 7); the check-in RPC
+   returns that moment as the row's expires_at. At zero the presence
+   logic already excludes you server-side; expirePresence() mirrors it
+   here by dropping back to the not checked in state. */
+function fmtCountdown(ms){
+  var s=Math.max(0,Math.floor(ms/1000));
+  var h=Math.floor(s/3600),m=Math.floor((s%3600)/60),ss=s%60;
+  function p2(n){return (n<10?'0':'')+n}
+  return p2(h)+':'+p2(m)+':'+p2(ss);
+}
+function tickCountdown(){
+  var el=$('#hvt');if(!el)return;
+  if(!sessionId||!presenceEndsAt){el.textContent='';return}
+  var left=presenceEndsAt-Date.now();
+  if(left<=0){expirePresence();return}
+  el.textContent='· '+fmtCountdown(left)+' left';
+}
+function startCountdown(){
+  stopCountdown();
+  tickCountdown();
+  cdTimer=setInterval(tickCountdown,1000);
+}
+function stopCountdown(){if(cdTimer){clearInterval(cdTimer);cdTimer=null}}
+function expirePresence(){
+  stopCountdown();
+  if(roomTimer){clearInterval(roomTimer);roomTimer=null}
+  sessionId=null;presenceEndsAt=0;people=[];byId={};likesHere=0;likesCache=null;
+  var el=$('#hvt');if(el)el.textContent='';
+  refreshBadge();
+  /* Only navigate if the room is what is on screen: matches and chat
+     never expire, so a user reading a chat on another tab is left
+     alone; their Room tab now leads back to check-in. */
+  if($('#scr-app').classList.contains('on'))showQueue('notoken');
+}
+function loadPasses(){
+  passed={};
+  try{(JSON.parse(localStorage.getItem('ov2pass_'+sessionId)||'[]')).forEach(function(id){passed[id]=true})}catch(e){}
+}
+function savePasses(){try{localStorage.setItem('ov2pass_'+sessionId,JSON.stringify(Object.keys(passed)))}catch(e){}}
+
+/* ---------- room ---------- */
+function startRoom(){
+  fetchRoom();
+  if(!roomTimer)roomTimer=setInterval(function(){if(sessionId)fetchRoom()},10000);
+}
+function signUrl(path){
+  if(!path)return Promise.resolve(null);
+  var c=urlCache[path];if(c&&c.exp>Date.now())return Promise.resolve(c.url);
+  return sb.storage.from('profile-photos').createSignedUrl(path,3600).then(function(r){
+    var u=r.data&&r.data.signedUrl;if(u)urlCache[path]={url:u,exp:Date.now()+3300e3};return u||null;
+  },function(){return null});
+}
+/* A match is a match (build 111): anyone in the caller's match set
+   (get_my_matches covers every session) is shown as matched in the
+   room, and only in the Matched section. Migration 16 fixed the room
+   RPC the same way; this client pass is the guarantee even if the two
+   data paths disagree, and it dedupes the people list by user id. */
+function applyMatchSet(){
+  people.forEach(function(p){
+    if(matchSet[p.id]){p.st='matched';p.matchId=matchSet[p.id]}
+  });
+}
+function fetchRoom(){
+  if(!sb||!sessionId)return;
+  if(presenceEndsAt&&Date.now()>presenceEndsAt){expirePresence();return}
+  /* Anonymous like count for THIS room, which drives the teaser row. The
+     RPC returns counts only; who liked you stays server-side until a
+     match exists (migration 13). */
+  sb.rpc('get_my_like_counts',{p_session_id:sessionId}).then(function(res){
+    if(res.error)return;
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    likesHere=likesCache.here;
+    renderRoom();refreshBadge();
+  });
+  sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error)return;
+    matchesCache=res.data||[];
+    matchesCache.forEach(function(m){
+      matchSet[m.other_user_id]=m.match_id;
+      metMe[m.other_user_id]=!!m.i_confirmed;
+      metThem[m.other_user_id]=!!m.they_confirmed;
+      if(byId[m.other_user_id])byId[m.other_user_id].matchId=m.match_id;
+    });
+    applyMatchSet();
+    renderRoom();
+    setMatchesBadge();
+  });
+  sb.rpc('get_room_people',{p_session_id:sessionId}).then(function(res){
+    if(res.error){liveErrToast(res.error);return}
+    var rows=(res.data||[]).filter(function(r){return r.user_id!==user.id&&!passed[r.user_id]});
+    Promise.all(rows.map(function(r){
+      return signUrl(r.primary_photo_path).then(function(u){return mapRow(r,u)});
+    })).then(function(list){
+      var seen={};
+      list=list.filter(function(p){if(seen[p.id])return false;seen[p.id]=true;return true});
+      people=list;applyMatchSet();
+      byId={};list.forEach(function(p){byId[p.id]=p});
+      renderRoom();
+    });
+  });
+}
+function mapRow(r,url){
+  var pr=Array.isArray(r.prompts)?r.prompts:[];
+  /* The card's prompt chip is the drink of choice when the profile has
+     one (stored as the 'My go-to drink order' prompt, exactly like the
+     seeded profiles); otherwise the first prompt, as before. */
+  var drinkPr=null;
+  pr.forEach(function(x){if(x&&x.q==='My go-to drink order'&&x.a)drinkPr=x});
+  var tot=null;
+  if(/say it all/i.test(r.this_or_that||''))tot='🗣️ Cards on the table';
+  else if(/guessing/i.test(r.this_or_that||''))tot='🎭 Keeps you guessing';
+  /* No waved-at-you state anymore (build 109): get_room_people no
+     longer says who waved at you. Liking is anonymous until a match.
+     A room card is just matched / you-waved / neither. */
+  var st=r.is_match?'matched':(r.you_waved_at_them?'waved':'idle');
+  var h=0;for(var i=0;i<r.user_id.length;i++)h=(h*31+r.user_id.charCodeAt(i))>>>0;
+  return {id:r.user_id,name:r.display_name,img:url,prompt:drinkPr||(pr.length?pr[0]:null),tot:tot,bio:r.bio||null,
+    ig:r.instagram_username||null,st:st,matchId:r.match_id||null,tone:TONES[h%TONES.length]};
+}
+function cardHTML(p){
+  var media=p.img?'<img class="ph" src="'+esc(p.img)+'" alt="">':
+    '<div class="avatar" style="background:'+p.tone+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</div>';
+  var chips='';
+  if(p.prompt&&p.prompt.a)chips+='<span class="chip">💘 '+esc(p.prompt.a)+'</span>';
+  if(p.tot)chips+='<span class="chip">'+p.tot+'</span>';
+  var ig='';
+  if(p.st==='matched'&&p.ig)ig='<div class="igline">'+igLink(p.ig)+'</div>';
+  var acts='';
+  if(p.st==='matched'){
+    acts='<button class="btn" data-act="chat" data-id="'+p.id+'">Chat 💬</button>';
+  }else if(p.st==='waved'){
+    acts='<button class="btn ghost" disabled>Waved ✓</button>'+
+         '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
+  }else{
+    acts='<button class="btn" data-act="wave" data-id="'+p.id+'">Wave 👋</button>'+
+         '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
+  }
+  return '<div class="pcard">'+media+'<div class="body">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+    '<span class="nm">'+esc(p.name)+'</span>'+
+    '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block">⋯</button></div>'+
+    (p.bio?'<p class="prompt" style="margin-top:6px">'+esc(p.bio)+'</p>':'')+
+    (chips?'<div>'+chips+'</div>':'')+ig+
+    '<div class="actions">'+acts+'</div></div></div>';
+}
+function renderRoom(){
+  var el=$('#room');if(!el||!sessionId)return;
+  $('#hvs').textContent='Live now · '+people.length+' in the room';
+  var matched=[],waiting=[],browse=[];
+  people.forEach(function(p){
+    if(p.st==='matched')matched.push(p);
+    else if(p.st==='waved')waiting.push(p);else browse.push(p)});
+  var h='';
+  if(matched.length)h+='<div class="sect">Matched</div>'+matched.map(cardHTML).join('');
+  /* Anonymous-likes teaser (build 109): a count and a nudge, never a
+     name. Tapping it opens the Liked you tab. The people who liked
+     you are in the browse list below, indistinguishable from everyone
+     else; waving at one of them is what reveals the match. */
+  if(likesHere>0)h+='<button class="liketeaser" data-act="likes">💜 '+likesHere+(likesHere===1?' person':' people')+' liked you here. Wave back to find out who</button>';
+  if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardHTML).join('');
+  if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardHTML).join('');
+  if(!people.length)h+='<div class="radar"><div style="font-size:38px">🎉</div><b style="font-size:18px">You’re in</b><span class="muted small">Nobody else has checked in yet. As people scan the sign and join, they show up here automatically.</span></div>';
+  /* Leave lives at the bottom of the feed (build 108). The room header
+     is title + live count only; Edit profile is on the Profile tab. */
+  h+='<div class="leavewrap"><button class="textbtn" data-act="leave">Leave room</button></div>';
+  var sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc; /* #room is the scroll region now, so preserve ITS scroll, not the window's */
+}
+
+/* ---------- waves / pass / met ---------- */
+function doWave(id){
+  sb.rpc('send_wave',{p_recipient_id:id,p_session_id:sessionId}).then(function(res){
+    if(res.error){toast('⚠️ '+errText(res.error));return}
+    if(res.data&&res.data.matched){toast('It’s a match 💬 Say hi, chat’s open')}
+    else toast('Waved 👋');
+    fetchRoom();
+  });
+}
+function doPass(id){passed[id]=true;savePasses();renderRoomOptimistic(id)}
+function renderRoomOptimistic(id){people=people.filter(function(p){return p.id!==id});delete byId[id];renderRoom()}
+
+/* ---------- sheet ---------- */
+/* Keyboard handling (build 111): the sheet wrap is sized and placed
+   from the visualViewport, so when the keyboard opens the wrap shrinks
+   to the visible area and the sheet stays glued above the keyboard
+   instead of jumping while iOS scrolls the page to the focused input.
+   The sheet itself is a solid, fully opaque panel over a dimmed
+   backdrop; the old build let the screen behind ghost through the top
+   mid-animation and painted the chat header and input twice. The
+   message list is flex:1 with min-height:0 (see CSS), so the input row
+   stays fixed at the sheet's bottom at every keyboard state. */
+function fitSheet(){
+  var w=$('#sheetwrap');if(!w||w.hidden)return;
+  var vv=window.visualViewport;if(!vv)return;
+  w.style.top=vv.offsetTop+'px';
+  w.style.left=vv.offsetLeft+'px';
+  w.style.right='auto';
+  w.style.height=vv.height+'px';
+  w.style.bottom='auto';
+  var sh=$('#sheet');
+  if(sh)sh.style.maxHeight=Math.max(220,Math.round(vv.height*0.96))+'px';
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',fitSheet);
+  window.visualViewport.addEventListener('scroll',fitSheet);
+}
+function openSheet(html){
+  var w=$('#sheetwrap');$('#sheet').innerHTML=html;w.hidden=false;
+  fitSheet();
+  if(window.requestAnimationFrame)requestAnimationFrame(fitSheet);
+}
+function closeSheet(){
+  var w=$('#sheetwrap');w.hidden=true;stopChatPoll();
+  w.style.top='';w.style.left='';w.style.right='';w.style.height='';w.style.bottom='';
+  var sh=$('#sheet');if(sh)sh.style.maxHeight='';
+}
+$('#sheetwrap').addEventListener('click',function(e){if(e.target===this)closeSheet()});
+
+/* ---------- report / block ---------- */
+function safetySheet(id){
+  var p=byId[id];if(!p)return;
+  openSheet('<h2>'+esc(p.name)+'</h2>'+
+    '<button class="btn ghost" data-s="report" data-id="'+id+'">Report</button>'+
+    '<button class="btn ghost" data-s="block" data-id="'+id+'" style="color:#ff8a7a">Block</button>'+
+    '<button class="btn ghost" data-s="close">Cancel</button>');
+}
+function reportSheet(id){
+  var p=byId[id];if(!p)return;
+  var reasons=['Fake / spam','Inappropriate photos','Harassing messages','Made me uncomfortable','Other'];
+  openSheet('<h2>Report '+esc(p.name)+'</h2><p class="muted small">What happened? The venue team sees this.</p>'+
+    reasons.map(function(r){return '<button class="btn ghost" data-s="report-send" data-id="'+id+'" data-r="'+esc(r)+'">'+esc(r)+'</button>'}).join('')+
+    '<button class="btn ghost" data-s="close">Cancel</button>');
+}
+function sendReport(id,reason){
+  sb.from('reports').insert({reporter_id:user.id,reported_id:id,venue_session_id:sessionId,reason:reason}).then(function(res){
+    if(res.error){toast('⚠️ '+errText(res.error));return}
+    closeSheet();toast('Reported. Thanks for flagging it.');
+  });
+}
+function blockSheet(id){
+  var p=byId[id];if(!p)return;
+  openSheet('<h2>Block '+esc(p.name)+'?</h2><p class="muted small">You won’t see each other in the room, and chat closes. This can’t be undone tonight.</p>'+
+    '<button class="btn" data-s="block-send" data-id="'+id+'" style="background:#c93a2e">Block</button>'+
+    '<button class="btn ghost" data-s="close">Cancel</button>');
+}
+function sendBlock(id){
+  sb.from('blocks').insert({blocker_id:user.id,blocked_id:id}).then(function(res){
+    if(res.error){toast('⚠️ '+errText(res.error));return}
+    closeSheet();doPass(id);toast('Blocked. You won’t see each other.');
+  });
+}
+
+/* ---------- chat (no timer: match, then chat, that's it) ---------- */
+function openChat(id){
+  var p=byId[id];if(!p)return;
+  if(!p.matchId){toast('Match first, then you can chat');return}
+  chatMatchId=p.matchId;chatSig='';
+  openSheet(
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
+    '<div style="display:flex;gap:10px;align-items:center">'+
+    (p.img?'<img src="'+esc(p.img)+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':
+      '<div style="width:44px;height:44px;border-radius:50%;background:'+p.tone+';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff">'+esc((p.name||'?').charAt(0).toUpperCase())+'</div>')+
+    '<div><h2 style="margin:0">'+esc(p.name)+'</h2>'+
+    (p.ig?'<div class="small"><a href="https://instagram.com/'+esc(p.ig)+'" target="_blank" rel="noopener" style="color:var(--coral);text-decoration:none;font-weight:700">'+IG_SVG+' @'+esc(p.ig)+'</a></div>':'')+
+    '</div></div><button class="kebab" data-s="chat-safety" data-id="'+id+'" aria-label="Report or block">⋯</button></div>'+
+    '<div id="chatmsgs"></div>'+
+    '<div id="chatrow"><input id="chatin" placeholder="Say hi…" maxlength="1000" autocomplete="off">'+
+    '<button class="btn" data-s="chat-send" data-id="'+id+'">Send</button></div>'+
+    '<button class="btn ghost sm" data-s="close" style="margin-top:10px">Close</button>');
+  fetchMessages(id);
+  /* Opening the chat marks their messages read (migration 15); the
+     Matches grid then drops this tile's unread bubble. */
+  sb.rpc('mark_messages_read',{p_match_id:p.matchId}).then(function(){
+    if($('#scr-matches').classList.contains('on'))loadMatchesTab();
+  },function(){});
+  stopChatPoll();
+  chatTimer=setInterval(function(){
+    if($('#sheetwrap').hidden||!chatMatchId){stopChatPoll();return}
+    fetchMessages(id);
+  },3000);
+  var inp=$('#chatin');if(inp)inp.focus();
+}
+function stopChatPoll(){if(chatTimer){clearInterval(chatTimer);chatTimer=null}}
+function fetchMessages(id){
+  if(!chatMatchId)return;
+  sb.rpc('get_messages',{p_match_id:chatMatchId,p_limit:100}).then(function(res){
+    if(res.error)return;
+    var rows=res.data||[];
+    var sig=rows.length+':'+(rows.length?rows[rows.length-1].id:'');
+    if(sig===chatSig)return;
+    chatSig=sig;
+    var box=$('#chatmsgs');if(!box)return;
+    box.innerHTML=rows.length?rows.map(function(m){
+      return '<div class="msg'+(m.sender_id===user.id?' me':'')+'">'+esc(m.body)+'</div>';
+    }).join(''):'<p class="muted small center">You matched. Say hi 👋</p>';
+    box.scrollTop=box.scrollHeight;
+  });
+}
+function sendChat(id){
+  var inp=$('#chatin');if(!inp)return;
+  var txt=inp.value.trim();if(!txt||!chatMatchId)return;
+  inp.value='';
+  sb.rpc('send_message',{p_match_id:chatMatchId,p_body:txt}).then(function(res){
+    if(res.error){toast('⚠️ '+errText(res.error));var i2=$('#chatin');if(i2&&!i2.value)i2.value=txt;return}
+    chatSig='';fetchMessages(id);
+  });
+}
+
+/* ---------- leave ---------- */
+function leaveSheet(){
+  openSheet('<h2>'+esc(venueName)+'</h2><p class="muted small">You’re checked in here. Leaving takes you out of the room for tonight.</p>'+
+    '<button class="btn" data-s="leave-send" style="background:#c93a2e">Leave room</button>'+
+    '<button class="btn ghost" data-s="close">Stay</button>');
+}
+function doLeave(){
+  stopChatPoll();stopVerifyPoll();stopCountdown();
+  editMode=false;syncEditLabels();
+  if(roomTimer){clearInterval(roomTimer);roomTimer=null}
+  presenceEndsAt=0;
+  closeSheet();
+  var done=function(){sessionId=null;people=[];byId={};toast('You left the room 👋');show('home')};
+  if(sb&&user)sb.rpc('end_checkin',{}).then(done,done);else done();
+}
+
+/* ---------- bindings ---------- */
+$('#btn-start').addEventListener('click',function(){enterFlow()});
+$('#btn-scanentry').addEventListener('click',function(){showQueue('notoken')});
+$('#btn-dob').addEventListener('click',dobContinue);
+$('#btn-email').addEventListener('click',function(){sendLink(this)});
+$('#btn-quiz').addEventListener('click',function(){if(editMode)quizSave(this);else{prepProfileEditor();show('profile')}});
+$('#btn-save').addEventListener('click',function(){saveProfile(this)});
+$('#btn-recheck').addEventListener('click',function(){recheck(true)});
+$('#btn-scan').addEventListener('click',startScan);
+$('#btn-scancancel').addEventListener('click',function(){stopScan();scanStatus('')});
+$('#btn-scanphoto').addEventListener('click',function(){$('#scanfile').click()});
+$('#scanfile').addEventListener('change',function(){if(this.files&&this.files[0])scanPhotoFile(this.files[0]);this.value=''});
+$('#lnk-terms-intro').addEventListener('click',function(e){e.preventDefault();termsReturn='intro4';show('terms')});
+$('#btn-intro1').addEventListener('click',function(){show('intro2')});
+$('#btn-intro2').addEventListener('click',function(){show('intro3')});
+$('#btn-intro3').addEventListener('click',function(){show('intro4')});
+$('#lnk-terms-profile').addEventListener('click',function(e){e.preventDefault();termsReturn='profile';show('terms')});
+$('#btn-terms-back').addEventListener('click',function(){show(termsReturn)});
+$('#gtiles').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;draft.gender=b.dataset.g;saveDraft();syncQuiz()});
+$('#itiles').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;draft.interested=b.dataset.i;saveDraft();syncQuiz()});
+$('#mcopts').addEventListener('click',function(e){var b=e.target.closest('[data-mc]');if(!b)return;draft.mc=b.dataset.mc;saveDraft();syncQuiz()});
+document.querySelectorAll('[data-tot]').forEach(function(t){t.addEventListener('click',function(){draft.tot=t.dataset.tot;saveDraft();syncQuiz()})});
+$('#photoin').addEventListener('change',function(){
+  if(this.files&&this.files.length){
+    var room=4-editPhotos.length;
+    if(room<=0)toast('Four photos max');
+    Array.prototype.slice.call(this.files,0,Math.max(room,0)).forEach(function(f){
+      if(f.size>5*1024*1024){toast('Photo over 5MB, skipped');return}
+      editPhotos.push({path:null,file:f,url:URL.createObjectURL(f)});
+    });
+    renderPhotoGrid();
+  }
+  this.value='';
+});
+$('#photogrid').addEventListener('click',function(e){
+  var del=e.target.closest('[data-delphoto]');
+  if(del){editPhotos.splice(+del.dataset.delphoto,1);renderPhotoGrid();return}
+  var tile=e.target.closest('[data-setprimary]');
+  if(tile){var i=+tile.dataset.setprimary;if(i>0){editPhotos.unshift(editPhotos.splice(i,1)[0]);renderPhotoGrid()}}
+});
+$('#pbio').addEventListener('input',function(){$('#biocount').textContent=String(this.value.length)});
+$('#drinkpresets').addEventListener('click',function(e){
+  var b=e.target.closest('[data-drink]');if(!b)return;
+  $('#pdrink').value=b.dataset.drink;
+  syncDrinkChips();
+});
+$('#pdrink').addEventListener('input',syncDrinkChips);
+$('#tabbar').addEventListener('click',function(e){
+  var b=e.target.closest('[data-tab]');if(!b)return;
+  var t=b.dataset.tab;
+  if(t==='room'){if(sessionId)show('app');else if(token)checkIn();else showQueue('notoken')}
+  else if(t==='waves')show('waves');
+  else if(t==='matches')show('matches');
+  else if(t==='profile')show('me');
+});
+/* Onboarding back chevrons (build 111): every step after the first
+   walks back one step. Nothing is cleared: the draft and the form
+   fields all live in the DOM and in localStorage already. The quiz
+   step's chevron points at the birthdate step in onboarding, and at
+   the Profile tab in edit mode, where the quiz is the editor's first
+   step. */
+document.querySelectorAll('[data-back]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.dataset.back;
+    if(t==='dob'&&editMode){show('me');return}
+    show(t);
+  });
+});
+/* Pinch and double-tap zoom lock (build 111): the viewport meta caps
+   the scale, and these listeners stop the WKWebView gestures the meta
+   alone does not. In the Dec 5 recording the Liked screen sat at
+   about 1.5x zoom with content clipped until a tab switch reset it.
+   The double-tap guard skips interactive elements so fast taps on
+   buttons always land. */
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('gesturechange',function(e){e.preventDefault()});
+var lastTouchEnd=0;
+document.addEventListener('touchend',function(e){
+  var now=Date.now();
+  if(now-lastTouchEnd<=320&&!(e.target&&e.target.closest&&e.target.closest('button,input,textarea,select,a,label'))){
+    e.preventDefault();
+  }
+  lastTouchEnd=now;
+},{passive:false});
+/* No click handler on the Liked you list: anonymous cards have no
+   actions by design. There is nobody to wave back at or pass on
+   until a match reveals them. */
+$('#matcheslist').addEventListener('click',function(e){
+  var b=e.target.closest('[data-mchat]');if(!b)return;
+  openChat(b.dataset.mchat);
+});
+$('#qmatches').addEventListener('click',function(e){
+  var b=e.target.closest('[data-qchat]');if(!b)return;
+  openChat(b.dataset.qchat);
+});
+$('#room').addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var id=b.dataset.id,act=b.dataset.act;
+  if(act==='wave')doWave(id);else if(act==='pass')doPass(id);
+  else if(act==='chat')openChat(id);
+  else if(act==='safety')safetySheet(id);
+  else if(act==='likes')show('waves');
+  else if(act==='leave')leaveSheet();
+});
+$('#sheet').addEventListener('click',function(e){
+  var b=e.target.closest('[data-s]');if(!b)return;
+  var id=b.dataset.id,s=b.dataset.s;
+  if(s==='close')closeSheet();
+  else if(s==='report')reportSheet(id);
+  else if(s==='report-send')sendReport(id,b.dataset.r);
+  else if(s==='block')blockSheet(id);
+  else if(s==='block-send')sendBlock(id);
+  else if(s==='chat-safety'){var mid=chatMatchId;stopChatPoll();chatMatchId=mid;safetySheet(id)}
+  else if(s==='chat-send')sendChat(id);
+  else if(s==='leave-send')doLeave();
+});
+$('#sheet').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();var b=$('#sheet [data-s="chat-send"]');if(b)sendChat(b.dataset.id)}
+});
+
+/* ---------- boot ---------- */
+loadDraft();
+(function(){
+  var d=$('#dobin');var t=new Date();d.max=t.toISOString().slice(0,10);
+  if(testMode())$('#ighint').textContent='Test mode: this handle is stamped verified the moment you save.';
+  show('home');
+  /* Session restore is unconditional (build 111): if a stored session
+     exists it is restored first, whatever brought the user here. The
+     old boot gated this on liveWanted(), a heuristic over the URL and
+     a localStorage key scan; in the app on a cold launch (no venue
+     param, sessionStorage gone) the heuristic was the only thing
+     standing between a returning user and a fresh onboarding. */
+  if(initSb()){
+    sb.auth.getSession().then(function(res){
+      if(res.data&&res.data.session){user=res.data.session.user;afterAuth()}
+    });
+  }
+})();
+</script>
+</body>
+</html>
