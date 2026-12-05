@@ -178,37 +178,74 @@ a{-webkit-tap-highlight-color:transparent}
 .hero .cta[data-in]{animation-duration:600ms;animation-delay:1150ms;--rise:16px}
 @keyframes rise{from{opacity:0;transform:translateY(var(--rise,24px))}to{opacity:1;transform:none}}
 
-/* phone mock (desktop hero) */
+/* hero phone: cycles through the app screens (Room, Liked, Matches, Chat) */
+.hero-side{display:flex;justify-content:center;margin-top:52px}
+@media (min-width:1024px){.hero-side{margin-top:0}}
+.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
 .phone{
-  display:none;
+  width:min(292px,82vw);flex:none;
+  background:#0b0b10;border:1px solid rgba(255,255,255,.3);border-radius:44px;
+  padding:14px 12px 16px;
+  box-shadow:0 40px 80px rgba(0,0,0,.45);
 }
-@media (min-width:1024px){
-  .phone{
-    display:block;width:290px;flex:none;
-    background:#0A0A0F;border:1px solid rgba(255,255,255,.28);border-radius:44px;
-    padding:16px 14px 20px;
-    box-shadow:0 40px 80px rgba(0,0,0,.45);
-    transform:rotate(2deg);
-  }
-  .phone .notch{width:88px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 16px}
-  .phone .room-head{display:flex;align-items:center;gap:8px;padding:0 4px 12px;border-bottom:1px solid var(--hair)}
-  .phone .room-head .rn{font-family:var(--display);font-weight:900;font-size:12px;letter-spacing:.14em;color:#fff}
-  .phone .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#fff}
-  .person{display:flex;align-items:center;gap:11px;padding:12px 4px;border-bottom:1px solid var(--hair)}
-  .person:last-of-type{border-bottom:none}
-  .avatar{width:42px;height:42px;border-radius:50%;flex:none}
-  .av1{background:linear-gradient(135deg,#6B2BD9,#C2247F)}
-  .av2{background:linear-gradient(135deg,#F0383F,#FF7A2F)}
-  .av3{background:linear-gradient(135deg,#1D1670,#6B2BD9)}
-  .av4{background:linear-gradient(135deg,#C2247F,#FFB347)}
-  .bars{flex:1;display:flex;flex-direction:column;gap:6px}
-  .bar{height:9px;border-radius:5px;background:rgba(255,255,255,.28)}
-  .bar.short{background:rgba(255,255,255,.16)}
-  .chip{flex:none;font-size:10px;font-weight:800;letter-spacing:.14em;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.4);color:#fff}
-  .chip.match{border:none;background:var(--sunset)}
-  .phone .room-foot{margin-top:14px;background:#fff;color:var(--ink);border-radius:999px;text-align:center;
-    font-weight:800;font-size:11px;letter-spacing:.14em;padding:12px 0}
-}
+@media (min-width:1024px){.phone{transform:rotate(2deg)}}
+.phone .notch{width:88px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 12px}
+.hp-box{position:relative;height:474px;border-radius:30px;overflow:hidden;background:#0b0b10}
+.hp-screen{position:absolute;inset:0;padding:6px 4px 2px;display:flex;flex-direction:column;gap:10px;
+  opacity:0;transform:translateY(12px) scale(.985);pointer-events:none;
+  transition:opacity 550ms var(--ease-out),transform 550ms var(--ease-out)}
+.hp-screen.on{opacity:1;transform:none;pointer-events:auto}
+.hp-head{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
+.hp-title{font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.hp-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2faf86}
+.hp-pipdot{width:7px;height:7px;border-radius:50%;background:#2faf86;flex:none}
+.hp-new{margin-left:auto;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:5px 10px}
+.hp-count{font-size:11px;font-weight:600;color:#9a97ad;padding:0 2px;margin-top:-4px}
+.hp-card{display:flex;align-items:center;gap:11px;background:#17171f;border:1px solid #2a2a38;border-radius:18px;padding:11px 12px}
+.hp-ava{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-family:var(--display);font-weight:900;font-size:16px;color:#fff}
+.hp-ava.sm{width:34px;height:34px;font-size:13px}
+.g1{background:linear-gradient(135deg,#6B2BD9,#C2247F)}
+.g2{background:linear-gradient(135deg,#F0383F,#FF7A2F)}
+.g3{background:linear-gradient(135deg,#1D4ED8,#38BDF8)}
+.g4{background:linear-gradient(135deg,#0E9F6E,#84CC16)}
+.g5{background:linear-gradient(135deg,#C2247F,#FFB347)}
+.g6{background:linear-gradient(135deg,#334155,#94A3B8)}
+.hp-who{flex:1;min-width:0}
+.hp-name{font-size:13.5px;font-weight:700;color:#fff;line-height:1.25}
+.hp-sub{font-size:11px;color:#9a97ad;line-height:1.35}
+.hp-wave{flex:none;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#ff5b4a;border:1px solid #ff5b4a;border-radius:999px;padding:7px 11px;white-space:nowrap}
+.hp-blur .hp-ava{filter:blur(7px)}
+.hp-mask{height:10px;width:64%;border-radius:5px;background:rgba(255,255,255,.28)}
+.hp-mask.sm{width:42%;background:rgba(255,255,255,.16);margin-top:6px}
+.hp-note{background:#17171f;border:1px dashed #2a2a38;border-radius:18px;padding:13px 14px;
+  font-size:11.5px;line-height:1.55;color:#c9c6d6}
+.hp-note b{color:#fff}
+.hp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hp-tile{position:relative;aspect-ratio:.82;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+.hp-tile .hp-ini{font-family:var(--display);font-weight:900;font-size:22px;color:rgba(255,255,255,.92)}
+.hp-tile .hp-tname{position:absolute;left:0;right:0;bottom:0;padding:12px 8px 6px;font-size:9.5px;font-weight:700;color:#fff;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.65))}
+.hp-badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;
+  font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 5px;z-index:1}
+.hp-bub{max-width:79%;padding:9px 12px;border-radius:18px;font-size:12.5px;line-height:1.45}
+.hp-bub.in{background:#17171f;border:1px solid #2a2a38;color:#f2f0f7;align-self:flex-start;border-bottom-left-radius:6px}
+.hp-bub.out{background:#ff5b4a;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+.hp-input{margin-top:auto;display:flex;align-items:center;gap:9px;background:#17171f;border:1px solid #2a2a38;border-radius:999px;padding:8px 8px 8px 15px}
+.hp-input span{flex:1;font-size:12px;color:#8E8AA3}
+.hp-send{width:30px;height:30px;border-radius:50%;background:#ff5b4a;display:grid;place-items:center;flex:none}
+.hp-send svg{width:14px;height:14px}
+.hp-tabs{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid #2a2a38;padding:10px 2px 2px}
+.hp-tabs span{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6d6a80}
+.hp-tabs span.act{color:#ff5b4a}
+.hp-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.hp-tab{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);
+  color:rgba(255,255,255,.78);border-radius:999px;padding:8px 13px;cursor:pointer;
+  font-family:var(--text);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hp-tab .hp-pip{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
+.hp-tab.on{background:#fff;color:#0A0A0F;border-color:#fff}
+.hp-tab.on .hp-pip{background:#ff5b4a}
 </style>
 </head>
 <style>
@@ -356,6 +393,29 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 .foot-legal a{color:var(--body);text-decoration:none}
 .foot-legal a:hover{color:#fff;text-decoration:underline}
 
+/* ---------- scenarios (where next) ---------- */
+.scen-stage{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--card)}
+@media (min-width:1024px){.scen-stage{aspect-ratio:16/8}}
+.scen-slide{position:absolute;inset:0;opacity:0;transition:opacity 900ms var(--ease-out);pointer-events:none}
+.scen-slide.on{opacity:1;pointer-events:auto}
+.scen-slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
+.scen-slide.on img{animation:scenZoom 5200ms linear both}
+@keyframes scenZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.scen-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.74) 100%)}
+.scen-cap{position:absolute;left:22px;right:22px;bottom:20px;z-index:1;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+@media (min-width:1024px){.scen-cap{left:38px;bottom:34px}}
+.scen-h{font-size:clamp(30px,7.5vw,56px);letter-spacing:-.03em;line-height:.95;color:#fff}
+.scen-live{display:inline-flex;align-items:center;gap:8px;background:#2faf86;color:#06130d;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+.scen-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#06130d}
+.scen-tabs{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.scen-tab{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--hair);
+  color:rgba(255,255,255,.78);border-radius:999px;padding:11px 18px;cursor:pointer;min-height:44px;
+  font-family:var(--text);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.scen-tab:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.scen-tab.on{background:#fff;color:var(--ink);border-color:#fff}
+.scen-tab .scen-dot{width:7px;height:7px;border-radius:50%;background:#2faf86;flex:none}
+.scen-note{margin-top:20px;letter-spacing:.16em;text-transform:uppercase}
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -368,6 +428,8 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
   .cta:hover,.cta:active{transform:none}
   .dot::after{animation:none;transform:scale(1.8);opacity:.3}
   .pill,.pill.show{transform:none;transition:opacity 150ms linear,visibility 0s}
+  .hp-screen,.scen-slide{transition:none}
+  .scen-slide.on img{animation:none;transform:none}
 }
 </style>
 <body>
@@ -402,7 +464,6 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <span class="wordmark">OVERLAP</span>
       </a>
       <div class="head-nav">
-        <a href="app.html">The Room</a>
         <a href="bars.html">For Bars</a>
         <a href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Instagram</a>
       </div>
@@ -422,19 +483,61 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
           </a>
         </div>
         <div class="hero-side">
-          <div class="phone" aria-hidden="true">
+          <div class="phone-wrap">
+          <div class="phone" id="heroPhone">
             <div class="notch"></div>
-            <div class="room-head">
-              <svg width="30" height="20" viewBox="0 0 112 72"><circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/><circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/><circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="7"/></svg>
-              <span class="rn">THE ROOM</span>
-              <span class="live"><span class="dot"></span>LIVE</span>
+            <div class="hp-box">
+              <div class="hp-screen on">
+                <div class="hp-head"><span class="hp-title">The Point</span><span class="hp-live"><span class="hp-pipdot"></span>Live now</span></div>
+                <p class="hp-count">12 people here now · your room closes in 23:41</p>
+                <div class="hp-card"><span class="hp-ava g1">S</span><span class="hp-who"><span class="hp-name">Sofia, 25</span><br><span class="hp-sub">Espresso martini</span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-ava g2">E</span><span class="hp-who"><span class="hp-name">Erin, 26</span><br><span class="hp-sub">Spicy margarita</span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-ava g3">D</span><span class="hp-who"><span class="hp-name">Dylan, 25</span><br><span class="hp-sub">Whatever is on tap</span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-ava g5">G</span><span class="hp-who"><span class="hp-name">Gianna, 23</span><br><span class="hp-sub">Aperol spritz</span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-tabs"><span class="act">Room</span><span>Liked</span><span>Matches</span><span>Profile</span></div>
+              </div>
+              <div class="hp-screen">
+                <div class="hp-head"><span class="hp-title">Liked you</span><span class="hp-new">3 new</span></div>
+                <p class="hp-count">Anonymous until you wave back</p>
+                <div class="hp-card hp-blur"><span class="hp-ava g2"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card hp-blur"><span class="hp-ava g4"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card hp-blur"><span class="hp-ava g6"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <p class="hp-note"><b>Someone here likes you.</b> They stay anonymous until you wave back. Match, and you both see everything.</p>
+                <div class="hp-tabs"><span>Room</span><span class="act">Liked</span><span>Matches</span><span>Profile</span></div>
+              </div>
+              <div class="hp-screen">
+                <div class="hp-head"><span class="hp-title">Matches</span></div>
+                <p class="hp-count">9 matches · say hi in person</p>
+                <div class="hp-grid">
+                  <div class="hp-tile g1"><span class="hp-badge">2</span><span class="hp-ini">S</span><span class="hp-tname">Sofia</span></div>
+                  <div class="hp-tile g2"><span class="hp-badge">1</span><span class="hp-ini">E</span><span class="hp-tname">Erin</span></div>
+                  <div class="hp-tile g5"><span class="hp-ini">N</span><span class="hp-tname">Natalie</span></div>
+                  <div class="hp-tile g4"><span class="hp-ini">H</span><span class="hp-tname">Hailey</span></div>
+                  <div class="hp-tile g3"><span class="hp-ini">G</span><span class="hp-tname">Grace</span></div>
+                  <div class="hp-tile g6"><span class="hp-ini">C</span><span class="hp-tname">Camila</span></div>
+                  <div class="hp-tile g2"><span class="hp-ini">B</span><span class="hp-tname">Brooke</span></div>
+                  <div class="hp-tile g1"><span class="hp-ini">L</span><span class="hp-tname">Lily</span></div>
+                  <div class="hp-tile g4"><span class="hp-ini">D</span><span class="hp-tname">Dylan</span></div>
+                </div>
+                <div class="hp-tabs"><span>Room</span><span>Liked</span><span class="act">Matches</span><span>Profile</span></div>
+              </div>
+              <div class="hp-screen">
+                <div class="hp-head"><span class="hp-ava sm g1">S</span><span class="hp-who"><span class="hp-name">Sofia</span><br><span class="hp-sub">@sofia.marino</span></span><span class="hp-live"><span class="hp-pipdot"></span>Here now</span></div>
+                <div class="hp-bub in">Hey! We matched &#128075;</div>
+                <div class="hp-bub out">Hi! I think I just saw you by the bar</div>
+                <div class="hp-bub in">You did. Come say hi in person</div>
+                <div class="hp-bub out">On my way</div>
+                <div class="hp-input"><span>Message Sofia</span><span class="hp-send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
+              </div>
             </div>
-            <div class="person"><span class="avatar av1"></span><span class="bars"><span class="bar" style="width:62%"></span><span class="bar short" style="width:38%"></span></span><span class="chip">Wave</span></div>
-            <div class="person"><span class="avatar av2"></span><span class="bars"><span class="bar" style="width:48%"></span><span class="bar short" style="width:55%"></span></span><span class="chip match">Match</span></div>
-            <div class="person"><span class="avatar av3"></span><span class="bars"><span class="bar" style="width:70%"></span><span class="bar short" style="width:30%"></span></span><span class="chip">Wave</span></div>
-            <div class="person"><span class="avatar av4"></span><span class="bars"><span class="bar" style="width:55%"></span><span class="bar short" style="width:42%"></span></span><span class="chip">Wave</span></div>
-            <div class="room-foot">12 PEOPLE HERE NOW</div>
           </div>
+          <div class="hp-dots" role="tablist" aria-label="App screens">
+            <button type="button" class="hp-tab on" data-go="0" role="tab" aria-selected="true"><span class="hp-pip"></span>Room</button>
+            <button type="button" class="hp-tab" data-go="1" role="tab" aria-selected="false"><span class="hp-pip"></span>Liked</button>
+            <button type="button" class="hp-tab" data-go="2" role="tab" aria-selected="false"><span class="hp-pip"></span>Matches</button>
+            <button type="button" class="hp-tab" data-go="3" role="tab" aria-selected="false"><span class="hp-pip"></span>Chat</button>
+          </div>
+        </div>
         </div>
       </div>
     </div>
@@ -526,21 +629,47 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
   </div>
 </section>
 
-<!-- ================= WHERE NEXT: AIRPORTS ================= -->
-<section class="black pad venue">
+<!-- ================= WHERE NEXT: SCENARIOS ================= -->
+<section class="black pad">
   <div class="wrap">
-    <div class="reveal">
+    <div class="sec-head reveal">
       <p class="kicker">Where next</p>
-      <h2 class="display h2">See who's<br>on your flight.</h2>
-      <p class="lead req-lead">Bars are tonight. Airports are next. A terminal is just a room with a deadline: hundreds of people stuck in the same place, killing the same hour. And the best room in the building is your flight: same gate, same destination, nowhere to be but here.</p>
-      <p class="meta" style="margin-top:28px;letter-spacing:.18em;text-transform:uppercase">On the roadmap: bars first, airports next</p>
+      <h2 class="display h2">First the bar.<br>Then everywhere.</h2>
+      <p class="lead req-lead">Bars are live now in Boston. The rest are where Overlap goes next: anywhere people are stuck in the same place at the same time, surrounded by strangers they will never talk to.</p>
+    </div>
+    <div class="scen reveal" id="scen">
+      <div class="scen-stage">
+        <figure class="scen-slide" data-scen>
+          <img src="assets/scenarios/flight.jpg" alt="Passengers seated in an airplane cabin" decoding="async">
+          <figcaption class="scen-cap"><span class="display scen-h">See who's on your flight.</span></figcaption>
+        </figure>
+        <figure class="scen-slide" data-scen>
+          <img src="assets/scenarios/airport.jpg" alt="Travelers walking through an airport terminal with their luggage" decoding="async">
+          <figcaption class="scen-cap"><span class="display scen-h">See who's at the airport.</span></figcaption>
+        </figure>
+        <figure class="scen-slide on" data-scen>
+          <img src="assets/scenarios/bar.jpg" alt="A packed bar, people talking over drinks" decoding="async">
+          <figcaption class="scen-cap"><span class="scen-live">Live now</span><span class="display scen-h">See who's at your bar.</span></figcaption>
+        </figure>
+        <figure class="scen-slide" data-scen>
+          <img src="assets/scenarios/concert.jpg" alt="A concert crowd with hands and phones up, facing the stage" decoding="async">
+          <figcaption class="scen-cap"><span class="display scen-h">See who's at the concert.</span></figcaption>
+        </figure>
+        <figure class="scen-slide" data-scen>
+          <img src="assets/scenarios/game.jpg" alt="Fans cheering in the stands at a game" decoding="async">
+          <figcaption class="scen-cap"><span class="display scen-h">See who's at the game.</span></figcaption>
+        </figure>
+      </div>
+      <div class="scen-tabs" role="tablist" aria-label="Where Overlap goes next">
+        <button type="button" class="scen-tab" data-go="0" role="tab" aria-selected="false">Your flight</button>
+        <button type="button" class="scen-tab" data-go="1" role="tab" aria-selected="false">The airport</button>
+        <button type="button" class="scen-tab on" data-go="2" role="tab" aria-selected="true"><span class="scen-dot"></span>Your bar</button>
+        <button type="button" class="scen-tab" data-go="3" role="tab" aria-selected="false">The concert</button>
+        <button type="button" class="scen-tab" data-go="4" role="tab" aria-selected="false">The game</button>
+      </div>
+      <p class="meta scen-note">Bars first: live in Boston now. Flights, airports, concerts and games are on the roadmap.</p>
     </div>
   </div>
-  <svg class="venue-mark" viewBox="0 0 112 72" aria-hidden="true">
-    <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
-    <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-    <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-  </svg>
 </section>
 
 <!-- ================= REQUEST YOUR BAR ================= -->
@@ -726,6 +855,37 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       if (err) err.hidden = false;
     });
   });
+})();
+</script>
+<script>
+/* Hero phone + scenario carousels: auto-advance, clickable tabs, pause on hover. */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function cycler(root, slideSel, tabSel, ms, initial) {
+    if (!root) return;
+    var slides = Array.prototype.slice.call(root.querySelectorAll(slideSel));
+    var tabs = Array.prototype.slice.call(root.querySelectorAll(tabSel));
+    if (slides.length < 2) return;
+    var i = initial || 0, timer = null;
+    function show(n) {
+      i = ((n % slides.length) + slides.length) % slides.length;
+      slides.forEach(function (sl, k) { sl.classList.toggle('on', k === i); });
+      tabs.forEach(function (t, k) {
+        t.classList.toggle('on', k === i);
+        if (t.getAttribute('role') === 'tab') t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+    }
+    function start() { if (reduce || timer) return; timer = setInterval(function () { show(i + 1); }, ms); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+    tabs.forEach(function (t, k) { t.addEventListener('click', function () { show(k); stop(); start(); }); });
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    show(i);
+    start();
+  }
+  cycler(document.getElementById('heroPhone') ? document.getElementById('heroPhone').closest('.phone-wrap') : null, '.hp-screen', '.hp-tab', 3800, 0);
+  cycler(document.getElementById('scen'), '.scen-slide', '.scen-tab', 4600, 2);
 })();
 </script>
 </body>
