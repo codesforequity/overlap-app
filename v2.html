@@ -146,6 +146,24 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 .ringsx i{position:absolute;width:104px;height:104px;border-radius:50%;border:5px solid var(--coral);top:0;left:0}
 .ringsx i:last-child{left:auto;right:0;border-color:var(--green);animation:fl 3.4s ease-in-out infinite}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* onboarding "liked you" visual + the Liked you tab's anonymous cards:
+   gray-gradient tiles with a heart in a dark circle — deliberately no
+   photo, no name, nothing to unblur (the server sends counts only) */
+.likesx{display:flex;gap:10px;justify-content:center;margin:30px auto 6px}
+.likesx i{width:62px;height:80px;border-radius:14px;background:linear-gradient(160deg,#3d3d4b,#22222d 65%,#2e2e3b);
+  display:flex;align-items:center;justify-content:center;animation:fl 3.4s ease-in-out infinite}
+.likesx i:nth-child(2){animation-delay:.45s}.likesx i:nth-child(3){animation-delay:.9s}
+.likesx i b,.likecard .lheart{border-radius:50%;background:rgba(9,9,15,.62);display:flex;align-items:center;justify-content:center}
+.likesx i b{width:36px;height:36px}
+.likesx svg{width:19px;height:19px;fill:#8650D0}
+.likesgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.likecard{aspect-ratio:1/1.12;border-radius:18px;background:linear-gradient(160deg,#3d3d4b,#22222d 65%,#2e2e3b);
+  display:flex;align-items:center;justify-content:center}
+.likecard .lheart{width:58px;height:58px}
+.likecard svg{width:27px;height:27px;fill:#8650D0}
+.likehead{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:6px 0 0}
+.liketeaser{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;color:var(--text);font:inherit;font-size:15px;font-weight:700;padding:14px;cursor:pointer;margin:0 0 12px}
 /* profile photo grid — up to 4, first tile is the primary */
 #photogrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .ptile{position:relative;width:76px;height:76px;border-radius:14px;overflow:hidden;background:var(--card2);border:1px solid var(--line);cursor:pointer;padding:0;display:block}
@@ -188,7 +206,7 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 <body>
 <div id="app">
 
-  <!-- 1. INTRO 1/3 — Benched-style: one idea per full screen, big type,
+  <!-- 1. INTRO 1/4 — Benched-style: one idea per full screen, big type,
        staggered fade-up, progress dots, a single action per screen.
        All data steps and gates (birthdate, sign-in, quiz, profile)
        are unchanged — this flow only presents them. -->
@@ -200,12 +218,12 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <p class="big fu d2">See who's here.</p>
     <p class="sub fu d3">Everyone in the room, on one page — the people actually around you tonight, not profiles across town.</p>
     <div class="grow"></div>
-    <div class="dots fu d3"><i class="on"></i><i></i><i></i></div>
+    <div class="dots fu d3"><i class="on"></i><i></i><i></i><i></i></div>
     <button class="btn fu d4" id="btn-intro1">Continue</button>
     </div>
   </section>
 
-  <!-- INTRO 2/3 -->
+  <!-- INTRO 2/4 -->
   <section class="screen" id="scr-intro2">
     <div class="scrolly">
     <div class="grow"></div>
@@ -213,20 +231,35 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <p class="big fu d2">Wave at someone.</p>
     <p class="sub fu d3">If they wave back, it's a match. Your Instagram stays hidden until you both wave — then it's right there.</p>
     <div class="grow"></div>
-    <div class="dots fu d3"><i></i><i class="on"></i><i></i></div>
+    <div class="dots fu d3"><i></i><i class="on"></i><i></i><i></i></div>
     <button class="btn fu d4" id="btn-intro2">Continue</button>
     </div>
   </section>
 
-  <!-- INTRO 3/3 -->
+  <!-- INTRO 3/4 — anonymous likes (build 109): when someone likes you,
+       you never learn who until you like them back and it's a match.
+       This screen teaches the mechanic before anyone signs up. -->
   <section class="screen" id="scr-intro3">
+    <div class="scrolly">
+    <div class="grow"></div>
+    <div class="likesx fu d1"><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i><i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></b></i></div>
+    <p class="big fu d2">Someone might like you here.</p>
+    <p class="sub fu d3">You won’t know who until you like them back. Then it’s a match.</p>
+    <div class="grow"></div>
+    <div class="dots fu d3"><i></i><i></i><i class="on"></i><i></i></div>
+    <button class="btn fu d4" id="btn-intro3">Continue</button>
+    </div>
+  </section>
+
+  <!-- INTRO 4/4 -->
+  <section class="screen" id="scr-intro4">
     <div class="scrolly">
     <div class="grow"></div>
     <div class="ringsx fu d1"><i></i><i></i></div>
     <p class="big fu d2">Then just say hi.</p>
     <p class="sub fu d3">You're already in the same room. No swiping, no pen pals — Overlap just makes the first move easy.</p>
     <div class="grow"></div>
-    <div class="dots fu d3"><i></i><i></i><i class="on"></i></div>
+    <div class="dots fu d3"><i></i><i></i><i></i><i class="on"></i></div>
     <button class="btn fu d4" id="btn-start">I'm here — check me in</button>
     <button class="btn ghost fu d4" id="btn-scanentry" style="margin-top:10px">📷 Scan the venue sign</button>
     <p class="muted small center fu d4" style="margin-top:12px">For people at the venue, right now.</p>
@@ -360,11 +393,14 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     <div id="room" class="scrolly" style="margin-top:8px"></div>
   </section>
 
-  <!-- WAVES TAB — everyone who waved at you; works outside a live room -->
+  <!-- LIKED YOU TAB — anonymous likes (build 109, migration 13): the
+       server hands out counts only, never a waver's identity, so this
+       screen renders blurred cards — there is nothing here to unblur.
+       Identity arrives only with a match (Matches tab). Works outside
+       a live room: likes wait for you. -->
   <section class="screen" id="scr-waves">
-    <h2>Waved at you 👋</h2>
-    <p class="muted small">Wave back to match. Waves stick around after you leave the room — wave back while you're both still checked in.</p>
-    <div id="waveslist" class="scrolly" style="margin-top:6px"></div>
+    <h2>Liked you</h2>
+    <div id="likeslist" class="scrolly" style="margin-top:6px"></div>
   </section>
 
   <!-- MATCHES TAB — all matches, forever; chat opens from here -->
@@ -400,11 +436,11 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 
 </div>
 
-<!-- TAB BAR — post-onboarding only (Room / Waves / Matches / Profile) -->
+<!-- TAB BAR — post-onboarding only (Room / Liked / Matches / Profile) -->
 <nav id="tabbar" hidden>
   <div class="tabs">
     <button class="tabbtn" data-tab="room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></button>
-    <button class="tabbtn" data-tab="waves"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="1.7" fill="currentColor" stroke="none"/><path d="M6 13.5a4.5 4.5 0 0 1 4.5 4.5"/><path d="M6 9.8a8.2 8.2 0 0 1 8.2 8.2"/><path d="M6 6.1a11.9 11.9 0 0 1 11.9 11.9"/></svg><span>Waves</span><span class="tabbadge" id="tabbadge" hidden></span></button>
+    <button class="tabbtn" data-tab="waves"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="tabbadge" id="tabbadge" hidden></span></button>
     <button class="tabbtn" data-tab="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span></button>
     <button class="tabbtn" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></button>
   </div>
@@ -783,16 +819,16 @@ function loadQueueMatches(){
   });
 }
 /* ---------- tab bar (post-onboarding) ----------
-   Room / Waves / Matches / Profile. The bar exists only once the user
+   Room / Liked / Matches / Profile. The bar exists only once the user
    has a completed profile; syncTabs (called from show()) owns its
-   visibility and the active tab (body.tabs-on handles clearance). Waves
-   and Matches are NOT room-bound: waves come from get_my_waves
-   (migration 12 — every unmatched wave aimed at the user, no check-in
-   needed) and matches from get_my_matches, so both tabs work the
-   morning after, outside any live room. */
+   visibility and the active tab (body.tabs-on handles clearance).
+   Liked and Matches are NOT room-bound: likes come from
+   get_my_like_counts (migration 13 — COUNTS ONLY, never a waver's
+   identity; anonymity is enforced server-side) and matches from
+   get_my_matches, so both tabs work the morning after, outside any
+   live room. */
 var TAB_SCREENS={app:'room',queue:'room',waves:'waves',matches:'matches',me:'profile'};
-var wavesCache=null, matchesCache=null, wavePassed={}, badgeTimer=null;
-try{(JSON.parse(localStorage.getItem('ov2pass_waves')||'[]')).forEach(function(id){wavePassed[id]=true})}catch(e){}
+var likesCache=null, likesHere=0, matchesCache=null, badgeTimer=null;
 function tabsEligible(){return !!(user&&profile&&profile.profile_completed_at)}
 function syncTabs(cur){
   var bar=$('#tabbar');if(!bar)return;
@@ -801,7 +837,7 @@ function syncTabs(cur){
   document.body.classList.toggle('tabs-on',on); /* drives the toast offset and the .scrolly bottom clearance */
   if(!on)return;
   document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
-  if(tab==='waves')loadWaves();
+  if(tab==='waves')loadLikes();
   if(tab==='matches')loadMatchesTab();
   if(tab==='profile')renderMe();
   refreshBadge();
@@ -811,71 +847,59 @@ function setBadge(n){
   var b=$('#tabbadge');if(!b)return;
   b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
 }
-function pendingWaveRows(rows){
-  return (rows||[]).filter(function(r){return !wavePassed[r.sender_id]});
-}
 function refreshBadge(){
   if(!sb||!user||!tabsEligible()){setBadge(0);return}
-  if(wavesCache){setBadge(pendingWaveRows(wavesCache.map(function(w){return w.r})).length);return}
-  sb.rpc('get_my_waves',{}).then(function(res){
+  if(likesCache){setBadge(likesCache.total);return}
+  sb.rpc('get_my_like_counts',{}).then(function(res){
     if(res.error)return;
-    setBadge(pendingWaveRows(res.data||[]).length);
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    setBadge(likesCache.total);
   });
 }
-function wavePerson(r,url){
-  var pr=Array.isArray(r.prompts)?r.prompts:[];
-  var drinkPr=null;
-  pr.forEach(function(x){if(x&&x.q==='My go-to drink order'&&x.a)drinkPr=x});
-  var tot=null;
-  if(/say it all/i.test(r.this_or_that||''))tot='🗣️ Cards on the table';
-  else if(/guessing/i.test(r.this_or_that||''))tot='🎭 Keeps you guessing';
-  var h=0;for(var i=0;i<r.sender_id.length;i++)h=(h*31+r.sender_id.charCodeAt(i))>>>0;
-  return {id:r.sender_id,name:r.display_name,img:url,prompt:drinkPr||(pr.length?pr[0]:null),tot:tot,
-    bio:r.bio||null,ig:null,st:'hewaved',matchId:null,tone:TONES[h%TONES.length],waveSessionId:r.venue_session_id};
+/* ---------- Liked you (anonymous likes) ----------
+   The client NEVER receives an unmatched waver's identity — migration
+   13 dropped the identity-returning RPC, tightened the waves table to
+   sender-only reads, and removed the per-person waved-at-you flag
+   from get_room_people. All this screen gets is counts, so the cards
+   are pure decoration: one blurred tile per pending like, no names,
+   no photos, no per-card actions. The only way to learn who is to
+   wave at them in the room — a match reveals them (Matches tab). */
+var HEART_PATH='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+function likeCardHTML(){
+  return '<div class="likecard"><div class="lheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+HEART_PATH+'"/></svg></div></div>';
 }
-function loadWaves(){
-  var el=$('#waveslist');if(!el||!sb||!user)return;
-  sb.rpc('get_my_waves',{}).then(function(res){
+function loadLikes(){
+  var el=$('#likeslist');if(!el||!sb||!user)return;
+  sb.rpc('get_my_like_counts',{p_session_id:sessionId||null}).then(function(res){
     if(res.error){liveErrToast(res.error);return}
-    var rows=res.data||[];
-    Promise.all(rows.map(function(r){
-      return signUrl(r.primary_photo_path).then(function(u){return {r:r,url:u}});
-    })).then(function(list){
-      wavesCache=list;renderWaves();refreshBadge();
-    });
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    likesHere=likesCache.here;
+    renderLikes();refreshBadge();
   });
 }
-function renderWaves(){
-  var el=$('#waveslist');if(!el||!wavesCache)return;
-  var list=wavesCache.filter(function(w){return !wavePassed[w.r.sender_id]});
-  if(!list.length){
-    el.innerHTML='<div class="radar"><div style="font-size:38px">👋</div><b style="font-size:18px">No waves yet</b><span class="muted small">When someone in a room waves at you, they show up here — and stay here after you leave.</span></div>';
+function renderLikes(){
+  var el=$('#likeslist');if(!el||!likesCache)return;
+  if(!likesCache.total){
+    el.innerHTML='<div class="radar"><div style="font-size:38px">💜</div><b style="font-size:18px">No likes yet</b><span class="muted small">When someone in a room likes you, a blurred card lands here. You only find out who if you like them back.</span></div>';
     return;
   }
-  el.innerHTML=list.map(function(w){
-    var p=wavePerson(w.r,w.url);byId[p.id]=p;return cardHTML(p);
-  }).join('');
-}
-function doWaveBack(id){
-  var p=byId[id],sid=(p&&p.waveSessionId)||sessionId;
-  if(!sid){toast('Wave back from the room while you’re both checked in 👋');return}
-  sb.rpc('send_wave',{p_recipient_id:id,p_session_id:sid}).then(function(res){
-    if(res.error){
-      var c=errText(res.error);
-      if(c.indexOf('both_users_must_be_checked_in')>=0)toast('You’re not both checked in right now — wave back from the room while you’re both there 👋');
-      else toast('⚠️ '+c);
-      return;
-    }
-    if(res.data&&res.data.matched)toast('It’s a match 💬 Say hi — chat’s open');
-    else toast('Waved back 👋');
-    wavesCache=null;loadWaves();refreshBadge();
-    if(sessionId)fetchRoom();
-  });
-}
-function doWavePass(id){
-  wavePassed[id]=true;
-  try{localStorage.setItem('ov2pass_waves',JSON.stringify(Object.keys(wavePassed)))}catch(e){}
-  renderWaves();refreshBadge();
+  var inRoom=!!sessionId, n=inRoom?likesCache.here:likesCache.total, h='';
+  if(inRoom)h+='<p class="muted small" style="margin:0">At '+esc(venueName)+'</p>';
+  h+='<p class="likehead">'+(inRoom?'Someone liked you here':'Someone liked you')+'</p>';
+  h+='<p class="muted" style="margin-top:8px">Like people who are in the room. If one of them liked you, you’ll both know when you match.</p>';
+  if(n>0){
+    h+='<div class="likesgrid">';
+    for(var i=0;i<n;i++)h+=likeCardHTML();
+    h+='</div>';
+    h+='<p class="muted small center" style="margin-top:14px">You’ll only find out who liked you if you like them back — then it’s a match.</p>';
+  }else{
+    h+='<p class="muted" style="margin-top:12px">No likes in this room yet — your '+likesCache.total+' waiting '+(likesCache.total===1?'like is':'likes are')+' from other rooms. Likes reveal when you match in a room.</p>';
+  }
+  if(inRoom&&likesCache.total>n)h+='<p class="muted small" style="margin-top:10px">+ '+(likesCache.total-n)+' more from other rooms — they reveal when you match there.</p>';
+  if(!inRoom)h+='<p class="muted small" style="margin-top:12px">'+likesCache.total+' '+(likesCache.total===1?'like':'likes')+' waiting. Check in at a venue and wave at people in the room — if one of them liked you, it’s a match and you’ll both know.</p>';
+  el.innerHTML=h;
 }
 function loadMatchesTab(){
   var el=$('#matcheslist');if(!el||!sb||!user)return;
@@ -1126,6 +1150,16 @@ function signUrl(path){
 }
 function fetchRoom(){
   if(!sb||!sessionId)return;
+  /* Anonymous like count for THIS room — drives the teaser row. The
+     RPC returns counts only; who liked you stays server-side until a
+     match exists (migration 13). */
+  sb.rpc('get_my_like_counts',{p_session_id:sessionId}).then(function(res){
+    if(res.error)return;
+    var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
+    likesCache={total:row.total_count||0,here:row.here_count||0};
+    likesHere=likesCache.here;
+    renderRoom();refreshBadge();
+  });
   sb.rpc('get_my_matches',{}).then(function(res){
     if(res.error)return;
     (res.data||[]).forEach(function(m){
@@ -1155,7 +1189,10 @@ function mapRow(r,url){
   var tot=null;
   if(/say it all/i.test(r.this_or_that||''))tot='🗣️ Cards on the table';
   else if(/guessing/i.test(r.this_or_that||''))tot='🎭 Keeps you guessing';
-  var st=r.is_match?'matched':((r.has_waved_at_you&&!r.you_waved_at_them)?'hewaved':(r.you_waved_at_them?'waved':'idle'));
+  /* No waved-at-you state anymore (build 109): get_room_people no
+     longer says who waved at you — liking is anonymous until a match.
+     A room card is just matched / you-waved / neither. */
+  var st=r.is_match?'matched':(r.you_waved_at_them?'waved':'idle');
   var h=0;for(var i=0;i<r.user_id.length;i++)h=(h*31+r.user_id.charCodeAt(i))>>>0;
   return {id:r.user_id,name:r.display_name,img:url,prompt:drinkPr||(pr.length?pr[0]:null),tot:tot,bio:r.bio||null,
     ig:r.instagram_username||null,st:st,matchId:r.match_id||null,tone:TONES[h%TONES.length]};
@@ -1174,9 +1211,6 @@ function cardHTML(p){
     acts='<button class="btn" data-act="chat" data-id="'+p.id+'">Chat 💬</button>'+
       (met?'<button class="btn green" disabled>You met 🤝</button>':
         '<button class="btn ghost" data-act="met" data-id="'+p.id+'">'+(metMe[p.id]?'You tapped ✓':'We met 🤝')+'</button>');
-  }else if(p.st==='hewaved'){
-    acts='<button class="btn" data-act="wave" data-id="'+p.id+'">Wave back 👋</button>'+
-         '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
   }else if(p.st==='waved'){
     acts='<button class="btn ghost" disabled>Waved ✓</button>'+
          '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
@@ -1195,13 +1229,17 @@ function cardHTML(p){
 function renderRoom(){
   var el=$('#room');if(!el||!sessionId)return;
   $('#hvs').textContent='Live now · '+people.length+' in the room';
-  var matched=[],inbound=[],waiting=[],browse=[];
+  var matched=[],waiting=[],browse=[];
   people.forEach(function(p){
-    if(p.st==='matched')matched.push(p);else if(p.st==='hewaved')inbound.push(p);
+    if(p.st==='matched')matched.push(p);
     else if(p.st==='waved')waiting.push(p);else browse.push(p)});
   var h='';
   if(matched.length)h+='<div class="sect">Matched</div>'+matched.map(cardHTML).join('');
-  if(inbound.length)h+='<div class="sect">Waved at you</div>'+inbound.map(cardHTML).join('');
+  /* Anonymous-likes teaser (build 109): a count and a nudge, never a
+     name — tapping it opens the Liked you tab. The people who liked
+     you are in the browse list below, indistinguishable from everyone
+     else; waving at one of them is what reveals the match. */
+  if(likesHere>0)h+='<button class="liketeaser" data-act="likes">💜 '+likesHere+(likesHere===1?' person':' people')+' liked you here — wave back to find out who</button>';
   if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardHTML).join('');
   if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardHTML).join('');
   if(!people.length)h+='<div class="radar"><div style="font-size:38px">🎉</div><b style="font-size:18px">You’re in</b><span class="muted small">Nobody else has checked in yet. As people scan the sign and join, they show up here automatically.</span></div>';
@@ -1348,9 +1386,10 @@ $('#btn-scan').addEventListener('click',startScan);
 $('#btn-scancancel').addEventListener('click',function(){stopScan();scanStatus('')});
 $('#btn-scanphoto').addEventListener('click',function(){$('#scanfile').click()});
 $('#scanfile').addEventListener('change',function(){if(this.files&&this.files[0])scanPhotoFile(this.files[0]);this.value=''});
-$('#lnk-terms-intro').addEventListener('click',function(e){e.preventDefault();termsReturn='intro3';show('terms')});
+$('#lnk-terms-intro').addEventListener('click',function(e){e.preventDefault();termsReturn='intro4';show('terms')});
 $('#btn-intro1').addEventListener('click',function(){show('intro2')});
 $('#btn-intro2').addEventListener('click',function(){show('intro3')});
+$('#btn-intro3').addEventListener('click',function(){show('intro4')});
 $('#lnk-terms-profile').addEventListener('click',function(e){e.preventDefault();termsReturn='profile';show('terms')});
 $('#btn-terms-back').addEventListener('click',function(){show(termsReturn)});
 $('#gtiles').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;draft.gender=b.dataset.g;saveDraft();syncQuiz()});
@@ -1388,12 +1427,9 @@ $('#tabbar').addEventListener('click',function(e){
   else if(t==='matches')show('matches');
   else if(t==='profile')show('me');
 });
-$('#waveslist').addEventListener('click',function(e){
-  var b=e.target.closest('[data-act]');if(!b)return;
-  var id=b.dataset.id,act=b.dataset.act;
-  if(act==='wave')doWaveBack(id);else if(act==='pass')doWavePass(id);
-  else if(act==='safety')safetySheet(id);
-});
+/* No click handler on the Liked you list: anonymous cards have no
+   actions by design — there is nobody to wave back at or pass on
+   until a match reveals them. */
 $('#matcheslist').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var id=b.dataset.id,act=b.dataset.act;
@@ -1410,6 +1446,7 @@ $('#room').addEventListener('click',function(e){
   if(act==='wave')doWave(id);else if(act==='pass')doPass(id);
   else if(act==='met')doMet(id);else if(act==='chat')openChat(id);
   else if(act==='safety')safetySheet(id);
+  else if(act==='likes')show('waves');
   else if(act==='leave')leaveSheet();
 });
 $('#sheet').addEventListener('click',function(e){
