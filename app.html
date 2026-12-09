@@ -19,7 +19,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
    107 the document scrolled, and in the WKWebView the bounce dragged the
    "fixed" tab bar along with the page and left stale rendered tiles of
    other screens behind (the doubled tab bars / ghost titles / a room
-   card lingering on the Profile tab in Mitchell's screen recording).
+   card lingering on the Profile tab in a screen recording).
    Each screen is now a clipped flex column whose header stays put; only
    its inner .scrolly region scrolls, so a hidden screen's content can
    never be painted into the visible one.
@@ -57,8 +57,17 @@ label.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);text-t
   border:2px solid var(--line);border-radius:14px;color:var(--text);padding:15px;font-size:16px;
   font-weight:600;cursor:pointer;margin-top:10px;min-height:56px}
 .opt[aria-pressed="true"]{border-color:var(--coral);background:#2a1712}
-.screen{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--bg)}
-.screen.on{display:flex}
+/* Tab panes are HARD CUTS (build 115): no transition or animation may
+   ever apply to a pane itself, and a pane that is not .on is both
+   display:none and visibility:hidden, so no compositor path (stale
+   tile, momentum-scroll layer, backdrop sample) can paint it into the
+   visible screen. Build 111 removed the crossfade; the remaining
+   ghost sources were the tab bar's backdrop blur (below) and large
+   opacity-animating photo cards (the rise keyframes). */
+.screen{display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;background:var(--bg);
+  transition:none;animation:none}
+.screen:not(.on){visibility:hidden}
+.screen.on{display:flex;visibility:visible}
 /* The single scroll region inside each screen: momentum scrolling,
    overscroll contained (a hard flick at the end of a list never drags
    the shell), no horizontal movement, and bottom clearance for the
@@ -93,7 +102,11 @@ body.tabs-on .scrolly{padding-bottom:100px;padding-bottom:calc(100px + env(safe-
 .terms b{color:var(--text)}
 .actions{display:flex;gap:10px;margin-top:14px}
 .actions .btn{margin-top:0}
-.kebab{background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer;padding:2px 8px;line-height:1}
+/* Safety kebab (build 115): Design call: the old 24px dots on a
+   dark chip read as a design element. Now basically almost invisible:
+   a 15px glyph at 42% opacity, muted, no chip behind it. Still a real
+   button with a tappable box; it just whispers. */
+.kebab{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:4px 7px;line-height:1;opacity:.42}
 /* sheet / chat */
 #sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 #sheetwrap[hidden]{display:none}
@@ -120,7 +133,7 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
    progress dots, a single clear action per screen (Benched pattern) */
 /* Screen switches are INSTANT (build 111). The old build faded the
    incoming screen in over 0.25s; in the WKWebView that crossfade left
-   both screens painted at once mid-switch, and Mitchell's recordings
+   both screens painted at once mid-switch, and test recordings
    kept catching the previous screen bleeding through (and, twice, a
    stale rendered tile of non app content flashing inside the feed
    during fast scrolls). Now the outgoing screen hides the same frame
@@ -208,14 +221,20 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
   font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 #scanstatus{font-size:13px;color:var(--muted);text-align:center;min-height:18px;margin:12px 0 0;line-height:1.45}
 /* bottom tab bar: standard iOS pattern, shown only once the user has an
-   account (post-onboarding). Fixed to the bottom edge with a translucent
-   blurred background; its own bottom padding IS the home-indicator inset,
-   so the bar's background runs to the screen edge while its buttons sit
-   above the indicator. Content scrolls clear via the .scrolly bottom
-   padding (body.tabs-on) above. The document never scrolls, so this
-   fixed bar truly stays fixed. No bounce drags it around. */
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(13,13,20,.86);
-  -webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+   account (post-onboarding). Fixed to the bottom edge with a SOLID,
+   fully opaque background; its own bottom padding IS the home-indicator
+   inset, so the bar's background runs to the screen edge while its
+   buttons sit above the indicator. Content scrolls clear via the
+   .scrolly bottom padding (body.tabs-on) above. The document never
+   scrolls, so this fixed bar truly stays fixed. No bounce drags it
+   around.
+   Build 115: the bar used to be translucent with a backdrop-filter
+   blur. In the WKWebView a backdrop filter is its own composited
+   layer that re-samples the content beneath it; during tab switches
+   and fast scrolls it updated a beat late and painted a smeared ghost
+   of the previous screen along the bottom edge. Gone. The bar is
+   opaque now and samples nothing. */
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0d0d14;
   border-top:1px solid var(--line);padding-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
 #tabbar[hidden]{display:none}
 #tabbar .tabs{max-width:380px;margin:0 auto;display:flex}
@@ -255,7 +274,13 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 @keyframes chase{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
 .ringspinwrap{text-align:center;padding:44px 10px;color:var(--muted);font-size:14px}
 .pcard.rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* Build 115: the rise is transform-only now. The old keyframes also
+   faded opacity 0 -> 1, which put every large photo card on its own
+   semi-transparent composited layer for half a second; in the
+   WKWebView those layers are what lingered as afterimages around the
+   section headers when scrolling fast. Cards now slide up
+   fully opaque. */
+@keyframes rise{from{transform:translateY(16px)}to{transform:none}}
 .pcard .phwrap{position:relative}
 .pcard .phwrap.newring .ph,.pcard .phwrap.newring .avatar{animation:newring 2.6s ease-out both}
 @keyframes newring{0%{box-shadow:inset 0 0 0 5px rgba(255,91,74,.9)}100%{box-shadow:inset 0 0 0 5px rgba(255,91,74,0)}}
@@ -601,6 +626,10 @@ function show(id){
      scroll region restarts at the top, the native tab-switch behavior,
      and it forces a fresh paint of this screen's own content only. */
   var sc=document.querySelector('#scr-'+id+' .scrolly');if(sc)sc.scrollTop=0;
+  /* Build 115: force the style/layout commit for the incoming pane in
+     this same frame, so the compositor starts from the new pane's own
+     tiles on the next scroll instead of reusing the outgoing pane's. */
+  var scEl=document.getElementById('scr-'+id);if(scEl)void scEl.offsetHeight;
   syncTabs(id);
 }
 
@@ -667,7 +696,7 @@ function anonBoot(){
      the client still loading the stored session (in the app the
      session now lives in durable native storage, see the payload
      bridge). On Dec 5 that race, plus a boot path that only restored
-     when a venue heuristic said so, minted Mitchell a brand new guest
+     when a venue heuristic said so, minted a brand new guest
      account on relaunch and orphaned his matches. */
   sb.auth.getSession().then(function(res){
     if(res.data&&res.data.session){anonBootBusy=false;user=res.data.session.user;afterAuth();return}
@@ -1127,8 +1156,12 @@ function renderMe(){
     (chips?'<div>'+chips+'</div>':'')+
     (profile.instagram_username?'<div class="igline">'+igLink(profile.instagram_username)+'</div>':'')+
     '<div class="actions"><button class="btn" id="btn-meedit">Edit profile</button></div>'+
-    '</div></div>';
+    '</div></div>'+
+    /* Account deletion (build 115, App Store guideline 5.1.1): a quiet
+       destructive row at the very bottom of the Profile tab. */
+    '<div style="text-align:center;margin:30px 0 6px"><button class="textbtn" id="btn-delacct" style="color:#ff8a7a">Delete account</button></div>';
   var eb=$('#btn-meedit');if(eb)eb.addEventListener('click',editProfile);
+  var db=$('#btn-delacct');if(db)db.addEventListener('click',deleteAccountSheet);
   if(sb&&user)sb.from('profile_photos').select('storage_path').eq('user_id',user.id).eq('is_primary',true).maybeSingle().then(function(r){
     if(r.data&&r.data.storage_path)signUrl(r.data.storage_path).then(function(u){
       var ph=$('#mephoto');if(ph&&u)ph.innerHTML='<img class="ph" src="'+esc(u)+'" alt="">';
@@ -1552,7 +1585,7 @@ function savePasses(){try{localStorage.setItem('ov2pass_'+sessionId,JSON.stringi
 
 /* ---------- room ---------- */
 function startRoom(){
-  if(!roomLoaded){var el=$('#room');if(el)el.innerHTML=ringsSpinnerHTML('Opening the room…')}
+  if(!roomLoaded){var el=$('#room');if(el)el.innerHTML=ringsSpinnerHTML('Opening the room…');renderRoom.lastH=null}
   fetchRoom();
   if(!roomTimer)roomTimer=setInterval(function(){if(sessionId)fetchRoom()},10000);
 }
@@ -1642,7 +1675,7 @@ function cardHTML(p,anim){
        scrim at the bottom of the photo; the safety kebab rides the
        photo's top right corner. */
     media='<div class="phwrap'+(anim.fresh?' newring':'')+'"><img class="ph" src="'+esc(p.img)+'" alt="">'+
-      '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block" style="position:absolute;top:6px;right:6px;color:#fff;background:rgba(0,0,0,.35);border-radius:50%;width:34px;height:34px;padding:0">⋯</button>'+
+      '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block" style="position:absolute;top:6px;right:6px;color:#fff;background:rgba(0,0,0,.18);border-radius:50%;width:26px;height:26px;padding:0;font-size:14px">⋯</button>'+
       '<div class="pscrim"><div class="nm">'+esc(p.name)+'</div>'+
       (p.prompt&&p.prompt.a?'<div class="pdrink">💘 '+esc(p.prompt.a)+'</div>':'')+'</div></div>';
   }else{
@@ -1709,7 +1742,17 @@ function renderRoom(){
   h+='<div class="leavewrap"><button class="textbtn" data-act="leave">Leave room</button></div>';
   prevRoomIds={};people.forEach(function(p){prevRoomIds[p.id]=true});
   roomLoaded=true;
-  var sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc; /* #room is the scroll region now, so preserve ITS scroll, not the window's */
+  /* Build 115: when a poll re-render produces byte-identical HTML (the
+     common case in a quiet room), leave the DOM completely untouched.
+     The old code swapped innerHTML every 10s regardless; a tap that
+     straddled the swap landed on a node that no longer existed and
+     the click never fired, which is one way Leave (and Wave) could
+     feel dead. Identical content also means no repaint, so no fresh
+     compositor layers churn under a scrolling finger. */
+  if(h!==renderRoom.lastH){
+    renderRoom.lastH=h;
+    var sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc; /* #room is the scroll region now, so preserve ITS scroll, not the window's */
+  }
 }
 
 /* ---------- waves / pass / met ---------- */
@@ -1886,8 +1929,70 @@ function doLeave(){
   if(roomTimer){clearInterval(roomTimer);roomTimer=null}
   presenceEndsAt=0;
   closeSheet();
-  var done=function(){sessionId=null;people=[];byId={};toast('You left the room 👋');show('home')};
+  /* Build 115: leaving has to stick. The Leave button itself always
+     worked, but the venue token (the token variable and sessionStorage
+     ov_venue) and the remembered location venue (ov_loc_venue /
+     ov_loc_name) all survived doLeave, so every way back in (Continue
+     -> afterAuth -> checkIn, or the Room tab) silently checked the
+     user straight back into the same room. From the user's seat:
+     they tapped Leave, and the app would not let them leave. Clear
+     the stored venue for the window here, so the next entry starts
+     from the genuine not checked in state and asks where they are. */
+  token=null;
+  try{
+    sessionStorage.removeItem('ov_venue');
+    sessionStorage.removeItem('ov_loc_venue');
+    sessionStorage.removeItem('ov_loc_name');
+  }catch(e){}
+  var done=function(){
+    sessionId=null;people=[];byId={};likesHere=0;likesCache=null;
+    prevRoomIds=null;prevRoomCount=null;roomLoaded=false;renderRoom.lastH=null;
+    var el=$('#hvt');if(el)el.textContent='';
+    toast('You left the room 👋');show('home');
+  };
   if(sb&&user)sb.rpc('end_checkin',{}).then(done,done);else done();
+}
+
+/* ---------- delete account (build 115, guideline 5.1.1) ----------
+   Two-step confirm, then the delete-account Edge Function does the
+   server-side work with the service role (verifies this caller's JWT,
+   removes the storage photos, deletes the auth user, and hard-deletes
+   any rows a non-cascading foreign key would otherwise strand). On
+   success the client signs out, wipes its local state and stored
+   venue, and lands back on the first onboarding screen. */
+function deleteAccountSheet(){
+  openSheet('<h2>Delete your account?</h2>'+
+    '<p class="muted small">This permanently deletes your photos, profile, waves, matches and chats. It cannot be undone, and your Instagram handle is freed up.</p>'+
+    '<button class="btn" data-s="delacct-1" style="background:#c93a2e">Delete my account</button>'+
+    '<button class="btn ghost" data-s="close">Keep my account</button>');
+}
+function deleteAccountConfirmSheet(){
+  openSheet('<h2>Are you sure?</h2>'+
+    '<p class="muted small">Last step. Everything goes: photos, profile, waves, matches and chats, permanently.</p>'+
+    '<button class="btn" data-s="delacct-2" style="background:#c93a2e">Yes, delete everything</button>'+
+    '<button class="btn ghost" data-s="close">Cancel</button>');
+}
+function doDeleteAccount(){
+  var sh=$('#sheet');
+  if(sh)sh.innerHTML='<h2>Deleting…</h2><p class="muted small">Removing your photos, profile and data.</p>';
+  var fail=function(msg){closeSheet();toast('⚠️ '+(msg||'Could not delete your account'))};
+  if(!sb||!user){fail('Still connecting… try again in a sec');return}
+  sb.functions.invoke('delete-account',{method:'POST',body:{}}).then(function(res){
+    if(res.error){fail(errText(res.error));return}
+    var after=function(){
+      user=null;profile=null;sessionId=null;token=null;people=[];byId={};matchSet={};
+      presenceEndsAt=0;likesCache=null;matchesCache=null;
+      try{
+        sessionStorage.clear();
+        ['ov2_draft','ov_matches_seen_at','ov_matchpop_seen'].forEach(function(k){localStorage.removeItem(k)});
+        Object.keys(localStorage).filter(function(k){return k.indexOf('ov2pass_')===0}).forEach(function(k){localStorage.removeItem(k)});
+      }catch(e){}
+      closeSheet();
+      show('home');
+      toast('Account deleted');
+    };
+    sb.auth.signOut().then(after,after);
+  },function(e){fail(errText(e))});
 }
 
 /* ---------- build 113: motion + graphics package ---------- */
@@ -2149,6 +2254,8 @@ $('#sheet').addEventListener('click',function(e){
   else if(s==='chat-safety'){var mid=chatMatchId;stopChatPoll();chatMatchId=mid;safetySheet(id)}
   else if(s==='chat-send')sendChat(id);
   else if(s==='leave-send')doLeave();
+  else if(s==='delacct-1')deleteAccountConfirmSheet();
+  else if(s==='delacct-2')doDeleteAccount();
 });
 $('#sheet').addEventListener('keydown',function(e){
   if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();var b=$('#sheet [data-s="chat-send"]');if(b)sendChat(b.dataset.id)}
