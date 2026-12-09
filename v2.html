@@ -468,6 +468,9 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
       <input type="file" id="scanfile" accept="image/*" hidden>
       <button class="btn ghost" id="btn-scancancel" hidden>Cancel scan</button>
     </div>
+    <div id="locbox" hidden style="margin-top:14px">
+      <div id="locmain"></div>
+    </div>
     <div id="qmatches" style="margin-top:18px"></div>
     <div class="grow"></div>
     <button class="btn ghost" id="btn-recheck">Re-check</button>
@@ -920,9 +923,12 @@ function showQueue(mode){
   queueMode=mode;
   var t=$('#qtitle'),m=$('#qmsg');
   var sbx=$('#scanbox');if(sbx)sbx.hidden=(mode!=='notoken');
+  var lbx=$('#locbox');if(lbx)lbx.hidden=(mode!=='loc');
+  var rc=$('#btn-recheck');if(rc)rc.hidden=(mode==='loc');
   if(mode!=='notoken')stopScan();
   if(mode==='verify'){t.textContent='Almost there 🙌';m.textContent='Your profile is saved. We’re verifying your Instagram. This page re-checks every few seconds, or tap Re-check.'}
   else if(mode==='room'){t.textContent='You’re approved ✓';m.textContent='The venue session isn’t open yet. When it opens, this page checks you in automatically, or tap Re-check.'}
+  else if(mode==='loc'){t.textContent='Find your venue 📍';m.textContent=''}
   else{t.textContent='Scan the venue sign 📷';m.textContent='Scan the QR code on the venue sign with the camera right here. That’s how we know where to check you in.'}
   show('queue');
   loadQueueMatches();
@@ -1295,7 +1301,14 @@ function scanPhotoFile(file){
 
 /* ---------- check-in ---------- */
 function checkIn(){
-  if(!token){showQueue('notoken');return}
+  if(!token){
+    /* No venue token: the universal QR path (build 114). If a venue was
+       already confirmed on this device, go straight back to it, the same
+       way the token path re-checks in with its remembered token. */
+    var lv=locVenue();
+    if(lv){doVenueCheckIn(lv);return}
+    showLocPrimer();return;
+  }
   sb.rpc('check_in_with_venue_token',{p_token:token}).then(function(res){
     if(res.error){
       var c=errText(res.error);
@@ -1305,18 +1318,193 @@ function checkIn(){
       else toast('⚠️ '+c);
       return;
     }
-    stopVerifyPoll();
-    var wasIn=!!sessionId;
+    finishCheckIn(res);
+  });
+}
+/* Shared success tail for both check-in paths (venue token and
+   location): identical state, room entry and celebration semantics.
+   Indentation note: the sessionId line below keeps the exact 4-space
+   form the native payload patcher anchors on. Do not reindent it. */
+function finishCheckIn(res){
+  stopVerifyPoll();
+  var wasIn=!!sessionId;
     sessionId=res.data.venue_session_id;
-    presenceEndsAt=res.data.expires_at?Date.parse(res.data.expires_at):0;
-    loadPasses();
-    sb.from('venues').select('name').eq('id',res.data.venue_id).maybeSingle().then(function(v){
-      if(v.data&&v.data.name){venueName=v.data.name;$('#hv').textContent=venueName}
+  presenceEndsAt=res.data.expires_at?Date.parse(res.data.expires_at):0;
+  loadPasses();
+  sb.from('venues').select('name').eq('id',res.data.venue_id).maybeSingle().then(function(v){
+    if(v.data&&v.data.name){venueName=v.data.name;$('#hv').textContent=venueName}
+  });
+  show('app');
+  startRoom();
+  startCountdown();
+  if(!wasIn&&Date.now()-bootAt>1500)celebrateCheckIn(); /* build 113: not on the cold-boot restore */
+}
+
+/* ---------- location check-in (build 114): the universal QR ----------
+   One QR for every venue: it encodes the bare app URL, so a scan lands
+   here with no venue token. The app reads the phone's location ONCE,
+   find_venues_near names what is close, and the user confirms the venue
+   before check_in_at_venue runs. Coordinates go to that one RPC call
+   and are never stored: no table holds them and the RPC writes nothing.
+   The token path above is untouched: a boot WITH a token never comes
+   here, and no location is ever requested on it. */
+var locPos=null, locRadius=250, locResults=null;
+function locVenue(){
+  try{var id=sessionStorage.getItem('ov_loc_venue');if(id)return{id:id,name:sessionStorage.getItem('ov_loc_name')||''}}catch(e){}
+  return null;
+}
+function rememberLocVenue(v){
+  try{sessionStorage.setItem('ov_loc_venue',v.id);sessionStorage.setItem('ov_loc_name',v.name||'')}catch(e){}
+}
+function showLocPrimer(){
+  showQueue('loc');
+  var el=$('#locmain');if(!el)return;
+  el.innerHTML='<p class="muted center">One QR works everywhere. Overlap uses your location once to find the venue you are at. It is never stored or tracked.</p>'+
+    '<button class="btn" id="btn-locfind" style="margin-top:14px">Find my venue</button>'+
+    '<button class="btn ghost" id="btn-locscan" style="margin-top:10px">Scan the venue sign instead</button>';
+  $('#btn-locfind').addEventListener('click',function(){locRadius=250;findVenueNear()});
+  $('#btn-locscan').addEventListener('click',function(){showQueue('notoken')});
+}
+function getPositionOnce(){
+  return new Promise(function(resolve,reject){
+    var Cap=window.Capacitor, G=Cap&&Cap.Plugins&&Cap.Plugins.Geolocation;
+    if(G&&G.getCurrentPosition){
+      G.getCurrentPosition({enableHighAccuracy:false,timeout:10000}).then(function(p){
+        resolve({lat:p.coords.latitude,lng:p.coords.longitude});
+      },function(e){reject(e)});
+      return;
+    }
+    if(!navigator.geolocation){reject({code:0,message:'geolocation unsupported'});return}
+    navigator.geolocation.getCurrentPosition(function(p){
+      resolve({lat:p.coords.latitude,lng:p.coords.longitude});
+    },function(e){reject(e)},{enableHighAccuracy:false,timeout:10000,maximumAge:60000});
+  });
+}
+function findVenueNear(){
+  var el=$('#locmain');if(el)el.innerHTML=ringsSpinnerHTML('Finding your venue…');
+  var go=function(){
+    sb.rpc('find_venues_near',{p_lat:locPos.lat,p_lng:locPos.lng,p_radius_m:locRadius}).then(function(res){
+      if(res.error){renderLocDenied(null);return}
+      var rows=res.data||[];
+      if(!rows.length&&locRadius<1000){locRadius=1000;findVenueNear();return}
+      locResults=rows;
+      if(!rows.length){renderLocNone();return}
+      renderLocConfirm(rows[0]);
     });
-    show('app');
-    startRoom();
-    startCountdown();
-    if(!wasIn&&Date.now()-bootAt>1500)celebrateCheckIn(); /* build 113: not on the cold-boot restore */
+  };
+  if(locPos){go();return}
+  getPositionOnce().then(function(p){locPos=p;go()},function(e){renderLocDenied(e)});
+}
+function distText(m){
+  var r=Math.max(10,Math.round(m/10)*10);
+  return 'about '+r+' m away';
+}
+function renderLocConfirm(v){
+  var el=$('#locmain');if(!el)return;
+  var h='';
+  if(v.has_open_session){
+    h+='<h3 class="center" style="font-size:22px">You’re at '+esc(v.name)+'</h3>'+
+      (v.distance_m!=null?'<p class="muted center" style="margin-top:6px">'+esc(distText(v.distance_m))+'</p>':'')+
+      '<button class="btn" id="btn-locyes" style="margin-top:14px">Yes, check me in</button>';
+    if(v.distance_m!=null){
+      if(locRadius<1000)h+='<button class="btn ghost" id="btn-locnot" style="margin-top:10px">Not here</button>';
+      else h+='<button class="btn ghost" id="btn-locnone2" style="margin-top:10px">None of these</button>';
+    }
+  }else{
+    h+='<h3 class="center" style="font-size:22px">'+esc(v.name)+' is not live right now</h3>'+
+      '<p class="muted center" style="margin-top:6px">Rooms open on venue nights. When '+esc(v.name)+' runs a night, this is where you check in.</p>'+
+      '<p class="center" style="margin-top:12px"><a class="tlink" href="https://overlapboston.com/" target="_blank" rel="noopener">Request a bar</a></p>';
+  }
+  var others=(locResults||[]).filter(function(r){return r.id!==v.id});
+  if(others.length){
+    h+='<div class="sect" style="margin-top:18px">Also nearby</div>';
+    others.forEach(function(r,i){
+      h+='<div class="pcard"><div class="body"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
+        '<span class="nm" style="font-size:17px">'+esc(r.name)+'</span>'+
+        '<span class="muted small">'+(r.has_open_session?'Live now · ':'')+esc(distText(r.distance_m))+'</span></div>'+
+        '<div class="actions"><button class="btn" data-locpick="'+i+'">I’m at '+esc(r.name)+'</button></div></div></div>';
+    });
+  }
+  el.innerHTML=h;
+  var yes=$('#btn-locyes');if(yes)yes.addEventListener('click',function(){doVenueCheckIn(v)});
+  var not=$('#btn-locnot');if(not)not.addEventListener('click',function(){locRadius=1000;findVenueNear()});
+  var none2=$('#btn-locnone2');if(none2)none2.addEventListener('click',function(){renderLocNone()});
+  el.querySelectorAll('[data-locpick]').forEach(function(b){
+    b.addEventListener('click',function(){renderLocConfirm(others[+b.dataset.locpick])});
+  });
+}
+function renderLocNone(){
+  var el=$('#locmain');if(!el)return;
+  el.innerHTML='<h3 class="center" style="font-size:22px">No Overlap room near you yet</h3>'+
+    '<p class="muted center" style="margin-top:6px">Overlap is opening in new rooms all the time. Tell us where you go out and we will bring it there.</p>'+
+    '<p class="center" style="margin-top:12px"><a class="tlink" href="https://overlapboston.com/" target="_blank" rel="noopener">Request a bar</a></p>'+
+    '<button class="btn ghost" id="btn-locpick2" style="margin-top:14px">Pick your venue instead</button>';
+  $('#btn-locpick2').addEventListener('click',function(){renderLocPicker()});
+}
+function renderLocDenied(err){
+  var el=$('#locmain');if(!el)return;
+  var denied=!!(err&&(err.code===1||/denied|permission/i.test(String(err.message||''))));
+  el.innerHTML='<h3 class="center" style="font-size:22px">We could not get your location</h3>'+
+    '<p class="muted center" style="margin-top:6px">'+(denied
+      ?'Location is off for Overlap, so we cannot tell which venue you are at. You can turn it on in your settings, or just pick your venue below.'
+      :'Your phone could not pin down where you are right now. Pick your venue below and you are in.')+'</p>'+
+    '<div id="locpicker" style="margin-top:14px"></div>';
+  renderLocPicker();
+}
+/* Fallback picker: every venue with a room open right now (name and
+   city only, no distances), so a denied or failed location lookup never
+   hard-blocks anyone. Always-open venues count as live: their current
+   window resolves inside check_in_at_venue. */
+function renderLocPicker(){
+  var box=$('#locpicker')||$('#locmain');if(!box)return;
+  box.innerHTML='<p class="muted center">Loading live venues…</p>';
+  var nowIso=new Date().toISOString();
+  Promise.all([
+    sb.from('venues').select('id,name,address,always_open'),
+    sb.from('venue_sessions').select('venue_id').eq('status','open').lte('starts_at',nowIso).gt('ends_at',nowIso)
+  ]).then(function(rs){
+    var venues=(rs[0]&&rs[0].data)||[], sess=(rs[1]&&rs[1].data)||[];
+    var live={};sess.forEach(function(s){live[s.venue_id]=true});
+    var list=venues.filter(function(v){return live[v.id]||v.always_open});
+    if(!list.length){box.innerHTML='<p class="muted center">No venue is live right now. Rooms open on venue nights.</p>';return}
+    var h='<div class="sect">Live right now</div>';
+    list.forEach(function(v,i){
+      var city=(String(v.address||'').split(',')[1]||'').trim();
+      h+='<div class="pcard"><div class="body"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
+        '<span class="nm" style="font-size:17px">'+esc(v.name)+'</span>'+
+        (city?'<span class="muted small">'+esc(city)+'</span>':'')+'</div>'+
+        '<div class="actions"><button class="btn" data-locvenue="'+i+'">Check in at '+esc(v.name)+'</button></div></div></div>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('[data-locvenue]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var v=list[+b.dataset.locvenue];
+        locResults=[{id:v.id,name:v.name,distance_m:null,has_open_session:true}];
+        renderLocConfirm(locResults[0]);
+      });
+    });
+  },function(){box.innerHTML='<p class="muted center">Could not load venues. Check your connection and try again.</p>'});
+}
+function doVenueCheckIn(v){
+  rememberLocVenue(v);
+  sb.rpc('check_in_at_venue',{p_venue_id:v.id}).then(function(res){
+    if(res.error){
+      var c=errText(res.error);
+      if(c.indexOf('venue_session_not_open')>=0){
+        showQueue('loc');
+        renderLocConfirm({id:v.id,name:v.name||'This venue',distance_m:null,has_open_session:false});
+      }
+      else if(c.indexOf('instagram_not_verified')>=0){showQueue('verify');startVerifyPoll()}
+      else if(c.indexOf('profile_incomplete')>=0){stopVerifyPoll();startOnboarding()}
+      else if(c.indexOf('venue_not_found')>=0){
+        try{sessionStorage.removeItem('ov_loc_venue');sessionStorage.removeItem('ov_loc_name')}catch(e){}
+        showLocPrimer();
+        toast('⚠️ That venue is not on Overlap anymore');
+      }
+      else toast('⚠️ '+c);
+      return;
+    }
+    finishCheckIn(res);
   });
 }
 /* Room countdown (build 111): the header ticks down the time left in
@@ -1354,7 +1542,7 @@ function expirePresence(){
   /* Only navigate if the room is what is on screen: matches and chat
      never expire, so a user reading a chat on another tab is left
      alone; their Room tab now leads back to check-in. */
-  if($('#scr-app').classList.contains('on'))showQueue('notoken');
+  if($('#scr-app').classList.contains('on')){if(token)showQueue('notoken');else showLocPrimer()}
 }
 function loadPasses(){
   passed={};
@@ -1895,7 +2083,7 @@ $('#drinkpresets').addEventListener('click',function(e){
 $('#pdrink').addEventListener('input',syncDrinkChips);
 $('#tabbar').addEventListener('click',function(e){
   var b=e.target.closest('[data-tab]');if(!b)return;  var t=b.dataset.tab;
-  if(t==='room'){if(sessionId)show('app');else if(token)checkIn();else showQueue('notoken')}
+  if(t==='room'){if(sessionId)show('app');else if(token)checkIn();else showLocPrimer()}
   else if(t==='waves')show('waves');
   else if(t==='matches')show('matches');
   else if(t==='profile')show('me');
