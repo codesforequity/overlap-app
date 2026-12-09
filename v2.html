@@ -91,6 +91,18 @@ body.tabs-on .scrolly{padding-bottom:100px;padding-bottom:calc(100px + env(safe-
 .pcard .avatar{width:100%;height:300px;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:800;color:#fff}
 .pcard .body{padding:14px}
 .pcard .nm{font-size:21px;font-weight:800}
+/* Waved cards collapse to a compact row (Mitchell, this pass): once
+   you have waved, the full card folds down to thumb + name + Waved.
+   Tapping the row expands the full card (which gains a Collapse
+   button). The open set lives in the wavedOpen JS map, never in the
+   DOM, so the room's poll re-renders keep it exactly as the user left
+   it (and build 115's identical-HTML skip keeps taps safe). */
+.wrow{display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;margin-bottom:14px;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.wrow .wthumb{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:var(--card2)}
+.wrow .wavthumb{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:#fff}
+.wrow .wname{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrow .wstate{color:var(--muted);font-size:13px;font-weight:700;flex:none}
+.wrow .wchev{color:var(--muted);font-size:19px;flex:none}
 .chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;
   padding:5px 11px;font-size:13px;margin:8px 6px 0 0}
 .prompt{margin-top:10px;font-size:15px;color:var(--text)}
@@ -110,7 +122,14 @@ body.tabs-on .scrolly{padding-bottom:100px;padding-bottom:calc(100px + env(safe-
 /* sheet / chat */
 #sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 #sheetwrap[hidden]{display:none}
-#sheet{background:#14141c;width:100%;max-width:380px;max-height:92vh;border-radius:20px 20px 0 0;
+/* The sheet is FULL width (Mitchell's recording, this pass): the old
+   max-width:380px cap left the sheet at about 85 percent of a modern
+   phone's width, and because fitSheet never set the wrap's width, the
+   fixed wrap shrink-wrapped to the capped sheet, so the dimmed
+   backdrop stopped at the same edge and a strip of the live room (tab
+   bar included) showed down the right side. No cap anymore, and
+   fitSheet pins the wrap's width to the visual viewport explicitly. */
+#sheet{background:#14141c;width:100%;max-height:92vh;border-radius:20px 20px 0 0;
   max-height:calc(92vh - env(safe-area-inset-top));
   padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 #sheet h2{font-size:20px}
@@ -320,7 +339,7 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 
   <!-- 1. INTRO 1/4, Benched-style: one idea per full screen, big type,
        staggered fade-up, progress dots, a single action per screen.
-       All data steps and gates (birthdate, sign-in, quiz, profile)
+       All data steps and gates (birthdate, sign-in, profile)
        are unchanged. This flow only presents them. -->
   <section class="screen" id="scr-home">
     <div class="scrolly">
@@ -410,10 +429,17 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
     </div>
   </section>
 
-  <!-- 3. QUICK PAGE -->
-  <section class="screen" id="scr-quiz">
+  <!-- 4. PROFILE (merged page): the quick questions (I am / Interested
+       in / Tonight) and the profile details used to be two steps, a
+       quiz page then this page, and the editor walked both with a Save
+       on each. They are one scrolling page with a single Save now, for
+       setup and the editor alike (they always shared these screens).
+       The "First date" this-or-that question is gone: not asked here
+       anymore, and stored answers are no longer rendered anywhere. -->
+  <section class="screen" id="scr-profile">
     <button class="backbtn" data-back="dob" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-    <h2>One quick page</h2>
+    <h2 id="profileh2">Create your profile</h2>
+    <p class="muted small">This is the card people in the room will see.</p>
     <div class="scrolly">
     <label class="lbl">I am</label>
     <div class="tiles" id="gtiles">
@@ -432,22 +458,6 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
       <button class="opt" data-mc="Make new friends"><span>👋</span>Make new friends</button>
       <button class="opt" data-mc="See where the night goes"><span>🌙</span>See where the night goes</button>
     </div>
-    <label class="lbl">First date: say it all, or keep them guessing?</label>
-    <div class="tiles">
-      <button class="tile" data-tot="say"><span style="font-size:20px">🗣️</span> Say it all<small>Cards on the table</small></button>
-      <button class="tile" data-tot="guess"><span style="font-size:20px">🎭</span> Keep 'em guessing<small>Slow reveal</small></button>
-    </div>
-    <div class="grow"></div>
-    <button class="btn" id="btn-quiz" disabled>Next</button>
-    </div>
-  </section>
-
-  <!-- 4. PROFILE -->
-  <section class="screen" id="scr-profile">
-    <button class="backbtn" data-back="quiz" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-    <h2 id="profileh2">Create your profile</h2>
-    <p class="muted small">This is the card people in the room will see.</p>
-    <div class="scrolly">
     <label class="lbl" for="pname">First name</label>
     <input class="field" id="pname" maxlength="30" placeholder="First name" autocomplete="given-name" style="font-weight:700">
     <label class="lbl" for="pig">Instagram</label>
@@ -594,12 +604,29 @@ var TONES=['#2E48F0','#FF5B4A','#2FAF86','#8650D0','#F3B53A','#4aa3d8','#e8707a'
 var sb=null, user=null, profile=null, token=null, sessionId=null, venueName='The Point';
 var people=[], byId={}, urlCache={}, passed={}, metMe={}, metThem={};
 var matchSet={}; /* other_user_id -> match_id, from get_my_matches (any session) */
+var matchIg={}; /* other_user_id -> instagram handle, from get_my_matches only */
+var wavedOpen={}; /* person id -> true while a waved card is expanded (default: collapsed row) */
+/* get_my_matches is the canonical match list, and it returns the other
+   person's handle for every match (migration 10). The room RPC returns
+   the handle too, but through its own match join; wherever the two
+   disagree, a person can be promoted to matched (applyMatchSet) while
+   their card still carries no handle, which reads as a broken reveal:
+   a matched card with name, bio and chips but no Instagram link. So
+   matched state and matched identity are merged from the same source:
+   every get_my_matches row lands here, and the handle is backfilled
+   onto the person's card object. Handles only ever come from the match
+   list, so an unmatched person can never gain one through this path. */
+function noteMatchRow(m){
+  matchSet[m.other_user_id]=m.match_id;
+  if(m.instagram_username)matchIg[m.other_user_id]=m.instagram_username;
+  var b=byId[m.other_user_id];
+  if(b){b.matchId=m.match_id;if(!b.ig&&matchIg[m.other_user_id])b.ig=matchIg[m.other_user_id]}
+}
 var presenceEndsAt=0, cdTimer=null; /* my own 24h check-in window (migration 7) */
-var matchesSeenAt=0; /* when the Matches tab was last opened (tab badge, build 111) */
-try{matchesSeenAt=+localStorage.getItem('ov_matches_seen_at')||0}catch(e){}
+var unreadTotal=0; /* total unread chat messages across all matches (migration 15 counts); drives the Matches tab badge */
 var roomTimer=null, verifyTimer=null, chatTimer=null, chatMatchId=null, chatSig='';
 var photoFile=null, queueMode='verify', errAt=0, termsReturn='home';
-var draft={gender:null, interested:null, mc:null, tot:null, dob:null};
+var draft={gender:null, interested:null, mc:null, dob:null};
 var editMode=false; /* true while the setup screens are being used as the profile editor */
 var bootAt=Date.now(); /* build 113: the check-in celebration is suppressed for the cold-boot session restore */
 /* build 113 motion state: match pop tracking, likes baseline, room render diffing */
@@ -713,7 +740,7 @@ function afterAuth(){
 }
 function startOnboarding(){
   editMode=false;syncEditLabels();
-  if(draft.dob){show('quiz');syncQuiz();return}
+  if(draft.dob){show('profile');syncQuiz();prepProfileEditor();return}
   show('dob');
 }
 
@@ -744,18 +771,16 @@ function dobContinue(){
   if(!v||age<0||age>120){msg.textContent='Enter your real date of birth.';return}
   if(age<18){msg.textContent='Sorry, Overlap is 18+. Come back when you are.';return}
   draft.dob=v;saveDraft();
-  show('quiz');syncQuiz();
+  show('profile');syncQuiz();prepProfileEditor();
 }
 
-/* ---------- quick page ---------- */
+/* ---------- quick answers (top of the merged profile page) ---------- */
 function syncQuiz(){
   if(draft.gender!=='woman'&&draft.gender!=='man')draft.gender=null; /* gender is Man/Woman only; clear stale saved drafts */
   if(draft.interested!=='men'&&draft.interested!=='women'&&draft.interested!=='both')draft.interested=null;
   document.querySelectorAll('#gtiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.g===draft.gender))});
   document.querySelectorAll('#itiles .tile').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.i===draft.interested))});
   document.querySelectorAll('#mcopts .opt').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.mc===draft.mc))});
-  document.querySelectorAll('[data-tot]').forEach(function(t){t.setAttribute('aria-pressed',String(t.dataset.tot===draft.tot))});
-  $('#btn-quiz').disabled=!(draft.gender&&draft.interested&&draft.mc&&draft.tot);
 }
 
 /* ---------- profile save ---------- */
@@ -811,45 +836,22 @@ function prepProfileEditor(){
   });
 }
 /* Edit mode (an account exists; the user tapped Edit profile): the
-   setup screens double as the editor, but they speak like one: every
-   step ends in Save, never Next, and saving lands on the Profile tab.
-   Onboarding (editMode=false) keeps its Next / Create profile & go live
-   labels and its go-live routing. */
+   setup screen doubles as the editor. One page, one button: in edit
+   mode it says Save and saving lands on the Profile tab; onboarding
+   keeps its Create profile & go live label and its go-live routing.
+   (The editor used to walk two pages, quiz then profile details, with
+   a Save on each; Mitchell asked for the single page, and since setup
+   and the editor share the screen, both flows merged.) */
 function syncEditLabels(){
-  $('#btn-quiz').textContent=editMode?'Save':'Next';
   $('#btn-save').textContent=editMode?'Save':'Create profile & go live';
   var h=$('#profileh2');if(h)h.textContent=editMode?'Edit your profile':'Create your profile';
 }
-/* Edit mode, quiz screen: its Save is a real save of the answers on
-   this screen (gender / interested-in / tonight / this-or-that), then
-   on to the profile-details screen. The drink prompt, edited there,
-   is carried over from the stored profile so saving here can't wipe
-   it; other stored prompts are preserved exactly as saveProfile does. */
-function quizSave(btn){
-  if(!sb||!user){toast('Still connecting… try again in a sec');return}
-  btn.disabled=true;btn.textContent='Saving…';
-  var drink='';
-  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){if(p&&p.q==='My go-to drink order'&&p.a)drink=p.a});
-  var prompts=[{q:'Tonight, I’m here to…',a:draft.mc}];
-  if(drink)prompts.push({q:'My go-to drink order',a:drink});
-  if(profile&&Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
-    if(p&&p.q!=='Tonight, I’m here to…'&&p.q!=='My go-to drink order')prompts.push(p);
-  });
-  var row={gender:draft.gender,interested_in:draft.interested,
-    this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
-    prompts:prompts,updated_at:new Date().toISOString()};
-  sb.from('profiles').update(row).eq('id',user.id).then(function(res){
-    btn.disabled=false;syncEditLabels();
-    if(res.error){toast('⚠️ '+errText(res.error));return}
-    toast('Saved ✓');
-    fetchProfile().then(function(p){if(p)profile=p});
-    prepProfileEditor();show('profile');
-  });
-}
-/* Edit an existing profile from the room: hydrate the draft and the
-   form from the stored profile so saving an edit can't blank fields
-   (gender/dob are NOT NULL). This is how profiles made before the
-   drink step (or any field) pick it up later. */
+/* Edit an existing profile: hydrate the draft and the form from the
+   stored profile so saving an edit can't blank fields (gender/dob are
+   NOT NULL). This is how profiles made before the drink step (or any
+   field) pick it up later. One page now: the quick answers and the
+   profile details are the same screen, saved by the single Save in
+   saveProfile. */
 function editProfile(){
   if(!profile){toast('Still loading your profile…');return}
   draft.dob=profile.date_of_birth||draft.dob;
@@ -858,15 +860,14 @@ function editProfile(){
   if(Array.isArray(profile.prompts))profile.prompts.forEach(function(p){
     if(p&&p.q==='Tonight, I’m here to…')draft.mc=p.a;
   });
-  if(/say it all/i.test(profile.this_or_that||''))draft.tot='say';
-  else if(/guessing/i.test(profile.this_or_that||''))draft.tot='guess';
   saveDraft();
   $('#pname').value=profile.display_name||'';
   $('#pig').value=profile.instagram_username||'';
   editMode=true;
+  prepProfileEditor();
   syncQuiz();
   syncEditLabels();
-  show('quiz'); /* the editor walks the same steps as setup: I am / Interested in / tonight / this-or-that, then the profile page. In edit mode each step ends in Save (see syncEditLabels / quizSave) */
+  show('profile');
 }
 function syncPhotos(uid){
   var finals=[],chain=Promise.resolve();
@@ -906,13 +907,18 @@ function saveProfile(btn){
   if(!sb||!user){toast('Still connecting… try again in a sec');return}
   var name=($('#pname').value||'').trim();
   if(!name){toast('Add your first name');return}
+  if(!draft.gender||!draft.interested||!draft.mc){toast('Pick the quick answers at the top first');return}
   if(!draft.dob){show('dob');toast('Age check first');return}
   var handle=igClean($('#pig').value);
   btn.disabled=true;btn.textContent='Saving…';
   var uid=user.id,failed=false;
+  /* this_or_that is the retired "First date" question: no longer asked
+     and no longer rendered, but stored answers are data, not ours to
+     delete. An edit writes the stored value straight back; a brand new
+     profile stores none. */
   var row={display_name:name.slice(0,60),date_of_birth:draft.dob,gender:draft.gender,
     interested_in:draft.interested,
-    this_or_that:draft.tot==='say'?'Say it all 🗣️':'Keep ’em guessing 🎭',
+    this_or_that:(profile&&profile.this_or_that)||null,
     profile_completed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
   if(handle)row.instagram_username=handle;
   row.bio=(($('#pbio').value||'').trim().slice(0,140))||null;
@@ -1008,7 +1014,7 @@ function syncTabs(cur){
   if(!on)return;
   document.querySelectorAll('.tabbtn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
   if(tab==='waves')loadLikes();
-  if(tab==='matches'){noteMatchesSeen();loadMatchesTab()}
+  if(tab==='matches')loadMatchesTab();
   if(tab==='profile')renderMe();
   refreshBadge();
   if(!badgeTimer)badgeTimer=setInterval(function(){if(!$('#tabbar').hidden)refreshBadge()},20000);
@@ -1019,26 +1025,35 @@ function setBadge(n){
   b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
   if(n>0&&was!==b.textContent){b.classList.remove('badgepop');void b.offsetWidth;b.classList.add('badgepop')} /* build 113: spring pop on change */
 }
-/* Matches tab bubble (build 111): standard iOS red bubble counting
-   matches created since the Matches tab was last opened. Opening the
-   tab clears it (noteMatchesSeen, called from syncTabs). The Liked
-   bubble above counts pending likes; both share the .tabbadge style
-   and update on the same refresh and 20s poll cycle. */
+/* Matches tab bubble: unread chat messages only (Mitchell, this
+   pass; supersedes the build 111 count of matches created since the
+   tab was last opened, which could sit at zero while chats were
+   unread, exactly what his screenshot showed: a tile bubble reading
+   2 and no tab badge at all). The number is the total across all
+   matches from get_my_unread_counts (migration 15), the same data
+   behind the per-tile bubbles in the Matches grid. It shows on every
+   tab whenever the total is above zero; opening a chat marks that
+   match read and the total drops on the next refresh. New matches
+   need no tab indicator: the grid itself surfaces them. Same iOS red
+   .tabbadge styling and build 113 pop as the Liked bubble, same
+   refresh and 20s poll cycle. */
 function setMatchesBadge(){
   var b=$('#tabbadge-m');if(!b)return;
-  var n=0;
-  if(matchesCache)matchesCache.forEach(function(m){if(Date.parse(m.matched_at||'')>matchesSeenAt)n++});
+  var n=unreadTotal||0;
   var was=b.textContent;
   b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
   if(n>0&&was!==b.textContent){b.classList.remove('badgepop');void b.offsetWidth;b.classList.add('badgepop')} /* build 113 */
 }
-function noteMatchesSeen(){
-  matchesSeenAt=Date.now();
-  try{localStorage.setItem('ov_matches_seen_at',String(matchesSeenAt))}catch(e){}
-  setMatchesBadge();
+function refreshUnreadBadge(){
+  if(!sb||!user)return;
+  sb.rpc('get_my_unread_counts',{}).then(function(res){
+    if(res.error)return;
+    var n=0;(res.data||[]).forEach(function(r){n+=r.unread_count||0});
+    unreadTotal=n;setMatchesBadge();
+  },function(){});
 }
 function refreshBadge(){
-  if(!sb||!user||!tabsEligible()){setBadge(0);setMatchesBadge();return}
+  if(!sb||!user||!tabsEligible()){setBadge(0);unreadTotal=0;setMatchesBadge();return}
   if(likesCache)setBadge(likesCache.total);
   else sb.rpc('get_my_like_counts',{}).then(function(res){
     if(res.error)return;
@@ -1054,10 +1069,10 @@ function refreshBadge(){
   sb.rpc('get_my_matches',{}).then(function(res){
     if(res.error){setMatchesBadge();return}
     matchesCache=res.data||[];
-    matchesCache.forEach(function(m){matchSet[m.other_user_id]=m.match_id});
-    setMatchesBadge();
+    matchesCache.forEach(noteMatchRow);
     noteMatchPopSeen(matchesCache);
   });
+  refreshUnreadBadge();
 }
 /* ---------- Liked you (anonymous likes) ----------
    The client NEVER receives an unmatched waver's identity. Migration
@@ -1114,7 +1129,9 @@ function loadMatchesTab(){
   el.innerHTML=ringsSpinnerHTML('Loading your matches…'); /* build 113 */
   var unread={};
   var pCounts=sb.rpc('get_my_unread_counts',{}).then(function(res){
-    (res.data||[]).forEach(function(r){unread[r.match_id]=r.unread_count});
+    var n=0;
+    (res.data||[]).forEach(function(r){unread[r.match_id]=r.unread_count;n+=r.unread_count||0});
+    unreadTotal=n;setMatchesBadge(); /* the tile bubbles and the tab badge read the same counts */
   },function(){});
   sb.rpc('get_my_matches',{}).then(function(res){
     if(res.error){liveErrToast(res.error);return}
@@ -1603,7 +1620,7 @@ function signUrl(path){
    data paths disagree, and it dedupes the people list by user id. */
 function applyMatchSet(){
   people.forEach(function(p){
-    if(matchSet[p.id]){p.st='matched';p.matchId=matchSet[p.id]}
+    if(matchSet[p.id]){p.st='matched';p.matchId=matchSet[p.id];if(!p.ig&&matchIg[p.id])p.ig=matchIg[p.id]}
   });
 }
 function fetchRoom(){
@@ -1624,10 +1641,9 @@ function fetchRoom(){
     if(res.error)return;
     matchesCache=res.data||[];
     matchesCache.forEach(function(m){
-      matchSet[m.other_user_id]=m.match_id;
+      noteMatchRow(m);
       metMe[m.other_user_id]=!!m.i_confirmed;
       metThem[m.other_user_id]=!!m.they_confirmed;
-      if(byId[m.other_user_id])byId[m.other_user_id].matchId=m.match_id;
     });
     applyMatchSet();
     renderRoom();
@@ -1655,9 +1671,9 @@ function mapRow(r,url){
      seeded profiles); otherwise the first prompt, as before. */
   var drinkPr=null;
   pr.forEach(function(x){if(x&&x.q==='My go-to drink order'&&x.a)drinkPr=x});
+  /* The "First date" this-or-that chip is retired: stored answers stay
+     in the database but are never rendered on a card again. */
   var tot=null;
-  if(/say it all/i.test(r.this_or_that||''))tot='🗣️ Cards on the table';
-  else if(/guessing/i.test(r.this_or_that||''))tot='🎭 Keeps you guessing';
   /* No waved-at-you state anymore (build 109): get_room_people no
      longer says who waved at you. Liking is anonymous until a match.
      A room card is just matched / you-waved / neither. */
@@ -1691,7 +1707,8 @@ function cardHTML(p,anim){
     acts='<button class="btn" data-act="chat" data-id="'+p.id+'">Chat 💬</button>';
   }else if(p.st==='waved'){
     acts='<button class="btn ghost" disabled>Waved ✓</button>'+
-         '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
+         '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>'+
+         (anim&&anim.canCollapse?'<button class="btn ghost" data-act="collapse" data-id="'+p.id+'">Collapse</button>':'');
   }else{
     acts='<button class="btn" data-act="wave" data-id="'+p.id+'">Wave 👋</button>'+
          '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
@@ -1706,6 +1723,19 @@ function cardHTML(p,anim){
     (p.bio?'<p class="prompt" style="margin-top:6px">'+esc(p.bio)+'</p>':'')+
     (chips?'<div>'+chips+'</div>':'')+ig+
     '<div class="actions">'+acts+'</div></div></div>';
+}
+/* Compact row for a waved person (see the .wrow CSS note): thumb,
+   name, Waved state. The whole row is the expand tap target; the room
+   click delegation routes data-act="expand" to wavedOpen. No identity
+   beyond what the full card already shows in the browse list, and
+   never an Instagram handle: waved is not matched. */
+function wavedRowHTML(p){
+  return '<button class="wrow" data-act="expand" data-id="'+p.id+'" aria-label="Show '+esc(p.name)+'">'+
+    (p.img?'<img class="wthumb" src="'+esc(p.img)+'" alt="">':
+      '<span class="wavthumb" style="background:'+p.tone+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</span>')+
+    '<span class="wname">'+esc(p.name)+'</span>'+
+    '<span class="wstate">Waved ✓</span>'+
+    '<span class="wchev">›</span></button>';
 }
 function renderRoom(){
   var el=$('#room');if(!el||!sessionId)return;
@@ -1723,9 +1753,9 @@ function renderRoom(){
      since the first render also gets the arrival highlight ring. */
   var firstRender=(prevRoomIds===null);
   var animIdx=0;
-  function cardFor(p){
+  function cardFor(p,canCollapse){
     var fresh=!firstRender&&!prevRoomIds[p.id];
-    return cardHTML(p,{first:firstRender,fresh:fresh,delay:Math.min(animIdx++*70,420)});
+    return cardHTML(p,{first:firstRender,fresh:fresh,delay:Math.min(animIdx++*70,420),canCollapse:!!canCollapse});
   }
   var h='';
   if(matched.length)h+='<div class="sect">Matched</div>'+matched.map(cardFor).join('');
@@ -1735,7 +1765,18 @@ function renderRoom(){
      else; waving at one of them is what reveals the match. */
   if(likesHere>0)h+='<button class="liketeaser" data-act="likes">💜 '+likesHere+(likesHere===1?' person':' people')+' liked you here. Wave back to find out who</button>';
   if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardFor).join('');
-  if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardFor).join('');
+  /* Waiting = people you waved at. Their cards collapse to compact
+     rows (Mitchell) so a night of waving does not leave a wall of
+     full cards; tapping a row expands that one card. wavedOpen is
+     pruned to the current waiting set, so state never outlives the
+     wave it belongs to. Matched cards above keep the full card. */
+  if(waiting.length){
+    var wIds={};waiting.forEach(function(p){wIds[p.id]=true});
+    Object.keys(wavedOpen).forEach(function(k){if(!wIds[k])delete wavedOpen[k]});
+    h+='<div class="sect">Waiting</div>'+waiting.map(function(p){
+      return wavedOpen[p.id]?cardFor(p,true):wavedRowHTML(p);
+    }).join('');
+  }
   if(!people.length)h+='<div class="radar"><div class="ringsx driftrings"><i></i><i></i></div><b style="font-size:18px">You’re in ✓</b><span class="muted small">The room fills up later tonight. As people scan the sign and join, they show up here automatically.</span></div>';
   /* Leave lives at the bottom of the feed (build 108). The room header
      is title + live count only; Edit profile is on the Profile tab. */
@@ -1782,6 +1823,11 @@ function renderRoomOptimistic(id){people=people.filter(function(p){return p.id!=
    from the visualViewport, so when the keyboard opens the wrap shrinks
    to the visible area and the sheet stays glued above the keyboard
    instead of jumping while iOS scrolls the page to the focused input.
+   Width is pinned too (this pass): top/left/height alone left the
+   wrap shrink-wrapped to the sheet's old 380px cap under keyboard
+   resize, which is what left the uncovered strip down the right edge
+   in Mitchell's recording. All four box edges now come from the
+   visual viewport in both keyboard states.
    The sheet itself is a solid, fully opaque panel over a dimmed
    backdrop; the old build let the screen behind ghost through the top
    mid-animation and painted the chat header and input twice. The
@@ -1793,6 +1839,7 @@ function fitSheet(){
   w.style.top=vv.offsetTop+'px';
   w.style.left=vv.offsetLeft+'px';
   w.style.right='auto';
+  w.style.width=vv.width+'px';
   w.style.height=vv.height+'px';
   w.style.bottom='auto';
   var sh=$('#sheet');
@@ -1809,7 +1856,7 @@ function openSheet(html){
 }
 function closeSheet(){
   var w=$('#sheetwrap');w.hidden=true;stopChatPoll();
-  w.style.top='';w.style.left='';w.style.right='';w.style.height='';w.style.bottom='';
+  w.style.top='';w.style.left='';w.style.right='';w.style.width='';w.style.height='';w.style.bottom='';
   var sh=$('#sheet');if(sh)sh.style.maxHeight='';
 }
 $('#sheetwrap').addEventListener('click',function(e){if(e.target===this)closeSheet()});
@@ -1882,6 +1929,7 @@ function openChat(id){
   /* Opening the chat marks their messages read (migration 15); the
      Matches grid then drops this tile's unread bubble. */
   sb.rpc('mark_messages_read',{p_match_id:p.matchId}).then(function(){
+    refreshUnreadBadge();
     if($('#scr-matches').classList.contains('on'))loadMatchesTab();
   },function(){});
   stopChatPoll();
@@ -2144,7 +2192,6 @@ $('#btn-start').addEventListener('click',function(){enterFlow()});
 $('#btn-scanentry').addEventListener('click',function(){showQueue('notoken')});
 $('#btn-dob').addEventListener('click',dobContinue);
 $('#btn-email').addEventListener('click',function(){sendLink(this)});
-$('#btn-quiz').addEventListener('click',function(){if(editMode)quizSave(this);else{prepProfileEditor();show('profile')}});
 $('#btn-save').addEventListener('click',function(){saveProfile(this)});
 $('#btn-recheck').addEventListener('click',function(){recheck(true)});
 $('#btn-scan').addEventListener('click',startScan);
@@ -2160,7 +2207,6 @@ $('#btn-terms-back').addEventListener('click',function(){show(termsReturn)});
 $('#gtiles').addEventListener('click',function(e){var b=e.target.closest('[data-g]');if(!b)return;draft.gender=b.dataset.g;saveDraft();syncQuiz()});
 $('#itiles').addEventListener('click',function(e){var b=e.target.closest('[data-i]');if(!b)return;draft.interested=b.dataset.i;saveDraft();syncQuiz()});
 $('#mcopts').addEventListener('click',function(e){var b=e.target.closest('[data-mc]');if(!b)return;draft.mc=b.dataset.mc;saveDraft();syncQuiz()});
-document.querySelectorAll('[data-tot]').forEach(function(t){t.addEventListener('click',function(){draft.tot=t.dataset.tot;saveDraft();syncQuiz()})});
 $('#photoin').addEventListener('change',function(){
   if(this.files&&this.files.length){
     var room=4-editPhotos.length;
@@ -2195,10 +2241,9 @@ $('#tabbar').addEventListener('click',function(e){
 });
 /* Onboarding back chevrons (build 111): every step after the first
    walks back one step. Nothing is cleared: the draft and the form
-   fields all live in the DOM and in localStorage already. The quiz
-   step's chevron points at the birthdate step in onboarding, and at
-   the Profile tab in edit mode, where the quiz is the editor's first
-   step. */
+   fields all live in the DOM and in localStorage already. The merged
+   profile page's chevron points at the birthdate step in onboarding,
+   and at the Profile tab in edit mode. */
 document.querySelectorAll('[data-back]').forEach(function(b){
   b.addEventListener('click',function(){
     var t=b.dataset.back;
@@ -2238,6 +2283,8 @@ $('#room').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var id=b.dataset.id,act=b.dataset.act;
   if(act==='wave')doWave(id,b);else if(act==='pass')doPass(id);
+  else if(act==='expand'){wavedOpen[id]=true;renderRoom()}
+  else if(act==='collapse'){delete wavedOpen[id];renderRoom()}
   else if(act==='chat')openChat(id);
   else if(act==='safety')safetySheet(id);
   else if(act==='likes')show('waves');
