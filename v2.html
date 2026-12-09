@@ -226,6 +226,68 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 .tabbadge{position:absolute;top:1px;left:calc(50% + 1px);min-width:18px;height:18px;border-radius:9px;
   background:#ff3b30;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;padding:0 5px}
 .tabbadge[hidden]{display:none}
+/* ============ build 113: motion + graphics package ============
+   Rings lock match moment, check-in celebration, wave feedback,
+   room aliveness (stagger, live count, arrival ring, liked toast),
+   badge pops, photo scrims, chat chips, rings spinner, drifting
+   rings empty state. Motion only at moments that mean something. */
+:root{--sun1:#f3b53a;--sun2:#ff5b4a;--sun3:#8650d0}
+.popwrap{position:fixed;inset:0;z-index:70;background:rgba(5,5,10,.9);display:flex;align-items:center;justify-content:center;padding:22px}
+.popwrap[hidden]{display:none}
+.popcard{width:100%;max-width:340px;text-align:center}
+.popcard h2{font-size:32px;margin:16px 0 6px}
+.popphotos{display:flex;align-items:center;justify-content:center;position:relative;height:124px}
+.popphotos .pph{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.85);background:var(--card2);position:relative;z-index:1}
+.popphotos .pav{width:118px;height:118px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;border:3px solid rgba(255,255,255,.85);position:relative;z-index:1;flex:none}
+.popphotos .fromL{animation:slideL .55s cubic-bezier(.2,1.4,.3,1) both}
+.popphotos .fromR{animation:slideR .55s cubic-bezier(.2,1.4,.3,1) both}
+@keyframes slideL{from{transform:translateX(-90px);opacity:0}to{transform:translateX(13px);opacity:1}}
+@keyframes slideR{from{transform:translateX(90px);opacity:0}to{transform:translateX(-13px);opacity:1}}
+.ringlock{position:absolute;left:50%;top:50%;z-index:2;animation:ringpop .6s .3s cubic-bezier(.2,1.8,.3,1) both}
+@keyframes ringpop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}70%{transform:translate(-50%,-50%) scale(1.15);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.poprings{display:flex;justify-content:center;animation:ringpop2 .6s cubic-bezier(.2,1.8,.3,1) both}
+@keyframes ringpop2{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+#confetti{position:fixed;inset:0;z-index:80;pointer-events:none}
+#confetti[hidden]{display:none}
+.ringspin{position:relative;width:56px;height:36px;margin:0 auto}
+.ringspin i{position:absolute;width:34px;height:34px;border-radius:50%;border:4px solid var(--sun2);top:0;left:0;animation:chase 1.1s ease-in-out infinite}
+.ringspin i:last-child{left:auto;right:0;border-color:var(--sun3);animation-delay:.55s}
+@keyframes chase{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.ringspinwrap{text-align:center;padding:44px 10px;color:var(--muted);font-size:14px}
+.pcard.rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.pcard .phwrap{position:relative}
+.pcard .phwrap.newring .ph,.pcard .phwrap.newring .avatar{animation:newring 2.6s ease-out both}
+@keyframes newring{0%{box-shadow:inset 0 0 0 5px rgba(255,91,74,.9)}100%{box-shadow:inset 0 0 0 5px rgba(255,91,74,0)}}
+.pscrim{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;pointer-events:none;text-align:left}
+.pscrim .nm{font-size:21px;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.pscrim .pdrink{font-size:13px;color:rgba(255,255,255,.9);margin-top:2px}
+.pulseonce{animation:photopulse .7s ease-out}
+@keyframes photopulse{0%{box-shadow:0 0 0 0 rgba(47,175,134,.75)}100%{box-shadow:0 0 0 26px rgba(47,175,134,0)}}
+#hvs{display:inline-block}
+.countpop{animation:countpop .45s cubic-bezier(.2,1.6,.3,1)}
+@keyframes countpop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.dotlive{animation:pl 1.6s infinite,dotring 1.6s infinite}
+@keyframes dotring{0%{box-shadow:0 0 0 0 rgba(47,175,134,.55)}100%{box-shadow:0 0 0 8px rgba(47,175,134,0)}}
+.badgepop{animation:badgepop .5s cubic-bezier(.2,1.8,.3,1)}
+@keyframes badgepop{0%{transform:scale(.3)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+#liketoast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:65;background:#26262f;color:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px 9px 10px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.55);cursor:pointer;transition:transform .45s cubic-bezier(.2,1.2,.3,1)}
+#liketoast.show{transform:translate(-50%,0)}
+#liketoast[hidden]{display:none}
+#liketoast .blurav{width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,#8650d0,#ff5b4a);filter:blur(1.5px);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+#chatchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#chatchips[hidden]{display:none}
+.chatchip{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer;animation:fu .5s cubic-bezier(.2,.7,.3,1) both}
+.chatchip:nth-child(2){animation-delay:.08s}.chatchip:nth-child(3){animation-delay:.16s}
+.msg{animation:msgin .28s cubic-bezier(.2,.7,.3,1) both}
+@keyframes msgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.driftrings{animation:drift 5s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+.likecard{position:relative;overflow:hidden}
+.likecard:after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+@media (prefers-reduced-motion: reduce){
+  .popphotos .fromL,.popphotos .fromR,.ringlock,.poprings,.pcard.rise,.msg,.chatchip,.driftrings,.ringspin i{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -481,6 +543,11 @@ body.tabs-on #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 <!-- SHEET (chat / menus) -->
 <div id="sheetwrap" hidden><div id="sheet"></div></div>
 <div id="toast" hidden></div>
+<!-- build 113: match pop, check-in celebration, liked toast, confetti -->
+<div id="matchpop" class="popwrap" hidden></div>
+<div id="checkinpop" class="popwrap" hidden></div>
+<div id="liketoast" hidden><span class="blurav">💜</span><span>Someone here just liked you</span></div>
+<canvas id="confetti" hidden></canvas>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -506,6 +573,9 @@ var roomTimer=null, verifyTimer=null, chatTimer=null, chatMatchId=null, chatSig=
 var photoFile=null, queueMode='verify', errAt=0, termsReturn='home';
 var draft={gender:null, interested:null, mc:null, tot:null, dob:null};
 var editMode=false; /* true while the setup screens are being used as the profile editor */
+var bootAt=Date.now(); /* build 113: the check-in celebration is suppressed for the cold-boot session restore */
+/* build 113 motion state: match pop tracking, likes baseline, room render diffing */
+var poppedMatchIds={}, myPhotoUrl, prevLikesTotal=null, prevRoomIds=null, prevRoomCount=null, roomLoaded=false, chatChipsFor={};
 
 function $(s){return document.querySelector(s)}
 /* Instagram glyph (rounded-square camera outline), which replaces the generic
@@ -910,7 +980,9 @@ function syncTabs(cur){
 }
 function setBadge(n){
   var b=$('#tabbadge');if(!b)return;
+  var was=b.textContent;
   b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
+  if(n>0&&was!==b.textContent){b.classList.remove('badgepop');void b.offsetWidth;b.classList.add('badgepop')} /* build 113: spring pop on change */
 }
 /* Matches tab bubble (build 111): standard iOS red bubble counting
    matches created since the Matches tab was last opened. Opening the
@@ -921,7 +993,9 @@ function setMatchesBadge(){
   var b=$('#tabbadge-m');if(!b)return;
   var n=0;
   if(matchesCache)matchesCache.forEach(function(m){if(Date.parse(m.matched_at||'')>matchesSeenAt)n++});
+  var was=b.textContent;
   b.hidden=!(n>0);b.textContent=n>99?'99+':String(n);
+  if(n>0&&was!==b.textContent){b.classList.remove('badgepop');void b.offsetWidth;b.classList.add('badgepop')} /* build 113 */
 }
 function noteMatchesSeen(){
   matchesSeenAt=Date.now();
@@ -936,13 +1010,18 @@ function refreshBadge(){
     var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
     likesCache={total:row.total_count||0,here:row.here_count||0};
     setBadge(likesCache.total);
+    noteLikesTotal(likesCache.total);
   });
-  if(matchesCache)setMatchesBadge();
-  else sb.rpc('get_my_matches',{}).then(function(res){
-    if(res.error)return;
+  /* Matches are refetched on every badge refresh (build 113) so a
+     match that lands while the user is elsewhere in the app can fire
+     the rings-lock pop-up once (noteMatchPopSeen); the badge itself
+     still derives from matchesCache exactly as before. */
+  sb.rpc('get_my_matches',{}).then(function(res){
+    if(res.error){setMatchesBadge();return}
     matchesCache=res.data||[];
     matchesCache.forEach(function(m){matchSet[m.other_user_id]=m.match_id});
     setMatchesBadge();
+    noteMatchPopSeen(matchesCache);
   });
 }
 /* ---------- Liked you (anonymous likes) ----------
@@ -964,6 +1043,7 @@ function loadLikes(){
     var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
     likesCache={total:row.total_count||0,here:row.here_count||0};
     likesHere=likesCache.here;
+    noteLikesTotal(likesCache.total);
     renderLikes();refreshBadge();
   });
 }
@@ -996,6 +1076,7 @@ function renderLikes(){
    them read). Matches never expire, so the grid lists them all. */
 function loadMatchesTab(){
   var el=$('#matcheslist');if(!el||!sb||!user)return;
+  el.innerHTML=ringsSpinnerHTML('Loading your matches…'); /* build 113 */
   var unread={};
   var pCounts=sb.rpc('get_my_unread_counts',{}).then(function(res){
     (res.data||[]).forEach(function(r){unread[r.match_id]=r.unread_count});
@@ -1225,6 +1306,7 @@ function checkIn(){
       return;
     }
     stopVerifyPoll();
+    var wasIn=!!sessionId;
     sessionId=res.data.venue_session_id;
     presenceEndsAt=res.data.expires_at?Date.parse(res.data.expires_at):0;
     loadPasses();
@@ -1234,6 +1316,7 @@ function checkIn(){
     show('app');
     startRoom();
     startCountdown();
+    if(!wasIn&&Date.now()-bootAt>1500)celebrateCheckIn(); /* build 113: not on the cold-boot restore */
   });
 }
 /* Room countdown (build 111): the header ticks down the time left in
@@ -1265,6 +1348,7 @@ function expirePresence(){
   stopCountdown();
   if(roomTimer){clearInterval(roomTimer);roomTimer=null}
   sessionId=null;presenceEndsAt=0;people=[];byId={};likesHere=0;likesCache=null;
+  prevRoomIds=null;prevRoomCount=null;roomLoaded=false; /* build 113: next entry renders fresh */
   var el=$('#hvt');if(el)el.textContent='';
   refreshBadge();
   /* Only navigate if the room is what is on screen: matches and chat
@@ -1280,6 +1364,7 @@ function savePasses(){try{localStorage.setItem('ov2pass_'+sessionId,JSON.stringi
 
 /* ---------- room ---------- */
 function startRoom(){
+  if(!roomLoaded){var el=$('#room');if(el)el.innerHTML=ringsSpinnerHTML('Opening the room…')}
   fetchRoom();
   if(!roomTimer)roomTimer=setInterval(function(){if(sessionId)fetchRoom()},10000);
 }
@@ -1311,6 +1396,7 @@ function fetchRoom(){
     var row=(res.data&&res.data[0])||{total_count:0,here_count:0};
     likesCache={total:row.total_count||0,here:row.here_count||0};
     likesHere=likesCache.here;
+    noteLikesTotal(likesCache.total);
     renderRoom();refreshBadge();
   });
   sb.rpc('get_my_matches',{}).then(function(res){
@@ -1325,6 +1411,7 @@ function fetchRoom(){
     applyMatchSet();
     renderRoom();
     setMatchesBadge();
+    noteMatchPopSeen(matchesCache); /* build 113: pop once per unseen match */
   });
   sb.rpc('get_room_people',{p_session_id:sessionId}).then(function(res){
     if(res.error){liveErrToast(res.error);return}
@@ -1358,11 +1445,23 @@ function mapRow(r,url){
   return {id:r.user_id,name:r.display_name,img:url,prompt:drinkPr||(pr.length?pr[0]:null),tot:tot,bio:r.bio||null,
     ig:r.instagram_username||null,st:st,matchId:r.match_id||null,tone:TONES[h%TONES.length]};
 }
-function cardHTML(p){
-  var media=p.img?'<img class="ph" src="'+esc(p.img)+'" alt="">':
-    '<div class="avatar" style="background:'+p.tone+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</div>';
+function cardHTML(p,anim){
+  anim=anim||{};
+  var hasImg=!!p.img;
+  var media='';
+  if(hasImg){
+    /* build 113: name and drink line sit on a soft black gradient
+       scrim at the bottom of the photo; the safety kebab rides the
+       photo's top right corner. */
+    media='<div class="phwrap'+(anim.fresh?' newring':'')+'"><img class="ph" src="'+esc(p.img)+'" alt="">'+
+      '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block" style="position:absolute;top:6px;right:6px;color:#fff;background:rgba(0,0,0,.35);border-radius:50%;width:34px;height:34px;padding:0">⋯</button>'+
+      '<div class="pscrim"><div class="nm">'+esc(p.name)+'</div>'+
+      (p.prompt&&p.prompt.a?'<div class="pdrink">💘 '+esc(p.prompt.a)+'</div>':'')+'</div></div>';
+  }else{
+    media='<div class="phwrap'+(anim.fresh?' newring':'')+'"><div class="avatar" style="background:'+p.tone+'">'+esc((p.name||'?').charAt(0).toUpperCase())+'</div></div>';
+  }
   var chips='';
-  if(p.prompt&&p.prompt.a)chips+='<span class="chip">💘 '+esc(p.prompt.a)+'</span>';
+  if(p.prompt&&p.prompt.a&&!hasImg)chips+='<span class="chip">💘 '+esc(p.prompt.a)+'</span>';
   if(p.tot)chips+='<span class="chip">'+p.tot+'</span>';
   var ig='';
   if(p.st==='matched'&&p.ig)ig='<div class="igline">'+igLink(p.ig)+'</div>';
@@ -1376,42 +1475,70 @@ function cardHTML(p){
     acts='<button class="btn" data-act="wave" data-id="'+p.id+'">Wave 👋</button>'+
          '<button class="btn ghost" data-act="pass" data-id="'+p.id+'">Pass</button>';
   }
-  return '<div class="pcard">'+media+'<div class="body">'+
+  var headRow=hasImg?'':
     '<div style="display:flex;justify-content:space-between;align-items:flex-start">'+
     '<span class="nm">'+esc(p.name)+'</span>'+
-    '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block">⋯</button></div>'+
+    '<button class="kebab" data-act="safety" data-id="'+p.id+'" aria-label="Report or block">⋯</button></div>';
+  var animate=(anim.first||anim.fresh);
+  return '<div class="pcard'+(animate?' rise':'')+'"'+(animate?' style="animation-delay:'+(anim.delay||0)+'ms"':'')+'>'+media+'<div class="body">'+
+    headRow+
     (p.bio?'<p class="prompt" style="margin-top:6px">'+esc(p.bio)+'</p>':'')+
     (chips?'<div>'+chips+'</div>':'')+ig+
     '<div class="actions">'+acts+'</div></div></div>';
 }
 function renderRoom(){
   var el=$('#room');if(!el||!sessionId)return;
-  $('#hvs').textContent='Live now · '+people.length+' in the room';
+  var hv=$('#hvs');
+  hv.textContent='Live now · '+people.length+' in the room';
+  /* build 113: the live count pops when it changes */
+  if(prevRoomCount!==null&&prevRoomCount!==people.length){hv.classList.remove('countpop');void hv.offsetWidth;hv.classList.add('countpop')}
+  prevRoomCount=people.length;
   var matched=[],waiting=[],browse=[];
   people.forEach(function(p){
     if(p.st==='matched')matched.push(p);
     else if(p.st==='waved')waiting.push(p);else browse.push(p)});
+  /* build 113: stagger the entrance for cards that were not on screen
+     last render (all of them on the first render); a card that is new
+     since the first render also gets the arrival highlight ring. */
+  var firstRender=(prevRoomIds===null);
+  var animIdx=0;
+  function cardFor(p){
+    var fresh=!firstRender&&!prevRoomIds[p.id];
+    return cardHTML(p,{first:firstRender,fresh:fresh,delay:Math.min(animIdx++*70,420)});
+  }
   var h='';
-  if(matched.length)h+='<div class="sect">Matched</div>'+matched.map(cardHTML).join('');
+  if(matched.length)h+='<div class="sect">Matched</div>'+matched.map(cardFor).join('');
   /* Anonymous-likes teaser (build 109): a count and a nudge, never a
      name. Tapping it opens the Liked you tab. The people who liked
      you are in the browse list below, indistinguishable from everyone
      else; waving at one of them is what reveals the match. */
   if(likesHere>0)h+='<button class="liketeaser" data-act="likes">💜 '+likesHere+(likesHere===1?' person':' people')+' liked you here. Wave back to find out who</button>';
-  if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardHTML).join('');
-  if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardHTML).join('');
-  if(!people.length)h+='<div class="radar"><div style="font-size:38px">🎉</div><b style="font-size:18px">You’re in</b><span class="muted small">Nobody else has checked in yet. As people scan the sign and join, they show up here automatically.</span></div>';
+  if(browse.length)h+='<div class="sect">Here now</div>'+browse.map(cardFor).join('');
+  if(waiting.length)h+='<div class="sect">Waiting</div>'+waiting.map(cardFor).join('');
+  if(!people.length)h+='<div class="radar"><div class="ringsx driftrings"><i></i><i></i></div><b style="font-size:18px">You’re in ✓</b><span class="muted small">The room fills up later tonight. As people scan the sign and join, they show up here automatically.</span></div>';
   /* Leave lives at the bottom of the feed (build 108). The room header
      is title + live count only; Edit profile is on the Profile tab. */
   h+='<div class="leavewrap"><button class="textbtn" data-act="leave">Leave room</button></div>';
+  prevRoomIds={};people.forEach(function(p){prevRoomIds[p.id]=true});
+  roomLoaded=true;
   var sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc; /* #room is the scroll region now, so preserve ITS scroll, not the window's */
 }
 
 /* ---------- waves / pass / met ---------- */
-function doWave(id){
+function doWave(id,btn){
+  /* build 113: the button morphs Wave -> Sending -> Waved and the
+     person's photo gets a one-time ring pulse on send. */
+  if(btn){btn.disabled=true;btn.textContent='Sending…'}
   sb.rpc('send_wave',{p_recipient_id:id,p_session_id:sessionId}).then(function(res){
-    if(res.error){toast('⚠️ '+errText(res.error));return}
+    if(res.error){toast('⚠️ '+errText(res.error));if(btn){btn.disabled=false;btn.textContent='Wave 👋'}return}
+    if(btn){
+      btn.textContent='Waved ✓';
+      var card=btn.closest?btn.closest('.pcard'):null;
+      var ph=card?(card.querySelector('.ph')||card.querySelector('.avatar')):null;
+      if(ph){ph.classList.remove('pulseonce');void ph.offsetWidth;ph.classList.add('pulseonce')}
+    }
     if(res.data&&res.data.matched){toast('It’s a match 💬 Say hi, chat’s open')}
+    if(res.data&&res.data.matched)ovShowMatch(id);
     else toast('Waved 👋');
     fetchRoom();
   });
@@ -1504,10 +1631,23 @@ function openChat(id){
     (p.ig?'<div class="small"><a href="https://instagram.com/'+esc(p.ig)+'" target="_blank" rel="noopener" style="color:var(--coral);text-decoration:none;font-weight:700">'+IG_SVG+' @'+esc(p.ig)+'</a></div>':'')+
     '</div></div><button class="kebab" data-s="chat-safety" data-id="'+id+'" aria-label="Report or block">⋯</button></div>'+
     '<div id="chatmsgs"></div>'+
+    '<div id="chatchips" hidden>'+['Want to grab a drink?','Where are you sitting?','What are you drinking?'].map(function(c){return '<button class="chatchip" data-chip="'+esc(c)+'">'+esc(c)+'</button>'}).join('')+'</div>'+
     '<div id="chatrow"><input id="chatin" placeholder="Say hi…" maxlength="1000" autocomplete="off">'+
     '<button class="btn" data-s="chat-send" data-id="'+id+'">Send</button></div>'+
     '<button class="btn ghost sm" data-s="close" style="margin-top:10px">Close</button>');
   fetchMessages(id);
+  /* Icebreaker chips (build 113): fade in above the input the first
+     time a given chat is opened; tapping one drops it into the input
+     (never auto-sends). */
+  if(!chatChipsFor[p.matchId]){
+    chatChipsFor[p.matchId]=true;
+    var chEl=$('#chatchips');if(chEl)chEl.hidden=false;
+  }
+  var chWrap=$('#chatchips');
+  if(chWrap)chWrap.addEventListener('click',function(e){
+    var c=e.target.closest?e.target.closest('[data-chip]'):null;if(!c)return;
+    var inp=$('#chatin');if(inp){inp.value=c.getAttribute('data-chip');inp.focus()}
+  });
   /* Opening the chat marks their messages read (migration 15); the
      Matches grid then drops this tile's unread bubble. */
   sb.rpc('mark_messages_read',{p_match_id:p.matchId}).then(function(){
@@ -1562,6 +1702,150 @@ function doLeave(){
   if(sb&&user)sb.rpc('end_checkin',{}).then(done,done);else done();
 }
 
+/* ---------- build 113: motion + graphics package ---------- */
+/* The two rings are the brand: an inline SVG with a sunset gradient
+   stroke, animated together wherever a moment matters (match,
+   check-in). Confetti is a tiny hand-rolled canvas burst in sunset
+   colors, no library. Haptics use the Capacitor Haptics plugin when
+   the native shell provides it and fall back to navigator.vibrate. */
+function ringsSVG(size){
+  size=size||64;
+  return '<svg width="'+size+'" height="'+Math.round(size*0.625)+'" viewBox="0 0 64 40" aria-hidden="true"><defs><linearGradient id="ovsun" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3b53a"/><stop offset=".55" stop-color="#ff5b4a"/><stop offset="1" stop-color="#8650d0"/></linearGradient></defs><circle cx="24" cy="20" r="13" fill="none" stroke="url(#ovsun)" stroke-width="5"/><circle cx="40" cy="20" r="13" fill="none" stroke="url(#ovsun)" stroke-width="5" opacity=".92"/></svg>';
+}
+function ringsSpinnerHTML(label){
+  return '<div class="ringspinwrap"><div class="ringspin"><i></i><i></i></div><div style="margin-top:12px">'+esc(label||'Loading…')+'</div></div>';
+}
+function ovBuzz(){
+  try{
+    var H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;
+    if(H&&H.impact){H.impact({style:'medium'}).catch(function(){});return}
+  }catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(35)}catch(e){}
+}
+function confettiBurst(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cv=$('#confetti');if(!cv||!cv.getContext)return;
+  var cx=cv.getContext('2d');if(!cx)return;
+  cv.width=window.innerWidth||360;cv.height=window.innerHeight||640;cv.hidden=false;
+  var cols=['#ff5b4a','#f3b53a','#8650d0','#2faf86','#ff8a5c'];
+  var ps=[];
+  for(var i=0;i<80;i++)ps.push({x:cv.width/2+(Math.random()-.5)*230,y:cv.height/2-30,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,s:Math.random()*7+4,c:cols[i%cols.length],r:Math.random()*Math.PI,vr:(Math.random()-.5)*.3});
+  var t0=Date.now();
+  (function frame(){
+    var t=(Date.now()-t0)/1000;
+    cx.clearRect(0,0,cv.width,cv.height);
+    if(t>1.9){cv.hidden=true;return}
+    ps.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.28;p.r+=p.vr;
+      cx.save();cx.globalAlpha=Math.max(0,1-t/1.9);cx.translate(p.x,p.y);cx.rotate(p.r);
+      cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.62);cx.restore();
+    });
+    requestAnimationFrame(frame);
+  })();
+}
+function ovFirstName(n){return String(n||'').split(' ')[0]||'there'}
+function myPrimaryUrl(){
+  if(myPhotoUrl!==undefined)return Promise.resolve(myPhotoUrl);
+  if(!sb||!user){myPhotoUrl=null;return Promise.resolve(null)}
+  return sb.from('profile_photos').select('storage_path').eq('user_id',user.id).eq('is_primary',true).maybeSingle()
+    .then(function(r){return signUrl(r.data&&r.data.storage_path)})
+    .then(function(u){myPhotoUrl=u||null;return myPhotoUrl},function(){myPhotoUrl=null;return null});
+}
+function popPhotoHTML(url,name,cls){
+  if(url)return '<img class="pph '+cls+'" src="'+esc(url)+'" alt="">';
+  return '<div class="pav '+cls+'" style="background:#2a2a38">'+esc((name||'?').charAt(0).toUpperCase())+'</div>';
+}
+/* Rings lock match pop-up: fires when a wave returns a match, and
+   once per unseen match picked up on refresh (noteMatchPopSeen).
+   Photos slide in from opposite sides, the rings lock between them
+   with a spring overshoot, confetti bursts, and Say hi opens the
+   chat with that match. */
+function ovShowMatch(otherId,matchRow){
+  var p=byId[otherId];
+  if(!p&&matchRow){
+    p={id:otherId,name:matchRow.display_name,ig:matchRow.instagram_username||null,img:null,bio:matchRow.bio||null,
+      prompt:null,tot:null,st:'matched',matchId:matchRow.match_id,tone:'#2a2a38'};
+    byId[otherId]=p;
+  }
+  if(!p)return;
+  if(matchRow&&matchRow.match_id)p.matchId=matchRow.match_id;
+  p.st='matched';
+  var popKey=p.matchId||otherId;
+  if(poppedMatchIds[popKey])return;
+  poppedMatchIds[popKey]=true;
+  try{localStorage.setItem('ov_matchpop_seen',String(Date.now()))}catch(e){}
+  var theirUrlP=p.img?Promise.resolve(p.img):(matchRow?signUrl(matchRow.primary_photo_path):Promise.resolve(null));
+  Promise.all([myPrimaryUrl(),theirUrlP]).then(function(urls){
+    if(!p.img&&urls[1])p.img=urls[1];
+    var el=$('#matchpop');if(!el)return;
+    el.innerHTML='<div class="popcard">'+
+      '<div class="popphotos">'+popPhotoHTML(urls[0],profile?profile.display_name:'You','fromL')+
+      '<span class="ringlock">'+ringsSVG(64)+'</span>'+
+      popPhotoHTML(urls[1],p.name,'fromR')+'</div>'+
+      '<h2>It’s a match!</h2>'+
+      '<p class="muted">You and '+esc(ovFirstName(p.name))+' matched at '+esc(venueName)+'. Say hi while you are both here.</p>'+
+      '<button class="btn" id="mp-hi">Say hi</button>'+
+      '<button class="btn ghost" id="mp-keep">Keep browsing</button></div>';
+    el.hidden=false;
+    ovBuzz();
+    confettiBurst();
+    $('#mp-hi').addEventListener('click',function(){hideMatchPop();openChat(otherId)});
+    $('#mp-keep').addEventListener('click',hideMatchPop);
+    el.onclick=function(e){if(e.target===el)hideMatchPop()};
+  });
+}
+function hideMatchPop(){var el=$('#matchpop');if(el){el.hidden=true;el.innerHTML='';el.onclick=null}}
+/* Unseen match detection: a stored watermark (localStorage) of the
+   newest match already popped. First run seeds the watermark to now
+   so matches from before this build never pop retroactively. */
+function noteMatchPopSeen(rows){
+  var KEY='ov_matchpop_seen',seen=0;
+  try{seen=+localStorage.getItem(KEY)||0}catch(e){}
+  if(!seen){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}return}
+  var fresh=(rows||[]).filter(function(m){return Date.parse(m.matched_at||'')>seen&&!poppedMatchIds[m.match_id]});
+  if(!fresh.length)return;
+  var latest=fresh[fresh.length-1],maxSeen=seen;
+  fresh.forEach(function(m){var t=Date.parse(m.matched_at||'');if(t>maxSeen)maxSeen=t});
+  try{localStorage.setItem(KEY,String(maxSeen))}catch(e){}
+  ovShowMatch(latest.other_user_id,latest);
+}
+/* Check-in celebration: rings locking, confetti, "You're in!".
+   Auto-dismisses in about 2.2s, or on tap. */
+function celebrateCheckIn(){
+  var el=$('#checkinpop');if(!el)return;
+  el.innerHTML='<div class="popcard"><div class="poprings">'+ringsSVG(110)+'</div>'+
+    '<h2>You’re in!</h2><p class="muted">Checked in at '+esc(venueName)+'. The room is live below.</p></div>';
+  el.hidden=false;
+  ovBuzz();
+  confettiBurst();
+  var done=false;
+  var hide=function(){if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null};
+  el.onclick=hide;
+  setTimeout(hide,2200);
+}
+/* Liked arrival toast: driven off the like-count reads the app
+   already makes (room refresh, badge refresh, Liked tab load), on
+   their existing cadence. The first read only sets the baseline. */
+function noteLikesTotal(total){
+  if(prevLikesTotal===null){prevLikesTotal=total;return}
+  var grew=total>prevLikesTotal;
+  prevLikesTotal=total;
+  if(grew&&!$('#scr-waves').classList.contains('on'))showLikeToast();
+}
+function showLikeToast(){
+  var t=$('#liketoast');if(!t)return;
+  t.hidden=false;
+  if(window.requestAnimationFrame)requestAnimationFrame(function(){t.classList.add('show')});
+  else t.classList.add('show');
+  clearTimeout(showLikeToast.t);
+  showLikeToast.t=setTimeout(hideLikeToast,4200);
+}
+function hideLikeToast(){
+  var t=$('#liketoast');if(!t)return;
+  t.classList.remove('show');
+  setTimeout(function(){t.hidden=true},480);
+}
+
 /* ---------- bindings ---------- */
 $('#btn-start').addEventListener('click',function(){enterFlow()});
 $('#btn-scanentry').addEventListener('click',function(){showQueue('notoken')});
@@ -1610,8 +1894,7 @@ $('#drinkpresets').addEventListener('click',function(e){
 });
 $('#pdrink').addEventListener('input',syncDrinkChips);
 $('#tabbar').addEventListener('click',function(e){
-  var b=e.target.closest('[data-tab]');if(!b)return;
-  var t=b.dataset.tab;
+  var b=e.target.closest('[data-tab]');if(!b)return;  var t=b.dataset.tab;
   if(t==='room'){if(sessionId)show('app');else if(token)checkIn();else showQueue('notoken')}
   else if(t==='waves')show('waves');
   else if(t==='matches')show('matches');
@@ -1657,10 +1940,11 @@ $('#qmatches').addEventListener('click',function(e){
   var b=e.target.closest('[data-qchat]');if(!b)return;
   openChat(b.dataset.qchat);
 });
+$('#liketoast').addEventListener('click',function(){hideLikeToast();show('waves')});
 $('#room').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
   var id=b.dataset.id,act=b.dataset.act;
-  if(act==='wave')doWave(id);else if(act==='pass')doPass(id);
+  if(act==='wave')doWave(id,b);else if(act==='pass')doPass(id);
   else if(act==='chat')openChat(id);
   else if(act==='safety')safetySheet(id);
   else if(act==='likes')show('waves');
