@@ -566,7 +566,7 @@ h3{font-size:16px;line-height:1.2;font-weight:700}
       <section class="screen" id="s-queue">
         <div class="row"><span class="logo"><svg width="32" height="22" viewBox="0 0 30 20"><circle cx="10" cy="10" r="9" fill="#2E48F0" opacity=".92"/><circle cx="20" cy="10" r="9" fill="#FF5B4A" opacity=".92"/></svg>Overlap</span><span class="spacer"></span><span class="tag">Live test</span></div>
         <h2 id="qtitle">You’re in the test queue 🙌</h2>
-        <p class="muted" id="qmsg" style="margin-top:-6px">Your profile is saved. Mitchell/Alfred will approve your account in a sec — this page re-checks every few seconds, or tap Re-check.</p>
+        <p class="muted" id="qmsg" style="margin-top:-6px">Your profile is saved. The Overlap team will approve your account in a sec — this page re-checks every few seconds, or tap Re-check.</p>
         <div class="grow"></div>
         <button class="btn" data-a="lrecheck">Re-check</button>
       </section>
@@ -1306,8 +1306,8 @@ function liveSendLink(btn){
 function showQueue(mode){
   L.queueMode=mode;
   var t=$('#qtitle'),m=$('#qmsg');if(!t){show('queue');return}
-  if(mode==='verify'){t.textContent='You’re in the test queue 🙌';m.textContent='Your profile is saved. Mitchell/Alfred will approve your account in a sec — this page re-checks every few seconds, or tap Re-check.'}
-  else if(mode==='room'){t.textContent='You’re approved ✓';m.textContent='The venue session is not open yet. When Mitchell opens it, this page checks you in automatically — or tap Re-check.'}
+  if(mode==='verify'){t.textContent='You’re in the test queue 🙌';m.textContent='Your profile is saved. The Overlap team will approve your account in a sec — this page re-checks every few seconds, or tap Re-check.'}
+  else if(mode==='room'){t.textContent='You’re approved ✓';m.textContent='The venue session is not open yet. When the venue opens it, this page checks you in automatically — or tap Re-check.'}
   else{t.textContent='Scan the venue sign 📷';m.textContent='Open Overlap from the QR sign at the venue so we know where to check you in.'}
   show('queue');
 }
