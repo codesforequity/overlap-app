@@ -140,6 +140,17 @@ canvas.qr{background:#fff;border-radius:10px;padding:8px}
         <span id="geo-note" class="small muted"></span>
       </div>
       <p class="small muted mt">Coordinates power the location check in: one QR works at every venue, and the app uses the phone location once, at check in, to route the scan to the right room. Fill them in for every new venue.</p>
+      <div class="grid2">
+        <div><label for="v-tz">Timezone</label>
+          <select id="v-tz">
+            <option>America/New_York</option><option>America/Chicago</option>
+            <option>America/Denver</option><option>America/Los_Angeles</option>
+            <option>America/Anchorage</option><option>Pacific/Honolulu</option><option>UTC</option>
+          </select>
+        </div>
+        <div><label for="v-start-time">Daily start time (if always running)</label><input id="v-start-time" type="time" value="18:00"></div>
+      </div>
+      <label style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--body)"><input id="v-always" type="checkbox" style="width:auto;margin-right:8px">Always running: open a fresh 24 hour window every day at the start time, no manual opening</label>
       <div class="mt"><button id="add-venue" class="grad">Add venue</button></div>
     </div>
   </div>
@@ -160,7 +171,25 @@ canvas.qr{background:#fff;border-radius:10px;padding:8px}
 
     <div id="d-live" class="mt"></div>
 
-    <h2>Open a night</h2>
+    <h2>Always running</h2>
+    <div class="card">
+      <label style="text-transform:none;letter-spacing:0;font-size:15px;color:#fff"><input id="d-always" type="checkbox" style="width:auto;margin-right:8px">This venue runs itself</label>
+      <p class="small muted mt" id="d-mode-status"></p>
+      <div class="grid2">
+        <div><label for="d-start-time">Daily start time</label><input id="d-start-time" type="time"></div>
+        <div><label for="d-tz">Timezone</label>
+          <select id="d-tz">
+            <option>America/New_York</option><option>America/Chicago</option>
+            <option>America/Denver</option><option>America/Los_Angeles</option>
+            <option>America/Anchorage</option><option>Pacific/Honolulu</option><option>UTC</option>
+          </select>
+        </div>
+      </div>
+      <div class="mt"><button id="save-mode" class="primary">Save running mode</button></div>
+      <p class="small muted mt">With always running on, a fresh 24 hour window opens every day at the start time and the room never needs a human to open it. The daily window reopens itself even if it gets closed by hand; use one off nights below for specials on top of it.</p>
+    </div>
+
+    <h2 id="d-open-title">Open a night</h2>
     <div class="card">
       <div class="row">
         <span class="small muted">Open now for:</span>
@@ -276,12 +305,13 @@ async function loadVenues(){
   var rows = '';
   for(var i=0;i<venues.length;i++){
     var v = venues[i];
+    if(v.always_open){ await sb.rpc('get_or_create_current_session', { p_venue_id: v.id }); }
     var st = await sb.rpc('get_venue_stats', { p_venue_id: v.id });
     var s = st.error ? null : st.data;
     venueStats[v.id] = s;
     var live = s && s.open_session;
     var pill = live
-      ? '<span class="pill live"><span class="dot"></span>Live, '+s.open_session.checked_in_now+' in the room</span>'
+      ? '<span class="pill live"><span class="dot"></span>'+(v.always_open ? 'Always on, ' : 'Live, ')+s.open_session.checked_in_now+' in the room</span>'
       : '<span class="pill"><span class="dot"></span>Closed</span>';
     rows += '<tr class="clickable" data-venue="'+v.id+'"><td><strong>'+esc(v.name)+'</strong><br><span class="small muted">'+esc(v.address||'')+'</span></td>'
       + '<td>'+pill+'</td>'
@@ -339,6 +369,9 @@ $('add-venue').addEventListener('click', async function(){
       address: [addr, city].filter(Boolean).join(', ') || null,
       lat: isNaN(lat) ? null : lat,
       lng: isNaN(lng) ? null : lng,
+      timezone: $('v-tz').value,
+      always_open: $('v-always').checked,
+      daily_start_time: $('v-always').checked && $('v-start-time').value ? $('v-start-time').value : null,
       session_length_minutes: 1440
     }).select().single();
     if(!r.error){ result = r.data; break; }
@@ -347,7 +380,7 @@ $('add-venue').addEventListener('click', async function(){
   }
   clearMsg();
   showMsg('ok', result.name + ' added. Open its first night from the venue page.');
-  $('v-name').value=''; $('v-address').value=''; $('v-lat').value=''; $('v-lng').value='';
+  $('v-name').value=''; $('v-address').value=''; $('v-lat').value=''; $('v-lng').value=''; $('v-always').checked=false;
   loadVenues();
 });
 
@@ -361,6 +394,9 @@ async function openVenue(id){
   $('pane-detail').classList.remove('hidden');
   $('d-name').textContent = currentVenue.name;
   $('d-addr').textContent = currentVenue.address || '';
+  $('d-always').checked = !!currentVenue.always_open;
+  $('d-start-time').value = currentVenue.daily_start_time ? String(currentVenue.daily_start_time).slice(0,5) : '18:00';
+  $('d-tz').value = currentVenue.timezone || 'America/New_York';
   var link = 'https://overlapboston.com/?venue=' + currentVenue.public_token;
   $('d-link').textContent = link;
   if(window.QRCode){ QRCode.toCanvas($('d-qr'), link, { width: 132, margin: 0 }, function(){}); }
@@ -376,8 +412,29 @@ function toLocalInput(d){
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
 }
 
+function fmtTimeOfDay(t){
+  if(!t) return '';
+  var parts = String(t).split(':');
+  var d = new Date(); d.setHours(Number(parts[0]), Number(parts[1]||0), 0, 0);
+  return d.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+}
+
+var dailyWindowId = null;
 async function refreshDetail(){
   if(!currentVenue) return;
+  dailyWindowId = null;
+  if(currentVenue.always_open){
+    var rs = await sb.rpc('get_or_create_current_session', { p_venue_id: currentVenue.id });
+    if(!rs.error && rs.data) dailyWindowId = rs.data.id;
+  }
+  if(currentVenue.always_open && currentVenue.daily_start_time){
+    $('d-mode-status').textContent = 'Live now, resets daily at ' + fmtTimeOfDay(currentVenue.daily_start_time) + ' (' + (currentVenue.timezone || 'America/New_York') + '). A fresh 24 hour window opens on its own every day.';
+  } else if(currentVenue.always_open){
+    $('d-mode-status').textContent = 'Always running is on, but no daily start time is set yet. Pick one below and save, or the venue cannot run itself.';
+  } else {
+    $('d-mode-status').textContent = 'Off. This venue only runs the nights you open by hand below.';
+  }
+  $('d-open-title').textContent = currentVenue.always_open ? 'Open a one off night' : 'Open a night';
   var st = await sb.rpc('get_venue_stats', { p_venue_id: currentVenue.id });
   var s = st.error ? null : st.data;
   if(st.error) showMsg('err','Could not load stats: '+st.error.message);
@@ -396,15 +453,21 @@ async function refreshDetail(){
   sessions.forEach(function(x){
     var stt = sessionState(x);
     if(stt.key === 'live'){
-      liveHtml = '<div class="card" style="border-color:rgba(47,175,134,.5)"><div class="row spread"><div><strong style="color:#fff">Live now</strong><br><span class="small muted">Started '+fmtDT(x.starts_at)+', ends '+fmtDT(x.ends_at)+'</span></div><button class="danger" data-close="'+x.id+'">Close this session</button></div></div>';
+      var isDaily = currentVenue.always_open && x.id === dailyWindowId;
+      var right = isDaily
+        ? '<span class="pill live"><span class="dot"></span>Daily window</span>'
+        : '<button class="danger" data-close="'+x.id+'">Close this session</button>';
+      liveHtml = '<div class="card" style="border-color:rgba(47,175,134,.5)"><div class="row spread"><div><strong style="color:#fff">Live now</strong><br><span class="small muted">Started '+fmtDT(x.starts_at)+', ends '+fmtDT(x.ends_at)+'</span></div>'+right+'</div></div>';
     }
   });
   $('d-live').innerHTML = liveHtml;
   $('d-sessions').innerHTML = sessions.length ? '<table><thead><tr><th>Window</th><th>Status</th><th></th></tr></thead><tbody>' +
     sessions.map(function(x){
       var stt = sessionState(x);
-      var closeBtn = (stt.key==='live' || stt.key==='soon') ? ' <button class="small danger" data-close="'+x.id+'">Close</button>' : '';
-      return '<tr><td>'+fmtDT(x.starts_at)+' to '+fmtDT(x.ends_at)+'</td><td>'+stt.label+'</td><td style="white-space:nowrap"><button class="small" data-recap="'+x.id+'">Recap</button>'+closeBtn+'</td></tr>';
+      var isDaily = currentVenue.always_open && x.id === dailyWindowId;
+      var closeBtn = (!isDaily && (stt.key==='live' || stt.key==='soon')) ? ' <button class="small danger" data-close="'+x.id+'">Close</button>' : '';
+      var tag = isDaily ? ' <span class="pill live"><span class="dot"></span>Daily</span>' : '';
+      return '<tr><td>'+fmtDT(x.starts_at)+' to '+fmtDT(x.ends_at)+'</td><td>'+stt.label+tag+'</td><td style="white-space:nowrap"><button class="small" data-recap="'+x.id+'">Recap</button>'+closeBtn+'</td></tr>';
     }).join('') + '</tbody></table>'
     : '<p class="small muted" style="padding:12px">No sessions yet. Open the first night above.</p>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(el){
@@ -444,6 +507,25 @@ async function closeSession(id){
   refreshDetail(); loadVenues();
 }
 $('copy-link').addEventListener('click', function(){ copyText($('d-link').textContent, 'Link copied.'); });
+
+$('save-mode').addEventListener('click', async function(){
+  if(!currentVenue) return;
+  var on = $('d-always').checked;
+  var t = $('d-start-time').value;
+  if(on && !t){ showMsg('err','Pick a daily start time, or turn always running off.'); return; }
+  var r = await sb.from('venues').update({
+    always_open: on,
+    daily_start_time: on ? t : null,
+    timezone: $('d-tz').value
+  }).eq('id', currentVenue.id).select().single();
+  if(r.error){ showMsg('err','Could not save the running mode: '+r.error.message); return; }
+  currentVenue = r.data;
+  clearMsg();
+  showMsg('ok', on
+    ? currentVenue.name + ' is always running now. A fresh window opens daily at ' + fmtTimeOfDay(currentVenue.daily_start_time) + '.'
+    : currentVenue.name + ' is back to manual nights.');
+  refreshDetail(); loadVenues();
+});
 
 var recapText = '';
 async function openRecap(sessionId){
