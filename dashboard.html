@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner Dashboard | Overlap</title>
+<meta name="description" content="Run your Overlap venue: open event nights, watch check ins live, and read the morning after recap.">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --black:#000000; --card:#111116; --card2:#17171f; --ink:#0A0A0F;
+  --hair:rgba(255,255,255,.14); --body:#C9C6D6; --muted:#8E8AA3;
+  --violet:#7B61FF; --green:#2FAF86; --coral:#FF5B4A;
+  --sunset:linear-gradient(45deg,#1D1670 0%,#6B2BD9 22%,#C2247F 48%,#F0383F 72%,#FF7A2F 88%,#FFB347 100%);
+  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--black);color:var(--body);font-family:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 64px}
+header{border-bottom:1px solid var(--hair);padding:16px 0;margin-bottom:28px}
+.head-flex{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.wordmark{font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:.08em;color:#fff}
+.head-sub{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--violet)}
+.head-right{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+h1{font-family:var(--display);font-weight:900;color:#fff;font-size:30px;letter-spacing:-.02em;margin-bottom:6px}
+h2{font-family:var(--display);font-weight:900;color:#fff;font-size:21px;letter-spacing:-.01em;margin:30px 0 12px}
+h3{color:#fff;font-size:16px;margin-bottom:8px}
+p.sub{color:var(--muted);margin-bottom:20px;max-width:60ch}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:20px;margin-bottom:16px}
+button{font-family:var(--text);font-weight:700;font-size:14px;border-radius:999px;border:1px solid var(--hair);background:var(--card2);color:#fff;padding:10px 18px;cursor:pointer}
+button:hover{border-color:rgba(255,255,255,.4)}
+button.primary{background:#fff;color:var(--ink);border-color:#fff}
+button.grad{background:var(--sunset);border:none;color:#fff}
+button.danger{border-color:rgba(255,91,74,.5);color:var(--coral)}
+button.small{padding:6px 13px;font-size:13px}
+button:disabled{opacity:.45;cursor:default}
+input,select{font-family:var(--text);font-size:15px;background:var(--ink);color:#fff;border:1px solid var(--hair);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus{outline:2px solid var(--violet);outline-offset:1px}
+label{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+label:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row.spread{justify-content:space-between}
+.mt{margin-top:14px}.mb{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--hair)}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--body);vertical-align:top}
+td strong{color:#fff}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:rgba(255,255,255,.03)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:4px 11px;border:1px solid var(--hair);color:var(--muted);white-space:nowrap}
+.pill.live{color:#fff;border-color:rgba(47,175,134,.6)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.pill.live .dot{background:var(--green);box-shadow:0 0 8px var(--green)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:16px}
+.stat .num{font-family:var(--display);font-weight:900;font-size:32px;color:#fff;line-height:1}
+.stat .lbl{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.tabs{display:flex;gap:8px;margin-bottom:22px}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);border-color:#fff}
+.msg{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:none}
+.msg.err{display:block;background:rgba(255,91,74,.12);border:1px solid rgba(255,91,74,.4);color:#ffb3ab}
+.msg.ok{display:block;background:rgba(47,175,134,.12);border:1px solid rgba(47,175,134,.4);color:#a9e8d2}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;word-break:break-all}
+.muted{color:var(--muted)} .small{font-size:13px}
+.recap-box{background:var(--ink);border:1px solid var(--hair);border-radius:12px;padding:16px;white-space:pre-wrap;font-size:15px;color:#fff}
+canvas.qr{background:#fff;border-radius:10px;padding:8px}
+.hidden{display:none !important}
+.signin{max-width:420px;margin:8vh auto 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="head-flex">
+    <span class="wordmark">OVERLAP</span>
+    <span class="head-sub">Owner Dashboard</span>
+    <div class="head-right">
+      <span id="whoami"></span>
+      <button id="signout" class="small hidden">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<div id="msg" class="msg"></div>
+
+<!-- Sign in -->
+<section id="view-signin" class="signin hidden">
+  <h1>Sign in</h1>
+  <p class="sub">Enter your email and we will send you a sign in link. This dashboard is for Overlap owners and venue managers.</p>
+  <div class="card">
+    <label for="email">Email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@yourbar.com">
+    <div class="mt"><button id="sendlink" class="primary" style="width:100%">Email me a sign in link</button></div>
+    <p id="sent-note" class="small muted mt hidden">Link sent. Check your inbox and open the link on this device.</p>
+  </div>
+</section>
+
+<!-- Not an admin -->
+<section id="view-denied" class="hidden">
+  <h1>This dashboard is for venue owners</h1>
+  <p class="sub">You are signed in, but this account does not run a venue on Overlap yet. If you own or manage a bar and want Overlap nights, request your venue and we will set you up.</p>
+  <div class="row">
+    <a href="https://overlapboston.com/bars.html"><button class="primary">Request your venue</button></a>
+    <button id="denied-signout">Sign out</button>
+  </div>
+</section>
+
+<!-- App -->
+<section id="view-app" class="hidden">
+  <div class="tabs" role="tablist">
+    <button id="tab-venues" role="tab" aria-selected="true">Venues</button>
+    <button id="tab-requests" role="tab" aria-selected="false">Venue requests</button>
+  </div>
+
+  <div id="pane-venues">
+    <div id="venue-list"></div>
+
+    <h2>Add a venue</h2>
+    <div class="card">
+      <div class="grid2">
+        <div><label for="v-name">Venue name</label><input id="v-name" type="text" placeholder="The Point"></div>
+        <div><label for="v-city">City</label><input id="v-city" type="text" placeholder="Boston"></div>
+      </div>
+      <label for="v-address">Street address</label>
+      <input id="v-address" type="text" placeholder="147 Hanover St">
+      <div class="grid2">
+        <div><label for="v-lat">Latitude</label><input id="v-lat" type="text" inputmode="decimal" placeholder="42.36166"></div>
+        <div><label for="v-lng">Longitude</label><input id="v-lng" type="text" inputmode="decimal" placeholder="-71.05708"></div>
+      </div>
+      <div class="row mt">
+        <button id="geocode" type="button">Find from address</button>
+        <span id="geo-note" class="small muted"></span>
+      </div>
+      <p class="small muted mt">Coordinates power the location check in: one QR works at every venue, and the app uses the phone location once, at check in, to route the scan to the right room. Fill them in for every new venue.</p>
+      <div class="mt"><button id="add-venue" class="grad">Add venue</button></div>
+    </div>
+  </div>
+
+  <div id="pane-requests" class="hidden">
+    <p class="sub">Bars that asked for Overlap through the website forms, newest first.</p>
+    <div class="card" style="padding:6px 10px"><div id="request-list"></div></div>
+  </div>
+
+  <div id="pane-detail" class="hidden">
+    <div class="row mb">
+      <button id="back" class="small">Back to venues</button>
+    </div>
+    <h1 id="d-name">Venue</h1>
+    <p class="sub" id="d-addr"></p>
+
+    <div class="stats" id="d-stats"></div>
+
+    <div id="d-live" class="mt"></div>
+
+    <h2>Open a night</h2>
+    <div class="card">
+      <div class="row">
+        <span class="small muted">Open now for:</span>
+        <button class="quick" data-hours="4">4 hours</button>
+        <button class="quick" data-hours="8">8 hours</button>
+        <button class="quick" data-hours="24">24 hours</button>
+      </div>
+      <div class="grid2 mt">
+        <div><label for="s-start">Starts</label><input id="s-start" type="datetime-local"></div>
+        <div><label for="s-end">Ends</label><input id="s-end" type="datetime-local"></div>
+      </div>
+      <div class="mt"><button id="open-night" class="primary">Open this night</button></div>
+      <p class="small muted mt">The room goes live at the start time and closes itself at the end time. People who check in stay in the room for up to 24 hours, and matches never expire.</p>
+    </div>
+
+    <h2>Sessions</h2>
+    <div class="card" style="padding:6px 10px"><div id="d-sessions"></div></div>
+
+    <h2>Share this venue</h2>
+    <div class="card">
+      <div class="row" style="align-items:flex-start">
+        <canvas id="d-qr" class="qr" width="148" height="148"></canvas>
+        <div style="flex:1;min-width:240px">
+          <h3>Direct link and QR for this venue</h3>
+          <p class="mono" id="d-link"></p>
+          <div class="row mt"><button id="copy-link" class="small">Copy link</button></div>
+          <p class="small muted mt">This link opens this venue's room directly. There is also one universal QR for every venue: it opens <span class="mono">https://overlapboston.com/app.html</span> and the location check in routes the guest to the room they are standing in. Print either one; the universal QR never has to change when venues do.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pane-recap" class="hidden">
+    <div class="row mb"><button id="recap-back" class="small">Back to venue</button></div>
+    <h1 id="r-title">Night recap</h1>
+    <p class="sub">The morning after numbers, ready to send to the venue or post.</p>
+    <div class="stats" id="r-stats"></div>
+    <div class="recap-box mt" id="r-text"></div>
+    <div class="row mt"><button id="copy-recap" class="primary">Copy recap</button></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+var SUPA_URL='https://kqlkldqdaqhvcqygngzt.supabase.co', SUPA_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
+var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+var me = null, currentVenue = null, venueStats = {};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function showMsg(kind, text){ var m=$('msg'); m.className='msg '+kind; m.textContent=text; window.scrollTo({top:0,behavior:'smooth'}); }
+function clearMsg(){ var m=$('msg'); m.className='msg'; m.textContent=''; }
+function fmtDT(iso){ if(!iso) return ''; return new Date(iso).toLocaleString([], {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); }
+function fmtD(iso){ if(!iso) return ''; return new Date(iso).toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'}); }
+function show(id){ ['view-signin','view-denied','view-app'].forEach(function(v){ $(v).classList.toggle('hidden', v!==id); }); }
+
+async function boot(){
+  var res = await sb.auth.getSession();
+  me = res.data.session ? res.data.session.user : null;
+  if(!me){ $('whoami').textContent=''; $('signout').classList.add('hidden'); show('view-signin'); return; }
+  $('whoami').textContent = me.email || '';
+  $('signout').classList.remove('hidden');
+  var adm = await sb.rpc('is_admin');
+  if(adm.error){ showMsg('err', 'Could not check dashboard access: '+adm.error.message); show('view-denied'); return; }
+  if(!adm.data){ show('view-denied'); return; }
+  show('view-app');
+  showPane('venues');
+  loadVenues();
+  loadRequests();
+}
+sb.auth.onAuthStateChange(function(){ boot(); });
+
+$('sendlink').addEventListener('click', async function(){
+  var email = $('email').value.trim();
+  if(!email){ showMsg('err','Enter your email first.'); return; }
+  clearMsg();
+  var r = await sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+  if(r.error){ showMsg('err', 'Could not send the link: '+r.error.message); return; }
+  $('sent-note').classList.remove('hidden');
+});
+function doSignOut(){ sb.auth.signOut(); }
+$('signout').addEventListener('click', doSignOut);
+$('denied-signout').addEventListener('click', doSignOut);
+
+function showPane(name){
+  $('tab-venues').setAttribute('aria-selected', name==='venues' ? 'true' : 'false');
+  $('tab-requests').setAttribute('aria-selected', name==='requests' ? 'true' : 'false');
+  $('pane-venues').classList.toggle('hidden', name!=='venues');
+  $('pane-requests').classList.toggle('hidden', name!=='requests');
+  $('pane-detail').classList.add('hidden');
+  $('pane-recap').classList.add('hidden');
+  if(name==='venues'){ $('pane-venues').classList.remove('hidden'); }
+  window.scrollTo({top:0});
+}
+$('tab-venues').addEventListener('click', function(){ showPane('venues'); });
+$('tab-requests').addEventListener('click', function(){ showPane('requests'); });
+$('back').addEventListener('click', function(){ showPane('venues'); loadVenues(); });
+
+function sessionState(s){
+  var now = Date.now(), a = new Date(s.starts_at).getTime(), b = new Date(s.ends_at).getTime();
+  if(s.status === 'closed') return {key:'closed', label:'Closed'};
+  if(s.status !== 'open') return {key:'closed', label:'Closed'};
+  if(now >= a && now < b) return {key:'live', label:'Live now'};
+  if(now < a) return {key:'soon', label:'Opens '+fmtDT(s.starts_at)};
+  return {key:'ended', label:'Ended'};
+}
+
+async function loadVenues(){
+  var r = await sb.from('venues').select('*').order('name');
+  if(r.error){ showMsg('err','Could not load venues: '+r.error.message); return; }
+  var venues = r.data || [];
+  var rows = '';
+  for(var i=0;i<venues.length;i++){
+    var v = venues[i];
+    var st = await sb.rpc('get_venue_stats', { p_venue_id: v.id });
+    var s = st.error ? null : st.data;
+    venueStats[v.id] = s;
+    var live = s && s.open_session;
+    var pill = live
+      ? '<span class="pill live"><span class="dot"></span>Live, '+s.open_session.checked_in_now+' in the room</span>'
+      : '<span class="pill"><span class="dot"></span>Closed</span>';
+    rows += '<tr class="clickable" data-venue="'+v.id+'"><td><strong>'+esc(v.name)+'</strong><br><span class="small muted">'+esc(v.address||'')+'</span></td>'
+      + '<td>'+pill+'</td>'
+      + '<td>'+(s ? s.total_check_ins : '')+' check ins<br><span class="small muted">'+(s ? s.total_matches : '')+' matches, '+(s ? s.total_sessions : '')+' nights</span></td></tr>';
+  }
+  $('venue-list').innerHTML = venues.length
+    ? '<div class="card" style="padding:6px 10px"><table><thead><tr><th>Venue</th><th>Status</th><th>All time</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+    : '<div class="card">No venues yet. Add the first one below.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-venue]'), function(el){
+    el.addEventListener('click', function(){ openVenue(el.getAttribute('data-venue')); });
+  });
+}
+
+async function loadRequests(){
+  var r = await sb.from('venue_requests').select('*').order('created_at', { ascending:false });
+  if(r.error){ $('request-list').innerHTML = '<p class="small muted" style="padding:12px">Could not load requests: '+esc(r.error.message)+'</p>'; return; }
+  var rows = (r.data||[]).map(function(q){
+    return '<tr><td><strong>'+esc(q.bar_name)+'</strong></td><td>'+esc(q.city)+'</td><td>'+esc(q.source)+'</td><td>'+fmtDT(q.created_at)+'</td></tr>';
+  }).join('');
+  $('request-list').innerHTML = rows
+    ? '<table><thead><tr><th>Bar</th><th>City</th><th>Source</th><th>Asked</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    : '<p class="small muted" style="padding:12px">No requests yet.</p>';
+}
+
+function slugify(s){
+  return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'venue';
+}
+
+$('geocode').addEventListener('click', async function(){
+  var q = [$('v-address').value.trim(), $('v-city').value.trim()].filter(Boolean).join(', ');
+  if(!q){ $('geo-note').textContent = 'Type the address and city first.'; return; }
+  $('geo-note').textContent = 'Looking it up...';
+  try{
+    var res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+    var data = await res.json();
+    if(data && data.length){
+      $('v-lat').value = Number(data[0].lat).toFixed(5);
+      $('v-lng').value = Number(data[0].lon).toFixed(5);
+      $('geo-note').textContent = 'Found: ' + data[0].display_name;
+    } else {
+      $('geo-note').textContent = 'No match found. Check the address, or paste the coordinates from a map.';
+    }
+  }catch(e){ $('geo-note').textContent = 'Lookup failed. Paste the coordinates from a map instead.'; }
+});
+
+$('add-venue').addEventListener('click', async function(){
+  var name = $('v-name').value.trim(), city = $('v-city').value.trim(), addr = $('v-address').value.trim();
+  var lat = parseFloat($('v-lat').value), lng = parseFloat($('v-lng').value);
+  if(!name){ showMsg('err','Give the venue a name.'); return; }
+  var base = slugify(name + ' ' + city), slug = base, n = 1, result = null;
+  while(!result){
+    var r = await sb.from('venues').insert({
+      name: name,
+      slug: slug,
+      address: [addr, city].filter(Boolean).join(', ') || null,
+      lat: isNaN(lat) ? null : lat,
+      lng: isNaN(lng) ? null : lng,
+      session_length_minutes: 1440
+    }).select().single();
+    if(!r.error){ result = r.data; break; }
+    if(r.error.code === '23505'){ n++; slug = base + '-' + n; continue; }
+    showMsg('err','Could not add the venue: '+r.error.message); return;
+  }
+  clearMsg();
+  showMsg('ok', result.name + ' added. Open its first night from the venue page.');
+  $('v-name').value=''; $('v-address').value=''; $('v-lat').value=''; $('v-lng').value='';
+  loadVenues();
+});
+
+async function openVenue(id){
+  var r = await sb.from('venues').select('*').eq('id', id).single();
+  if(r.error){ showMsg('err','Could not open that venue: '+r.error.message); return; }
+  currentVenue = r.data;
+  $('pane-venues').classList.add('hidden');
+  $('pane-requests').classList.add('hidden');
+  $('pane-recap').classList.add('hidden');
+  $('pane-detail').classList.remove('hidden');
+  $('d-name').textContent = currentVenue.name;
+  $('d-addr').textContent = currentVenue.address || '';
+  var link = 'https://overlapboston.com/?venue=' + currentVenue.public_token;
+  $('d-link').textContent = link;
+  if(window.QRCode){ QRCode.toCanvas($('d-qr'), link, { width: 132, margin: 0 }, function(){}); }
+  var now = new Date(); now.setSeconds(0,0);
+  var end = new Date(now.getTime() + 8*3600*1000);
+  $('s-start').value = toLocalInput(now);
+  $('s-end').value = toLocalInput(end);
+  refreshDetail();
+  window.scrollTo({top:0});
+}
+function toLocalInput(d){
+  var p = function(n){ return String(n).padStart(2,'0'); };
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+}
+
+async function refreshDetail(){
+  if(!currentVenue) return;
+  var st = await sb.rpc('get_venue_stats', { p_venue_id: currentVenue.id });
+  var s = st.error ? null : st.data;
+  if(st.error) showMsg('err','Could not load stats: '+st.error.message);
+  var cells = [
+    ['Nights run', s ? s.total_sessions : ''],
+    ['Total check ins', s ? s.total_check_ins : ''],
+    ['Total waves', s ? s.total_waves : ''],
+    ['Total matches', s ? s.total_matches : '']
+  ];
+  if(s && s.open_session) cells.push(['In the room now', s.open_session.checked_in_now]);
+  $('d-stats').innerHTML = cells.map(function(c){ return '<div class="stat"><div class="num">'+c[1]+'</div><div class="lbl">'+c[0]+'</div></div>'; }).join('');
+
+  var ss = await sb.from('venue_sessions').select('*').eq('venue_id', currentVenue.id).order('starts_at', { ascending:false });
+  var sessions = ss.data || [];
+  var liveHtml = '';
+  sessions.forEach(function(x){
+    var stt = sessionState(x);
+    if(stt.key === 'live'){
+      liveHtml = '<div class="card" style="border-color:rgba(47,175,134,.5)"><div class="row spread"><div><strong style="color:#fff">Live now</strong><br><span class="small muted">Started '+fmtDT(x.starts_at)+', ends '+fmtDT(x.ends_at)+'</span></div><button class="danger" data-close="'+x.id+'">Close this session</button></div></div>';
+    }
+  });
+  $('d-live').innerHTML = liveHtml;
+  $('d-sessions').innerHTML = sessions.length ? '<table><thead><tr><th>Window</th><th>Status</th><th></th></tr></thead><tbody>' +
+    sessions.map(function(x){
+      var stt = sessionState(x);
+      var closeBtn = (stt.key==='live' || stt.key==='soon') ? ' <button class="small danger" data-close="'+x.id+'">Close</button>' : '';
+      return '<tr><td>'+fmtDT(x.starts_at)+' to '+fmtDT(x.ends_at)+'</td><td>'+stt.label+'</td><td style="white-space:nowrap"><button class="small" data-recap="'+x.id+'">Recap</button>'+closeBtn+'</td></tr>';
+    }).join('') + '</tbody></table>'
+    : '<p class="small muted" style="padding:12px">No sessions yet. Open the first night above.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(el){
+    el.addEventListener('click', function(){ closeSession(el.getAttribute('data-close')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-recap]'), function(el){
+    el.addEventListener('click', function(){ openRecap(el.getAttribute('data-recap')); });
+  });
+}
+
+async function insertSession(startISO, endISO){
+  var r = await sb.from('venue_sessions').insert({
+    venue_id: currentVenue.id, starts_at: startISO, ends_at: endISO, status: 'open'
+  });
+  if(r.error){ showMsg('err','Could not open the night: '+r.error.message); return; }
+  clearMsg(); showMsg('ok','Night is set. The room goes live at '+fmtDT(startISO)+' and closes at '+fmtDT(endISO)+'.');
+  refreshDetail(); loadVenues();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.quick'), function(el){
+  el.addEventListener('click', function(){
+    var h = Number(el.getAttribute('data-hours'));
+    var a = new Date(), b = new Date(a.getTime() + h*3600*1000);
+    insertSession(a.toISOString(), b.toISOString());
+  });
+});
+$('open-night').addEventListener('click', function(){
+  var a = $('s-start').value, b = $('s-end').value;
+  if(!a || !b){ showMsg('err','Pick a start and an end time.'); return; }
+  var start = new Date(a), end = new Date(b);
+  if(end <= start){ showMsg('err','The end time has to be after the start time.'); return; }
+  insertSession(start.toISOString(), end.toISOString());
+});
+async function closeSession(id){
+  var r = await sb.from('venue_sessions').update({ status:'closed' }).eq('id', id);
+  if(r.error){ showMsg('err','Could not close the session: '+r.error.message); return; }
+  clearMsg(); showMsg('ok','Session closed.');
+  refreshDetail(); loadVenues();
+}
+$('copy-link').addEventListener('click', function(){ copyText($('d-link').textContent, 'Link copied.'); });
+
+var recapText = '';
+async function openRecap(sessionId){
+  var r = await sb.rpc('get_session_recap', { p_session_id: sessionId });
+  if(r.error){ showMsg('err','Could not load the recap: '+r.error.message); return; }
+  var d = r.data;
+  $('pane-detail').classList.add('hidden');
+  $('pane-recap').classList.remove('hidden');
+  $('r-title').textContent = d.venue_name + ' recap';
+  var cells = [
+    ['Check ins', d.check_ins], ['People in the room', d.unique_people],
+    ['Waves', d.waves], ['Matches', d.matches], ['Messages', d.messages]
+  ];
+  $('r-stats').innerHTML = cells.map(function(c){ return '<div class="stat"><div class="num">'+c[1]+'</div><div class="lbl">'+c[0]+'</div></div>'; }).join('');
+  recapText = d.venue_name + ' on Overlap, ' + fmtD(d.starts_at) + ': '
+    + d.check_ins + ' checked in, ' + d.waves + ' waves, ' + d.matches + ' matches, '
+    + d.messages + ' messages sent. And every match is still live this morning. Ours do not expire.';
+  $('r-text').textContent = recapText;
+  window.scrollTo({top:0});
+}
+$('recap-back').addEventListener('click', function(){
+  $('pane-recap').classList.add('hidden');
+  $('pane-detail').classList.remove('hidden');
+});
+$('copy-recap').addEventListener('click', function(){ copyText(recapText, 'Recap copied. Paste it into an email or a post.'); });
+
+function copyText(t, note){
+  function done(){ showMsg('ok', note); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = t; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ showMsg('err','Copy failed. Select the text and copy it by hand.'); }
+    document.body.removeChild(ta);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
