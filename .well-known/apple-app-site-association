@@ -4,7 +4,7 @@
     "details": [
       {
         "appID": "J65ZK4DDSG.com.overlapboston.app",
-        "paths": ["*"]
+        "paths": ["NOT /dashboard.html", "NOT /dashboard*", "*"]
       }
     ]
   }

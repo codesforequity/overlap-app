@@ -236,7 +236,7 @@ canvas.qr{background:#fff;border-radius:10px;padding:8px}
 
 <script>
 var SUPA_URL='https://kqlkldqdaqhvcqygngzt.supabase.co', SUPA_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
-var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON);
+var sb = window.supabase.createClient(SUPA_URL, SUPA_ANON, { auth: { storageKey: 'sb-overlap-dashboard-auth' } });
 var me = null, currentVenue = null, venueStats = {};
 
 function $(id){ return document.getElementById(id); }
@@ -250,7 +250,7 @@ function show(id){ ['view-signin','view-denied','view-app'].forEach(function(v){
 async function boot(){
   var res = await sb.auth.getSession();
   me = res.data.session ? res.data.session.user : null;
-  if(!me){ $('whoami').textContent=''; $('signout').classList.add('hidden'); show('view-signin'); return; }
+  if(!me || !me.email || me.is_anonymous){ $('whoami').textContent=''; $('signout').classList.add('hidden'); show('view-signin'); return; }
   $('whoami').textContent = me.email || '';
   $('signout').classList.remove('hidden');
   var adm = await sb.rpc('is_admin');
