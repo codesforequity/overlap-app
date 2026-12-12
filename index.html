@@ -6,7 +6,7 @@
 <title>Overlap: See Who's Here.</title>
 <meta name="description" content="Overlap is Tinder, but in real life. Scan the QR at the bar, see who's single in the room right now, wave, match, and say hi. Now opening rooms in Boston. Request your bar.">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%236B2BD9'/%3E%3Cstop offset='.5' stop-color='%23F0383F'/%3E%3Cstop offset='1' stop-color='%23FFB347'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='112' height='72' fill='url(%23g)'/%3E%3Ccircle cx='41' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='71' cy='36' r='26' fill='none' stroke='white' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/logo-two-squares.png">
 <script>
 /* Venue traffic never lands on marketing: a ?venue= param (bar QR, friends
    test link) forwards straight into the app, preserving all query params. */
@@ -91,6 +91,8 @@ a{-webkit-tap-highlight-color:transparent}
 .lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
 .lockup .wordmark{font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.08em;color:#fff}
 .mark{flex:none}
+img.mark{border-radius:24%}
+.lockup img.mark{width:38px;height:38px}
 
 /* ---------- CTA ---------- */
 .cta{
@@ -178,7 +180,7 @@ a{-webkit-tap-highlight-color:transparent}
 .hero .cta[data-in]{animation-duration:600ms;animation-delay:1150ms;--rise:16px}
 @keyframes rise{from{opacity:0;transform:translateY(var(--rise,24px))}to{opacity:1;transform:none}}
 
-/* hero phone: cycles through the app screens (Room, Liked, Matches, Chat) */
+/* hero phone: cycles through the app screens (Room, Liked, Matches, Profile, Chat) */
 .hero-side{display:flex;justify-content:center;margin-top:52px}
 @media (min-width:1024px){.hero-side{margin-top:0}}
 .phone-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -246,6 +248,36 @@ a{-webkit-tap-highlight-color:transparent}
 .hp-tab .hp-pip{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
 .hp-tab.on{background:#fff;color:#0A0A0F;border-color:#fff}
 .hp-tab.on .hp-pip{background:#ff5b4a}
+
+/* realistic phone screens: real photos, real app layout */
+.hp-subrow{display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-top:-4px}
+.hp-left{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#9a97ad}
+.hp-pcard{flex:none;background:#17171f;border:1px solid #2a2a38;border-radius:18px;overflow:hidden}
+.hp-photo{height:112px;background-size:cover;background-position:center 22%;position:relative}
+.hp-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 46%,rgba(0,0,0,.78))}
+.hp-pinfo{position:absolute;left:11px;right:11px;bottom:8px;z-index:1}
+.hp-pname{font-size:15px;font-weight:800;color:#fff;line-height:1.2}
+.hp-pdrink{font-size:10.5px;color:rgba(255,255,255,.85);line-height:1.35}
+.hp-pfoot{display:flex;justify-content:flex-end;padding:8px 10px}
+.hp-wavebtn{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--sunset);border-radius:999px;padding:7px 16px}
+.hp-wavedbtn{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c9c6d6;background:#26262f;border-radius:999px;padding:7px 14px}
+.hp-avaimg{width:46px;height:46px;border-radius:50%;flex:none;background-size:cover;background-position:center 22%}
+.hp-avaimg.sm{width:34px;height:34px}
+.hp-blurimg{filter:blur(5px)}
+.hp-tile .hp-tphoto{position:absolute;inset:0;background-size:cover;background-position:center 22%}
+.hp-tbadge{display:inline-grid;place-items:center;min-width:15px;height:15px;border-radius:8px;background:#ff3b30;color:#fff;font-size:9px;font-weight:800;padding:0 4px;margin-left:4px;vertical-align:2px}
+.hp-banner{height:148px;border-radius:18px;background-size:cover;background-position:center 22%;position:relative;flex:none;overflow:hidden}
+.hp-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.8))}
+.hp-banner .hp-pinfo{bottom:10px}
+.hp-matchpill{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--sunset);border-radius:999px;padding:4px 9px;margin-left:6px;vertical-align:2px}
+.hp-igrow{display:flex;align-items:center;gap:8px;background:#17171f;border:1px solid #2a2a38;border-radius:14px;padding:10px 12px}
+.hp-igrow svg{width:16px;height:16px;flex:none}
+.hp-ighandle{font-size:13px;font-weight:700;color:#fff}
+.hp-igsub{font-size:10.5px;color:#9a97ad;margin-left:auto}
+.hp-prompt{background:#17171f;border:1px solid #2a2a38;border-radius:14px;padding:10px 12px}
+.hp-prompt .hp-plabel{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8E8AA3}
+.hp-prompt .hp-ptext{font-size:13px;font-weight:600;color:#fff;margin-top:3px}
+.hp-bio{font-size:12px;line-height:1.5;color:#c9c6d6;padding:0 2px}
 </style>
 </head>
 <style>
@@ -434,33 +466,14 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 </style>
 <body>
 
-<!-- shared SVG defs: sunset gradient + lens clips -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="sunset" gradientUnits="userSpaceOnUse" x1="44" y1="64" x2="68" y2="8">
-      <stop offset="0" stop-color="#1D1670"/><stop offset=".22" stop-color="#6B2BD9"/>
-      <stop offset=".48" stop-color="#C2247F"/><stop offset=".72" stop-color="#F0383F"/>
-      <stop offset=".88" stop-color="#FF7A2F"/><stop offset="1" stop-color="#FFB347"/>
-    </linearGradient>
-    <clipPath id="lensClip"><circle cx="40" cy="36" r="28"/></clipPath>
-    <clipPath id="lensClip20"><circle cx="44" cy="36" r="20"/></clipPath>
-  </defs>
-</svg>
 
 <!-- ================= HERO ================= -->
 <header class="hero">
-  <svg class="hero-ghost" viewBox="0 0 112 72" aria-hidden="true">
-    <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="1.2"/>
-    <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="1.2"/>
-  </svg>
+  <img class="hero-ghost" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
   <div class="wrap">
     <nav>
       <a class="lockup" href="landing.html" aria-label="Overlap home">
-        <svg class="mark mark-draw" width="52" height="34" viewBox="0 0 112 72" role="img" aria-label="Overlap">
-          <circle class="lensfill" cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="#000"/>
-          <g class="gA"><circle class="ring" cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6" pathLength="100"/></g>
-          <g class="gB"><circle class="ring" cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6" pathLength="100"/></g>
-        </svg>
+        <img class="mark" src="assets/logo-two-squares.png" width="38" height="38" alt="Overlap">
         <span class="wordmark">OVERLAP</span>
       </a>
       <div class="head-nav">
@@ -478,7 +491,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
             <span data-in style="--i:2">Here.</span>
           </h1>
           <p class="sub" data-in>Scan the QR. See who's single in the room right now. Wave. Match. Say hi.</p>
-          <a class="cta" id="heroCta" href="app.html" data-in>Enter the room
+          <a class="cta" id="heroCta" href="#" data-enter-room data-in>Enter the room
             <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
           </a>
         </div>
@@ -489,40 +502,48 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
             <div class="hp-box">
               <div class="hp-screen on">
                 <div class="hp-head"><span class="hp-title">Boston</span><span class="hp-live"><span class="hp-pipdot"></span>Live now</span></div>
-                <p class="hp-count">12 people here now · your room closes in 23:41</p>
-                <div class="hp-card"><span class="hp-ava g1">S</span><span class="hp-who"><span class="hp-name">Sofia, 25</span><br><span class="hp-sub">Espresso martini</span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card"><span class="hp-ava g2">E</span><span class="hp-who"><span class="hp-name">Erin, 26</span><br><span class="hp-sub">Spicy margarita</span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card"><span class="hp-ava g3">D</span><span class="hp-who"><span class="hp-name">Dylan, 25</span><br><span class="hp-sub">Whatever is on tap</span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card"><span class="hp-ava g5">G</span><span class="hp-who"><span class="hp-name">Gianna, 23</span><br><span class="hp-sub">Aperol spritz</span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-tabs"><span class="act">Room</span><span>Liked</span><span>Matches</span><span>Profile</span></div>
+                <div class="hp-subrow"><span class="hp-left"><span class="hp-pipdot"></span>12 here now</span><span class="hp-left">Room closes in 23:41</span></div>
+                <div class="hp-pcard">
+                  <div class="hp-photo" style="background-image:url('assets/people/sofia.jpg')"><span class="hp-pinfo"><span class="hp-pname">Sofia</span><br><span class="hp-pdrink">My go-to drink order: espresso martini</span></span></div>
+                  <div class="hp-pfoot"><span class="hp-wavebtn">Wave</span></div>
+                </div>
+                <div class="hp-pcard">
+                  <div class="hp-photo" style="background-image:url('assets/people/natalie.jpg')"><span class="hp-pinfo"><span class="hp-pname">Natalie</span><br><span class="hp-pdrink">My go-to drink order: spicy margarita</span></span></div>
+                  <div class="hp-pfoot"><span class="hp-wavedbtn">Waved &#10003;</span></div>
+                </div>
+                <div class="hp-tabs"><span class="act">Room</span><span>Liked<span class="hp-tbadge">2</span></span><span>Matches</span><span>Profile</span></div>
               </div>
               <div class="hp-screen">
                 <div class="hp-head"><span class="hp-title">Liked you</span><span class="hp-new">3 new</span></div>
                 <p class="hp-count">Anonymous until you wave back</p>
-                <div class="hp-card hp-blur"><span class="hp-ava g2"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card hp-blur"><span class="hp-ava g4"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card hp-blur"><span class="hp-ava g6"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/hailey.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/grace.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
+                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/camila.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
                 <p class="hp-note"><b>Someone here likes you.</b> They stay anonymous until you wave back. Match, and you both see everything.</p>
                 <div class="hp-tabs"><span>Room</span><span class="act">Liked</span><span>Matches</span><span>Profile</span></div>
               </div>
               <div class="hp-screen">
                 <div class="hp-head"><span class="hp-title">Matches</span></div>
-                <p class="hp-count">9 matches · say hi in person</p>
+                <p class="hp-count">6 matches · say hi in person</p>
                 <div class="hp-grid">
-                  <div class="hp-tile g1"><span class="hp-badge">2</span><span class="hp-ini">S</span><span class="hp-tname">Sofia</span></div>
-                  <div class="hp-tile g2"><span class="hp-badge">1</span><span class="hp-ini">E</span><span class="hp-tname">Erin</span></div>
-                  <div class="hp-tile g5"><span class="hp-ini">N</span><span class="hp-tname">Natalie</span></div>
-                  <div class="hp-tile g4"><span class="hp-ini">H</span><span class="hp-tname">Hailey</span></div>
-                  <div class="hp-tile g3"><span class="hp-ini">G</span><span class="hp-tname">Grace</span></div>
-                  <div class="hp-tile g6"><span class="hp-ini">C</span><span class="hp-tname">Camila</span></div>
-                  <div class="hp-tile g2"><span class="hp-ini">B</span><span class="hp-tname">Brooke</span></div>
-                  <div class="hp-tile g1"><span class="hp-ini">L</span><span class="hp-tname">Lily</span></div>
-                  <div class="hp-tile g4"><span class="hp-ini">D</span><span class="hp-tname">Dylan</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/sofia.jpg')"></span><span class="hp-badge">2</span><span class="hp-tname">Sofia</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/erin.jpg')"></span><span class="hp-badge">1</span><span class="hp-tname">Erin</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/natalie.jpg')"></span><span class="hp-tname">Natalie</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/hailey.jpg')"></span><span class="hp-tname">Hailey</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/camila.jpg')"></span><span class="hp-tname">Camila</span></div>
+                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/dylan.jpg')"></span><span class="hp-tname">Dylan</span></div>
                 </div>
                 <div class="hp-tabs"><span>Room</span><span>Liked</span><span class="act">Matches</span><span>Profile</span></div>
               </div>
               <div class="hp-screen">
-                <div class="hp-head"><span class="hp-ava sm g1">S</span><span class="hp-who"><span class="hp-name">Sofia</span><br><span class="hp-sub">@sofia.marino</span></span><span class="hp-live"><span class="hp-pipdot"></span>Here now</span></div>
+                <div class="hp-banner" style="background-image:url('assets/people/sofia.jpg')"><span class="hp-pinfo"><span class="hp-pname" style="font-size:17px">Sofia, 25</span><span class="hp-matchpill">Matched</span><br><span class="hp-pdrink">Here now · Boston</span></span></div>
+                <div class="hp-igrow"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg><span class="hp-ighandle">@sofia.marino</span><span class="hp-igsub">Instagram</span></div>
+                <div class="hp-prompt"><p class="hp-plabel">My go-to drink order</p><p class="hp-ptext">Espresso martini</p></div>
+                <p class="hp-bio">New to Boston. Out with friends, and off my phone the second you say hi in person.</p>
+                <div class="hp-tabs"><span>Room</span><span>Liked</span><span>Matches</span><span class="act">Profile</span></div>
+              </div>
+              <div class="hp-screen">
+                <div class="hp-head"><span class="hp-avaimg sm" style="background-image:url('assets/people/sofia.jpg')"></span><span class="hp-who"><span class="hp-name">Sofia</span><br><span class="hp-sub">@sofia.marino</span></span><span class="hp-live"><span class="hp-pipdot"></span>Here now</span></div>
                 <div class="hp-bub in">Hey! We matched &#128075;</div>
                 <div class="hp-bub out">Hi! I think I just saw you by the bar</div>
                 <div class="hp-bub in">You did. Come say hi in person</div>
@@ -535,7 +556,8 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
             <button type="button" class="hp-tab on" data-go="0" role="tab" aria-selected="true"><span class="hp-pip"></span>Room</button>
             <button type="button" class="hp-tab" data-go="1" role="tab" aria-selected="false"><span class="hp-pip"></span>Liked</button>
             <button type="button" class="hp-tab" data-go="2" role="tab" aria-selected="false"><span class="hp-pip"></span>Matches</button>
-            <button type="button" class="hp-tab" data-go="3" role="tab" aria-selected="false"><span class="hp-pip"></span>Chat</button>
+            <button type="button" class="hp-tab" data-go="3" role="tab" aria-selected="false"><span class="hp-pip"></span>Profile</button>
+            <button type="button" class="hp-tab" data-go="4" role="tab" aria-selected="false"><span class="hp-pip"></span>Chat</button>
           </div>
         </div>
         </div>
@@ -543,6 +565,32 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     </div>
   </div>
 </header>
+
+<!-- ================= OPENING ALERTS ================= -->
+<section class="black alerts-sec" id="alerts">
+  <div class="wrap">
+    <div class="alert-card reveal">
+      <p class="kicker">Opening alerts</p>
+      <h2 class="display alert-h">Get the text when<br>a room opens.</h2>
+      <p class="lead alert-lead">Add your phone number to be alerted of events near you. When a room opens at a bar near you, we text you. That is the whole deal.</p>
+      <form class="alert-form" id="alertForm" novalidate>
+        <label class="field"><span>Phone number</span>
+          <input id="alertPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(617) 555-0123" required>
+        </label>
+        <label class="field"><span>Email (optional)</span>
+          <input id="alertEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com">
+        </label>
+        <button class="cta bar-submit" type="submit" id="alertSubmit">Alert me
+          <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+        </button>
+        <p class="meta bar-error" id="alertError" hidden>That didn't go through. Check the number and try again.</p>
+      </form>
+      <div class="bar-done" id="alertDone" hidden>
+        <p class="lead">You're in. We will text you when a room opens near you.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ================= HOW IT WORKS ================= -->
 <section class="black pad">
@@ -556,7 +604,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <div class="num">01</div>
         <div>
           <h3 class="display h3">Scan.
-            <svg class="mini" viewBox="0 0 112 72" aria-hidden="true"><circle cx="56" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/></svg>
+            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
           </h3>
           <p>Find the QR at the bar. No download. Just your camera.</p>
         </div>
@@ -565,7 +613,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <div class="num">02</div>
         <div>
           <h3 class="display h3">See who's here.
-            <svg class="mini" viewBox="0 0 112 72" aria-hidden="true"><circle cx="24" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/><circle cx="88" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/></svg>
+            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
           </h3>
           <p>Every single in the room, right now.</p>
         </div>
@@ -574,7 +622,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <div class="num">03</div>
         <div>
           <h3 class="display h3">Wave.
-            <svg class="mini" viewBox="0 0 112 72" aria-hidden="true"><circle cx="36" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/><circle cx="76" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/></svg>
+            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
           </h3>
           <p>See someone? Wave. They wave back? Match.</p>
         </div>
@@ -583,18 +631,14 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
         <div class="num">04</div>
         <div>
           <h3 class="display h3">Meet.
-            <svg class="mini" viewBox="0 0 112 72" aria-hidden="true"><circle cx="68" cy="36" r="20" clip-path="url(#lensClip20)" fill="url(#sunset)"/><circle cx="44" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/><circle cx="68" cy="36" r="20" fill="none" stroke="#fff" stroke-width="5"/></svg>
+            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
           </h3>
           <p>Swap Instagrams. Look up. Say hi.</p>
         </div>
       </div>
     </div>
     <div class="steps-cap reveal" style="--i:4">
-      <svg width="46" height="30" viewBox="0 0 112 72" role="img" aria-label="Overlap">
-        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
-        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-      </svg>
+      <img class="mark" src="assets/logo-two-squares.png" width="46" height="46" alt="Overlap">
     </div>
   </div>
 </section>
@@ -696,27 +740,19 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       <p class="lead">You're on the list. We'll bring Overlap to <span data-city>your city</span> bars soon.</p>
     </div>
   </div>
-  <svg class="venue-mark" viewBox="0 0 112 72" aria-hidden="true">
-    <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
-    <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-    <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-  </svg>
+  <img class="venue-mark" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
 </section>
 
 <!-- ================= FINAL CTA ================= -->
 <section class="grad pad-lg final" id="finalCta">
   <div class="wrap">
     <div class="reveal">
-      <svg class="mark" width="112" height="72" viewBox="0 0 112 72" role="img" aria-label="Overlap">
-        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="#000"/>
-        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-      </svg>
+      <img class="mark" src="assets/logo-two-squares.png" width="84" height="84" alt="Overlap">
     </div>
     <h2 class="display h2 reveal" style="--i:1">Boston,<br>your move.</h2>
     <p class="lead reveal" style="--i:2">Your person isn't on your phone. They're in the room.</p>
     <div class="reveal" style="--i:3">
-      <a class="cta" href="app.html">Make your move
+      <a class="cta" href="#" data-enter-room>Make your move
         <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
       </a>
     </div>
@@ -727,11 +763,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 <footer id="siteFooter">
   <div class="wrap foot-flex">
     <a class="lockup" href="landing.html" aria-label="Overlap back to top">
-      <svg class="mark" width="44" height="29" viewBox="0 0 112 72" role="img" aria-label="Overlap">
-        <circle cx="72" cy="36" r="28" clip-path="url(#lensClip)" fill="url(#sunset)"/>
-        <circle cx="40" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-        <circle cx="72" cy="36" r="28" fill="none" stroke="#fff" stroke-width="6"/>
-      </svg>
+      <img class="mark" src="assets/logo-two-squares.png" width="38" height="38" alt="Overlap">
       <span class="wordmark">OVERLAP</span>
     </a>
     <div class="foot-lines">
@@ -743,9 +775,69 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
   </div>
 </footer>
 
+
+<!-- ================= ENTER THE ROOM MODAL ================= -->
+<div class="modal" id="roomModal" hidden>
+  <div class="modal-backdrop" data-close-room></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <button type="button" class="modal-x" data-close-room aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <p class="kicker">Enter the room</p>
+    <h3 class="display modal-h" id="roomModalTitle">Almost in.</h3>
+    <p class="modal-lead">The app opens soon. Drop your phone and email and we will text you the moment a room opens near you.</p>
+    <form class="modal-form" id="roomForm" novalidate>
+      <label class="field"><span>Phone number</span>
+        <input id="roomPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(617) 555-0123" required>
+      </label>
+      <label class="field"><span>Email</span>
+        <input id="roomEmail" name="email" type="email" autocomplete="email" placeholder="you@email.com" required>
+      </label>
+      <button class="cta bar-submit" type="submit" id="roomSubmit">Alert me
+        <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <p class="meta bar-error" id="roomError" hidden>That didn't go through. Check both fields and try again.</p>
+    </form>
+    <div class="bar-done" id="roomDone" hidden>
+      <p class="lead">You're in. We will text you when a room opens near you.</p>
+    </div>
+  </div>
+</div>
+<style>
+/* ---------- opening alerts hook ---------- */
+.alerts-sec{padding-top:72px;padding-bottom:8px}
+@media (min-width:1024px){.alerts-sec{padding-top:110px}}
+.alert-card{border:1px solid var(--hair);border-radius:24px;padding:30px 24px;background:var(--card)}
+@media (min-width:1024px){.alert-card{padding:44px}}
+.alert-h{font-size:clamp(30px,7vw,46px);letter-spacing:-.03em;line-height:.95;margin-top:16px}
+.alert-lead{margin-top:16px;max-width:48ch}
+.alert-form{margin-top:30px;display:flex;flex-direction:column;gap:16px;max-width:560px}
+@media (min-width:1024px){
+  .alert-form{flex-direction:row;align-items:flex-end;max-width:860px}
+  .alert-form .field{flex:1}
+  .alert-form .bar-submit{width:auto;flex:none}
+}
+.alert-card .bar-done{margin-top:30px}
+
+/* ---------- enter the room modal ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.modal-card{position:relative;width:100%;max-width:440px;background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:30px 24px 28px}
+@media (min-width:1024px){.modal-card{padding:38px 34px 32px}}
+.modal-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.modal-x svg{width:17px;height:17px}
+.modal-h{font-size:34px;letter-spacing:-.03em;line-height:.95;margin-top:14px}
+.modal-lead{margin-top:14px;font-size:15.5px;line-height:1.55;color:var(--body)}
+.modal-form{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+.modal-form .bar-submit{width:100%}
+.modal-card .bar-done{margin-top:24px}
+body.modal-open{overflow:hidden}
+</style>
+
 <!-- sticky mobile CTA -->
 <div class="pill" id="stickyPill">
-  <a class="cta" href="app.html">Enter the room
+  <a class="cta" href="#" data-enter-room>Enter the room
     <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
   </a>
 </div>
@@ -854,6 +946,88 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       btn.disabled = false;
       if (err) err.hidden = false;
     });
+  });
+})();
+</script>
+<script>
+/* Lead captures: the alerts hook section and the Enter the Room modal both
+   post to sms_alerts (migration 22). Insert-only table, no read-back, and
+   no Prefer: return header, for the same reason as the bar form above.
+   Capture only: no SMS is sent yet. */
+(function () {
+  var SUPABASE_URL = 'https://kqlkldqdaqhvcqygngzt.supabase.co';
+  var ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtxbGtsZHFkYXFodmNxeWduZ3p0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzEwOTksImV4cCI6MjEwODgwNzA5OX0.8K7AfL1hc3v9Q1NxNyvkmiFGCRZb_OqQs9BUpUQ05k4';
+  function digits(v) { return (v || '').replace(/\D/g, ''); }
+  function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || ''); }
+  function postCapture(phone, email, source) {
+    return fetch(SUPABASE_URL + '/rest/v1/sms_alerts', {
+      method: 'POST',
+      headers: {
+        'apikey': ANON_KEY,
+        'Authorization': 'Bearer ' + ANON_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ phone: phone, email: email || null, source: source })
+    }).then(function (r) { if (!r.ok) throw new Error('insert failed: ' + r.status); });
+  }
+  function fail(errId, inputId, msg) {
+    var err = document.getElementById(errId);
+    if (err) { err.textContent = msg; err.hidden = false; }
+    var input = document.getElementById(inputId);
+    if (input) input.focus();
+  }
+  function wireForm(formId, phoneId, emailId, btnId, errId, doneId, source, emailRequired) {
+    var form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var phone = document.getElementById(phoneId).value.trim();
+      var email = document.getElementById(emailId).value.trim();
+      if (digits(phone).length < 7) { fail(errId, phoneId, 'Add a valid phone number.'); return; }
+      if (emailRequired && !emailOk(email)) { fail(errId, emailId, 'Add a valid email.'); return; }
+      if (!emailRequired && email && !emailOk(email)) { fail(errId, emailId, 'That email looks off. Fix it or leave it blank.'); return; }
+      var btn = document.getElementById(btnId);
+      var err = document.getElementById(errId);
+      btn.disabled = true;
+      if (err) err.hidden = true;
+      postCapture(phone, email, source).then(function () {
+        var done = document.getElementById(doneId);
+        form.hidden = true;
+        done.hidden = false;
+      }).catch(function () {
+        btn.disabled = false;
+        if (err) { err.textContent = "That didn't go through. Try again."; err.hidden = false; }
+      });
+    });
+  }
+  wireForm('alertForm', 'alertPhone', 'alertEmail', 'alertSubmit', 'alertError', 'alertDone', 'alerts', false);
+  wireForm('roomForm', 'roomPhone', 'roomEmail', 'roomSubmit', 'roomError', 'roomDone', 'enter_room', true);
+
+  /* Enter the Room modal: every [data-enter-room] CTA opens it instead of
+     navigating to the app. Later these CTAs point at the App Store. */
+  var modal = document.getElementById('roomModal');
+  if (!modal) return;
+  var lastFocus = null;
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    var p = document.getElementById('roomPhone');
+    if (p) setTimeout(function () { p.focus(); }, 60);
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.querySelectorAll('[data-enter-room]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); openModal(); });
+  });
+  modal.querySelectorAll('[data-close-room]').forEach(function (el) {
+    el.addEventListener('click', closeModal);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !modal.hidden) closeModal();
   });
 })();
 </script>
