@@ -21,78 +21,96 @@
 })();
 </script>
 <style>
+/* Redesign 2026-12-15: Claude design pass (website-redesign-spec-2026-12-15).
+   The hero phone screens are a 1:1 miniature of the real app (v2.html);
+   everything around them follows the spec. */
 :root{
   color-scheme:dark;
-  --black:#000000;
+  --bg:#000000;
+  --bg-alt:#08080C;
   --card:#111116;
-  --ink:#0A0A0F;
-  --hair:rgba(255,255,255,.14);
+  --hairline:rgba(255,255,255,.14);
+  --hairline-soft:rgba(255,255,255,.08);
+  --hairline-strong:rgba(255,255,255,.28);
+  --text:#FFFFFF;
   --body:#C9C6D6;
   --muted:#8E8AA3;
   --violet:#7B61FF;
-  --sunset:linear-gradient(45deg,#1D1670 0%,#6B2BD9 22%,#C2247F 48%,#F0383F 72%,#FF7A2F 88%,#FFB347 100%);
-  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Roboto,"Arial Black",Arial,sans-serif;
-  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --violet-lt:#A99BFF;
+  --live:#2FAF86;
+  --ink:#000000;
+  --grad-full:linear-gradient(180deg,#1D1670 0%,#6B2BD9 30%,#C2247F 62%,#F0383F 88%,#FF7A2F 100%);
+  --grad-accent:linear-gradient(135deg,#6B2BD9 0%,#C2247F 50%,#FF7A2F 100%);
+  --grad-text:linear-gradient(100deg,#9B7BFF 0%,#E0399A 45%,#FF7A2F 80%,#FFB347 100%);
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --text-f:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
   --ease-out:cubic-bezier(.16,1,.3,1);
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{background:var(--black);scroll-behavior:smooth}
+html{background:var(--bg);scroll-behavior:smooth}
 body{
-  background:var(--black);
+  background:var(--bg);
   color:var(--body);
-  font-family:var(--text);
-  font-size:17px;
+  font-family:var(--text-f);
+  font-size:16px;
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
+@media (min-width:1024px){body{font-size:17px}}
 ::selection{background:var(--violet);color:#000}
 :focus{outline:none}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}
 img,svg{display:block}
 a{-webkit-tap-highlight-color:transparent}
-.wrap{max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
-@media (min-width:1024px){.wrap{padding-left:64px;padding-right:64px}body{font-size:18px}}
+.wrap{max-width:1200px;margin:0 auto;
+  padding-left:max(20px,env(safe-area-inset-left));
+  padding-right:max(20px,env(safe-area-inset-right))}
+@media (min-width:600px){.wrap{padding-left:32px;padding-right:32px}}
+@media (min-width:1024px){.wrap{padding-left:48px;padding-right:48px}}
+section[id]{scroll-margin-top:72px}
 
 /* ---------- type ---------- */
 .display{
   font-family:var(--display);
   font-weight:900;
   text-transform:uppercase;
-  -webkit-text-stroke:.01em currentColor;
   text-wrap:balance;
   font-synthesis:none;
   hyphens:none;
   color:#fff;
 }
 .kicker{
-  font-family:var(--text);
-  font-weight:800;
+  font-family:var(--text-f);
+  font-weight:700;
   font-size:12px;
-  letter-spacing:.24em;
+  letter-spacing:.14em;
   text-transform:uppercase;
   line-height:1.2;
-  color:var(--violet);
+  color:var(--violet-lt);
 }
-.kicker.on-grad{color:#fff}
 @media (min-width:1024px){.kicker{font-size:13px}}
-.h1{font-size:clamp(52px,14.5vw,88px);letter-spacing:-.04em;line-height:.88}
-@media (min-width:1024px){.h1{font-size:clamp(96px,9vw,144px)}}
-.h2{font-size:clamp(36px,10.5vw,60px);letter-spacing:-.035em;line-height:.92}
-@media (min-width:1024px){.h2{font-size:clamp(64px,6.5vw,104px)}}
-.h3{font-size:24px;letter-spacing:-.02em;line-height:1}
-@media (min-width:1024px){.h3{font-size:28px}}
-.lead{font-size:19px;font-weight:500;line-height:1.45;color:var(--body)}
+.h1{font-size:clamp(46px,15.5vw,64px);letter-spacing:-.035em;line-height:.92}
+@media (min-width:1024px){.h1{font-size:clamp(88px,8.4vw,108px)}}
+.h2{font-size:clamp(34px,9.5vw,40px);letter-spacing:-.03em;line-height:.96}
+@media (min-width:1024px){.h2{font-size:56px}}
+.h3{font-family:var(--text-f);font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:#fff;text-wrap:balance}
+@media (min-width:1024px){.h3{font-size:24px}}
+.lead{font-size:19px;font-weight:400;line-height:1.45;color:var(--body);text-wrap:pretty}
 @media (min-width:1024px){.lead{font-size:22px}}
-.meta{font-size:13px;font-weight:500;letter-spacing:.02em;line-height:1.4;color:var(--muted)}
+.meta{font-size:13px;font-weight:500;letter-spacing:.01em;line-height:1.4;color:var(--muted)}
 @media (min-width:1024px){.meta{font-size:14px}}
+.grad-word{background:var(--grad-text);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent}
 
 /* ---------- logo lockup ---------- */
 .lockup{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
-.lockup .wordmark{font-family:var(--display);font-weight:900;font-size:18px;letter-spacing:.08em;color:#fff}
+.lockup .wordmark{font-family:var(--display);font-weight:800;font-size:18px;color:#fff}
 .mark{flex:none}
 img.mark{border-radius:24%}
-.lockup img.mark{width:38px;height:38px}
+.lockup img.mark{width:28px;height:28px}
+@media (min-width:1024px){.lockup img.mark{width:32px;height:32px}}
 
 /* ---------- CTA ---------- */
 .cta{
@@ -100,325 +118,373 @@ img.mark{border-radius:24%}
   background:#fff;color:var(--ink);
   border-radius:999px;
   min-height:56px;
-  padding:10px 10px 10px 28px;
-  font-family:var(--text);font-weight:800;font-size:15px;
-  letter-spacing:.1em;text-transform:uppercase;line-height:1;
+  padding:0 8px 0 24px;
+  font-family:var(--text-f);font-weight:700;font-size:17px;
+  line-height:1;
   text-decoration:none;
   transition:transform 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms,filter 200ms;
   -webkit-tap-highlight-color:transparent;
 }
-@media (min-width:1024px){.cta{font-size:16px}}
 .cta .disc{
-  width:38px;height:38px;border-radius:50%;flex:none;
-  background:var(--sunset);
+  width:40px;height:40px;border-radius:50%;flex:none;
+  background:var(--grad-accent);
   display:grid;place-items:center;color:#fff;
   transition:transform 200ms cubic-bezier(.2,.8,.2,1);
 }
-.cta .disc svg{width:18px;height:18px}
+.cta .disc svg{width:20px;height:20px}
 @media (hover:hover) and (pointer:fine){
-  .cta:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(240,56,63,.45)}
-  .cta:hover .disc svg{transform:translateX(4px)}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(194,36,127,.4)}
+  .cta:hover .disc svg{transform:translateX(3px)}
 }
-.cta:active{transform:scale(.97);filter:brightness(.92);transition-duration:90ms}
+.cta:active{transform:scale(.98);filter:brightness(.92);transition-duration:100ms}
 
 /* ---------- scroll reveal ---------- */
-.js .reveal{opacity:0;transform:translateY(24px);
-  transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out);
-  transition-delay:calc(min(var(--i,0),5)*80ms)}
+.js .reveal{opacity:0;transform:translateY(16px);
+  transition:opacity 500ms var(--ease),transform 500ms var(--ease);
+  transition-delay:calc(min(var(--i,0),3)*60ms)}
 .js .reveal.is-in{opacity:1;transform:none}
 
 /* ---------- hero ---------- */
-.hero{position:relative;overflow:hidden;background:var(--black);
-  min-height:100svh;display:flex;flex-direction:column}
-.hero::before{
-  content:"";position:absolute;inset:-10%;
-  background:var(--sunset);
-  animation:drift 24s ease-in-out infinite alternate;
+.hero{position:relative;overflow:clip;background:var(--bg);display:flex;flex-direction:column}
+.hero::after{
+  content:"";display:block;height:1px;margin-top:48px;opacity:.7;
+  background:linear-gradient(90deg,transparent 0%,#C2247F 30%,#FF7A2F 65%,transparent 100%);
 }
-@keyframes drift{from{transform:translate3d(0,0,0) scale(1.04)}to{transform:translate3d(0,-3%,0) scale(1.1)}}
 .hero .wrap{position:relative;z-index:1;width:100%;flex:1;display:flex;flex-direction:column}
-.hero nav{padding-top:max(22px,env(safe-area-inset-top));display:flex;align-items:center}
-.hero-main{flex:1;display:flex;flex-direction:column;justify-content:flex-end;
-  padding-top:64px;padding-bottom:64px}
-@media (min-width:1024px){.hero-main{padding-top:96px;padding-bottom:120px}}
-.hero .kicker{margin-bottom:22px}
-.hero h1 span{display:block}
-.hero .sub{margin-top:26px;max-width:34ch;text-transform:uppercase;letter-spacing:.04em;font-size:15px;line-height:1.6;color:rgba(255,255,255,.92);font-weight:500}
-@media (min-width:1024px){.hero .sub{font-size:17px}}
-.hero .cta{margin-top:36px;width:100%;justify-content:space-between}
-@media (min-width:1024px){.hero .cta{width:auto;min-width:320px}}
-.hero-ghost{
-  position:absolute;z-index:0;pointer-events:none;
-  width:150vw;max-width:none;right:-62vw;top:6%;
-  opacity:.14;
+.hero nav{min-height:calc(56px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);
+  display:flex;align-items:center}
+@media (min-width:1024px){.hero nav{min-height:calc(72px + env(safe-area-inset-top))}}
+.hero-main{flex:1;display:flex;flex-direction:column;justify-content:flex-start;padding-top:24px}
+.hero .kicker{margin-bottom:12px}
+.hero h1 span{display:block;white-space:nowrap}
+.hero .sub{margin-top:16px;max-width:30ch}
+.hero .cta{margin-top:24px;width:100%;justify-content:space-between}
+@media (min-width:1024px){.hero .cta{width:auto;min-width:272px}}
+.live-chip{margin-top:14px;display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--body)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--live);flex:none;
+  box-shadow:0 0 0 4px rgba(47,175,134,.18);
+  animation:dotPulse 2s ease-out infinite}
+@keyframes dotPulse{
+  0%{box-shadow:0 0 0 4px rgba(47,175,134,.18)}
+  70%{box-shadow:0 0 0 8px rgba(47,175,134,0)}
+  100%{box-shadow:0 0 0 4px rgba(47,175,134,0)}
 }
-@media (min-width:1024px){.hero-ghost{width:760px;right:-140px;top:50%;transform:translateY(-50%)}}
 .hero-grid{display:contents}
 @media (min-width:1024px){
-  .hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center;width:100%}
-  .hero-text{grid-column:1/8}
-  .hero-side{grid-column:8/13;display:flex;justify-content:center}
+  .hero{min-height:clamp(680px,100svh,860px);padding:64px 0 72px}
+  .hero::after{margin-top:0}
+  .hero-main{justify-content:center;padding-top:0}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;width:100%}
+  .hero-side{display:flex;justify-content:center}
 }
 
-/* hero load animation: rings draw, lock, type rises */
-.hero .mark-draw circle.ring{
-  stroke-dasharray:100;stroke-dashoffset:100;
-  transform-box:fill-box;transform-origin:center;transform:rotate(-90deg);
-  animation:draw 900ms cubic-bezier(.65,0,.35,1) both;
-}
-.hero .mark-draw .gA circle.ring{animation-delay:200ms}
-.hero .mark-draw .gB circle.ring{animation-delay:450ms}
-@keyframes draw{to{stroke-dashoffset:0}}
-.hero .mark-draw .gA{animation:lockA 450ms cubic-bezier(.34,1.4,.64,1) 1250ms both}
-.hero .mark-draw .gB{animation:lockB 450ms cubic-bezier(.34,1.4,.64,1) 1250ms both}
-@keyframes lockA{from{transform:translateX(-4px)}to{transform:none}}
-@keyframes lockB{from{transform:translateX(4px)}to{transform:none}}
-.hero .mark-draw .lensfill{opacity:0;animation:lensIn 500ms ease 1400ms both}
-@keyframes lensIn{to{opacity:1}}
-.hero [data-in]{animation:rise 700ms var(--ease-out) both;animation-delay:calc(700ms + var(--i,0)*90ms)}
-.hero .sub[data-in]{animation-delay:calc(700ms + 3*90ms)}
-.hero .cta[data-in]{animation-duration:600ms;animation-delay:1150ms;--rise:16px}
-@keyframes rise{from{opacity:0;transform:translateY(var(--rise,24px))}to{opacity:1;transform:none}}
+/* hero entrance: fade + rise, staggered */
+.hero [data-in]{animation:heroIn 600ms var(--ease) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes heroIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero-side{animation:stageIn 800ms var(--ease) 350ms both}
+@keyframes stageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 
-/* hero phone: cycles through the app screens (Room, Liked, Matches, Profile, Chat) */
-.hero-side{display:flex;justify-content:center;margin-top:52px}
-@media (min-width:1024px){.hero-side{margin-top:0}}
-.phone-wrap{display:flex;flex-direction:column;align-items:center;gap:18px}
-.phone{
-  width:min(292px,82vw);flex:none;
-  background:#0b0b10;border:1px solid rgba(255,255,255,.3);border-radius:44px;
-  padding:14px 12px 16px;
-  box-shadow:0 40px 80px rgba(0,0,0,.45);
+/* ---------- hero phone stage ---------- */
+.phone-stage{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:28px}
+@media (min-width:1024px){.phone-stage{margin-top:0}}
+.glow{
+  position:absolute;z-index:0;pointer-events:none;
+  width:460px;height:520px;left:50%;margin-left:-230px;top:40px;
+  background:
+    radial-gradient(55% 45% at 50% 72%, rgba(255,122,47,.38), rgba(255,122,47,0)),
+    radial-gradient(60% 50% at 50% 45%, rgba(194,36,127,.48), rgba(194,36,127,0)),
+    radial-gradient(70% 60% at 50% 25%, rgba(107,43,217,.55), rgba(107,43,217,0));
+  animation:glowBreathe 10s ease-in-out infinite alternate;
 }
-@media (min-width:1024px){.phone{transform:rotate(2deg)}}
-.phone .notch{width:88px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:2px auto 12px}
-.hp-box{position:relative;height:474px;border-radius:30px;overflow:hidden;background:#0b0b10}
-.hp-screen{position:absolute;inset:0;padding:6px 4px 2px;display:flex;flex-direction:column;gap:10px;
-  opacity:0;transform:translateY(12px) scale(.985);pointer-events:none;
+@keyframes glowBreathe{from{transform:scale(1);opacity:1}to{transform:scale(1.06);opacity:.85}}
+@media (min-width:1024px){.glow{width:680px;height:720px;margin-left:-340px;top:-20px}}
+.phone-tilt{position:relative;z-index:1}
+@media (min-width:1024px){.phone-tilt{transform:rotate(2deg)}}
+.phone-frame{
+  position:relative;padding:1.5px;border-radius:44px;
+  background:linear-gradient(168deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.14) 22%,
+             rgba(255,255,255,.08) 55%, rgba(255,122,47,.6) 100%);
+  box-shadow:0 30px 60px -12px rgba(0,0,0,.85), 0 2px 0 rgba(255,255,255,.04) inset;
+}
+.phone-frame::before,.phone-frame::after{content:"";position:absolute;background:#1C1C24;border-radius:2px}
+.phone-frame::before{left:-2px;top:132px;width:3px;height:64px}
+.phone-frame::after{right:-2px;top:160px;width:3px;height:84px}
+.phone-bezel{padding:7px;border-radius:42.5px;background:#050508}
+.phone-screen{border-radius:36px;overflow:hidden;background:#0b0b10}
+@media (min-width:1024px){
+  .phone-frame{padding:2px;border-radius:50px}
+  .phone-bezel{padding:9px;border-radius:48px}
+  .phone-screen{border-radius:39px}
+}
+
+/* the miniature app viewport: 380px native width, scaled to fit the frame */
+.hp-box{position:relative;width:278px;height:492px;overflow:hidden;background:#0b0b10}
+@media (min-width:1024px){.hp-box{width:298px;height:527px}}
+@media (max-width:359px){.hp-box{width:252px;height:446px}}
+.hp-screen{position:absolute;inset:0;opacity:0;transform:translateY(12px) scale(.985);pointer-events:none;
   transition:opacity 550ms var(--ease-out),transform 550ms var(--ease-out)}
 .hp-screen.on{opacity:1;transform:none;pointer-events:auto}
-.hp-head{display:flex;align-items:center;gap:8px;padding:2px 2px 0}
-.hp-title{font-family:var(--display);font-weight:900;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#fff}
-.hp-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#2faf86}
-.hp-pipdot{width:7px;height:7px;border-radius:50%;background:#2faf86;flex:none}
-.hp-new{margin-left:auto;background:#ff3b30;color:#fff;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:5px 10px}
-.hp-count{font-size:11px;font-weight:600;color:#9a97ad;padding:0 2px;margin-top:-4px}
-.hp-card{display:flex;align-items:center;gap:11px;background:#17171f;border:1px solid #2a2a38;border-radius:18px;padding:11px 12px}
-.hp-ava{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;
-  font-family:var(--display);font-weight:900;font-size:16px;color:#fff}
-.hp-ava.sm{width:34px;height:34px;font-size:13px}
-.g1{background:linear-gradient(135deg,#6B2BD9,#C2247F)}
-.g2{background:linear-gradient(135deg,#F0383F,#FF7A2F)}
-.g3{background:linear-gradient(135deg,#1D4ED8,#38BDF8)}
-.g4{background:linear-gradient(135deg,#0E9F6E,#84CC16)}
-.g5{background:linear-gradient(135deg,#C2247F,#FFB347)}
-.g6{background:linear-gradient(135deg,#334155,#94A3B8)}
-.hp-who{flex:1;min-width:0}
-.hp-name{font-size:13.5px;font-weight:700;color:#fff;line-height:1.25}
-.hp-sub{font-size:11px;color:#9a97ad;line-height:1.35}
-.hp-wave{flex:none;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
-  color:#ff5b4a;border:1px solid #ff5b4a;border-radius:999px;padding:7px 11px;white-space:nowrap}
-.hp-blur .hp-ava{filter:blur(7px)}
-.hp-mask{height:10px;width:64%;border-radius:5px;background:rgba(255,255,255,.28)}
-.hp-mask.sm{width:42%;background:rgba(255,255,255,.16);margin-top:6px}
-.hp-note{background:#17171f;border:1px dashed #2a2a38;border-radius:18px;padding:13px 14px;
-  font-size:11.5px;line-height:1.55;color:#c9c6d6}
-.hp-note b{color:#fff}
-.hp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.hp-tile{position:relative;aspect-ratio:.82;border-radius:14px;overflow:hidden;display:grid;place-items:center}
-.hp-tile .hp-ini{font-family:var(--display);font-weight:900;font-size:22px;color:rgba(255,255,255,.92)}
-.hp-tile .hp-tname{position:absolute;left:0;right:0;bottom:0;padding:12px 8px 6px;font-size:9.5px;font-weight:700;color:#fff;
-  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.65))}
-.hp-badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;color:#fff;
-  font-size:10px;font-weight:800;display:grid;place-items:center;padding:0 5px;z-index:1}
-.hp-bub{max-width:79%;padding:9px 12px;border-radius:18px;font-size:12.5px;line-height:1.45}
-.hp-bub.in{background:#17171f;border:1px solid #2a2a38;color:#f2f0f7;align-self:flex-start;border-bottom-left-radius:6px}
-.hp-bub.out{background:#ff5b4a;color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
-.hp-input{margin-top:auto;display:flex;align-items:center;gap:9px;background:#17171f;border:1px solid #2a2a38;border-radius:999px;padding:8px 8px 8px 15px}
-.hp-input span{flex:1;font-size:12px;color:#8E8AA3}
-.hp-send{width:30px;height:30px;border-radius:50%;background:#ff5b4a;display:grid;place-items:center;flex:none}
-.hp-send svg{width:14px;height:14px}
-.hp-tabs{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid #2a2a38;padding:10px 2px 2px}
-.hp-tabs span{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6d6a80}
-.hp-tabs span.act{color:#ff5b4a}
-.hp-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.hp-tab{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);
-  color:rgba(255,255,255,.78);border-radius:999px;padding:8px 13px;cursor:pointer;
-  font-family:var(--text);font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.hp-tab .hp-pip{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
-.hp-tab.on{background:#fff;color:#0A0A0F;border-color:#fff}
-.hp-tab.on .hp-pip{background:#ff5b4a}
+.hp-app{position:absolute;top:0;left:50%;margin-left:-190px;width:380px;height:672px;flex:none;
+  transform:scale(.732);transform-origin:top center;
+  background:#0b0b10;color:#f4f4f7;overflow:hidden;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.35;text-align:left}
+@media (min-width:1024px){.hp-app{transform:scale(.784)}}
+@media (max-width:359px){.hp-app{transform:scale(.663)}}
+.hp-app img{display:block}
+.hp-app .a-pane{position:absolute;inset:0;display:flex;flex-direction:column;padding:20px 16px 0;background:#0b0b10}
+.hp-app .a-scroll{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:100px}
+.hp-app .a-scroll>*{flex-shrink:0}
+.hp-app h2.a-h2{font-size:24px;font-weight:800;margin:0 0 8px;letter-spacing:-.3px;color:#f4f4f7}
+/* app room header */
+.hp-app .a-venue{font-size:19px;font-weight:800}
+.hp-app .a-feed{display:flex;align-items:center;gap:8px;font-size:14px;color:#9a9aad;margin-top:2px}
+.hp-app .a-dotlive{width:9px;height:9px;border-radius:50%;background:#2faf86;display:inline-block;flex:none;
+  animation:a-pl 1.6s infinite,a-dotring 1.6s infinite}
+@keyframes a-pl{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes a-dotring{0%{box-shadow:0 0 0 0 rgba(47,175,134,.55)}100%{box-shadow:0 0 0 8px rgba(47,175,134,0)}}
+.hp-app .a-cd{font-variant-numeric:tabular-nums}
+/* app room components (values copied from v2.html) */
+.hp-app .a-sect{font-size:13px;font-weight:800;color:#9a9aad;text-transform:uppercase;letter-spacing:.7px;margin:22px 0 10px}
+.hp-app .a-liketeaser{display:block;width:100%;text-align:left;background:#17171f;border:1px solid #2a2a38;
+  border-radius:14px;color:#f4f4f7;font-size:15px;font-weight:700;padding:14px;margin:14px 0 0}
+.hp-app .a-pcard{background:#17171f;border:1px solid #2a2a38;border-radius:18px;overflow:hidden;margin-bottom:14px}
+.hp-app .a-phwrap{position:relative}
+.hp-app .a-ph{width:100%;height:300px;object-fit:cover;object-position:center 22%;display:block;background:#1f1f2a}
+.hp-app .a-pscrim{position:absolute;left:0;right:0;bottom:0;padding:30px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;pointer-events:none;text-align:left}
+.hp-app .a-pscrim .a-nm{font-size:21px;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hp-app .a-pscrim .a-pdrink{font-size:13px;color:rgba(255,255,255,.9);margin-top:2px}
+.hp-app .a-kebab{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.18);
+  color:#fff;font-size:14px;display:grid;place-items:center;opacity:.42;line-height:1}
+.hp-app .a-pbody{padding:14px}
+.hp-app .a-nm{font-size:21px;font-weight:800}
+.hp-app .a-prompt{margin:6px 0 0;font-size:15px;color:#f4f4f7}
+.hp-app .a-chip{display:inline-block;background:#1f1f2a;border:1px solid #2a2a38;border-radius:999px;
+  padding:5px 11px;font-size:13px;margin:8px 6px 0 0;color:#f4f4f7}
+.hp-app .a-igline{margin-top:10px;font-size:16px;font-weight:700}
+.hp-app .a-igline a{color:#ff5b4a;text-decoration:none}
+.hp-app .a-igline .a-igic{color:#ff5b4a}
+.hp-app .a-actions{display:flex;gap:10px;margin-top:14px}
+.hp-app .a-btn{flex:1;display:block;text-align:center;border-radius:14px;padding:16px;font-size:17px;font-weight:700;
+  background:#ff5b4a;color:#fff;min-height:56px}
+.hp-app .a-btn.ghost{background:#1f1f2a;color:#f4f4f7}
+.hp-app .a-wrow{display:flex;align-items:center;gap:10px;width:100%;background:#17171f;border:1px solid #2a2a38;border-radius:18px;padding:8px 12px;margin-bottom:14px;color:#f4f4f7;text-align:left}
+.hp-app .a-wthumb{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:#1f1f2a}
+.hp-app .a-wname{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-app .a-wstate{color:#9a9aad;font-size:13px;font-weight:700;flex:none}
+.hp-app .a-wchev{color:#9a9aad;font-size:19px;flex:none}
+.hp-app .a-leavewrap{text-align:center;margin:26px 0 2px}
+.hp-app .a-textbtn{color:#9a9aad;font-size:15px;font-weight:600;text-decoration:underline}
+/* app liked tab */
+.hp-app .a-likehead{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.15;margin:6px 0 0}
+.hp-app .a-muted{color:#9a9aad;font-size:16px;line-height:1.4}
+.hp-app .a-muted.small{font-size:13px}
+.hp-app .a-center{text-align:center}
+.hp-app .a-likesgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.hp-app .a-likecard{position:relative;overflow:hidden;aspect-ratio:1/1.12;border-radius:18px;
+  background:linear-gradient(160deg,#3d3d4b,#22222d 65%,#2e2e3b);display:flex;align-items:center;justify-content:center}
+.hp-app .a-likecard:after{content:'';position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.45));pointer-events:none}
+.hp-app .a-lheart{width:58px;height:58px;border-radius:50%;background:rgba(9,9,15,.62);display:flex;align-items:center;justify-content:center}
+.hp-app .a-lheart svg{width:27px;height:27px;fill:#8650D0}
+/* app matches tab */
+.hp-app .a-mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.hp-app .a-mtile{position:relative;border-radius:14px;overflow:hidden;background:#1f1f2a;aspect-ratio:3/4;display:block}
+.hp-app .a-mtile img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.hp-app .a-mname{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;font-size:13px;font-weight:700;
+  color:#fff;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.hp-app .a-mubadge{position:absolute;top:6px;right:6px;min-width:20px;height:20px;border-radius:10px;background:#ff3b30;
+  color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;padding:0 6px;z-index:2}
+/* app tab bar (opaque, as built) */
+.hp-app .a-tabbar{position:absolute;left:0;right:0;bottom:0;z-index:30;background:#0d0d14;border-top:1px solid #2a2a38}
+.hp-app .a-tabs{display:flex}
+.hp-app .a-tabbtn{flex:1;color:#9a9aad;padding:7px 0 6px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.hp-app .a-tabbtn svg{width:24px;height:24px}
+.hp-app .a-tabbtn.on{color:#ff5b4a}
+.hp-app .a-tabbadge{position:absolute;top:1px;left:calc(50% + 1px);min-width:18px;height:18px;border-radius:9px;
+  background:#ff3b30;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;padding:0 5px}
+/* app chat sheet */
+.hp-app .a-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:40}
+.hp-app .a-sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:#14141c;border-radius:20px 20px 0 0;
+  padding:18px 16px 16px;display:flex;flex-direction:column}
+.hp-app .a-chathead{display:flex;justify-content:space-between;align-items:flex-start}
+.hp-app .a-chatwho{display:flex;gap:10px;align-items:center}
+.hp-app .a-chatava{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.hp-app .a-sheet h2{font-size:20px;font-weight:800;margin:0;letter-spacing:-.3px;color:#f4f4f7}
+.hp-app .a-chatig{font-size:13px}
+.hp-app .a-chatig a{color:#ff5b4a;text-decoration:none;font-weight:700}
+.hp-app .a-kebab2{color:#9a9aad;font-size:15px;opacity:.42;padding:4px 7px;line-height:1}
+.hp-app .a-chatmsgs{display:flex;flex-direction:column;gap:8px;padding:10px 2px}
+.hp-app .a-msg{max-width:78%;padding:10px 13px;border-radius:16px;background:#1f1f2a;font-size:15px;align-self:flex-start;line-height:1.35;color:#f4f4f7}
+.hp-app .a-msg.me{background:#ff5b4a;color:#fff;align-self:flex-end}
+.hp-app .a-chatchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.hp-app .a-chatchip{background:#1f1f2a;border:1px solid #2a2a38;color:#f4f4f7;border-radius:999px;padding:8px 13px;font-size:14px}
+.hp-app .a-chatrow{display:flex;gap:8px;margin-top:10px}
+.hp-app .a-chatin{flex:1;background:#17171f;border:1px solid #2a2a38;border-radius:12px;color:#9a9aad;font-size:16px;padding:12px}
+.hp-app .a-sendbtn{width:auto;flex:none;display:block;text-align:center;border-radius:14px;padding:12px 18px;min-height:48px;
+  font-size:17px;font-weight:700;background:#ff5b4a;color:#fff}
+.hp-app .a-closebtn{margin-top:10px;display:block;text-align:center;border-radius:14px;padding:10px;min-height:46px;
+  font-size:15px;font-weight:700;background:#1f1f2a;color:#f4f4f7}
 
-/* realistic phone screens: real photos, real app layout */
-.hp-subrow{display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-top:-4px}
-.hp-left{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#9a97ad}
-.hp-pcard{flex:none;background:#17171f;border:1px solid #2a2a38;border-radius:18px;overflow:hidden}
-.hp-photo{height:112px;background-size:cover;background-position:center 22%;position:relative}
-.hp-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 46%,rgba(0,0,0,.78))}
-.hp-pinfo{position:absolute;left:11px;right:11px;bottom:8px;z-index:1}
-.hp-pname{font-size:15px;font-weight:800;color:#fff;line-height:1.2}
-.hp-pdrink{font-size:10.5px;color:rgba(255,255,255,.85);line-height:1.35}
-.hp-pfoot{display:flex;justify-content:flex-end;padding:8px 10px}
-.hp-wavebtn{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--sunset);border-radius:999px;padding:7px 16px}
-.hp-wavedbtn{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c9c6d6;background:#26262f;border-radius:999px;padding:7px 14px}
-.hp-avaimg{width:46px;height:46px;border-radius:50%;flex:none;background-size:cover;background-position:center 22%}
-.hp-avaimg.sm{width:34px;height:34px}
-.hp-blurimg{filter:blur(5px)}
-.hp-tile .hp-tphoto{position:absolute;inset:0;background-size:cover;background-position:center 22%}
-.hp-tbadge{display:inline-grid;place-items:center;min-width:15px;height:15px;border-radius:8px;background:#ff3b30;color:#fff;font-size:9px;font-weight:800;padding:0 4px;margin-left:4px;vertical-align:2px}
-.hp-banner{height:148px;border-radius:18px;background-size:cover;background-position:center 22%;position:relative;flex:none;overflow:hidden}
-.hp-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.8))}
-.hp-banner .hp-pinfo{bottom:10px}
-.hp-matchpill{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--sunset);border-radius:999px;padding:4px 9px;margin-left:6px;vertical-align:2px}
-.hp-igrow{display:flex;align-items:center;gap:8px;background:#17171f;border:1px solid #2a2a38;border-radius:14px;padding:10px 12px}
-.hp-igrow svg{width:16px;height:16px;flex:none}
-.hp-ighandle{font-size:13px;font-weight:700;color:#fff}
-.hp-igsub{font-size:10.5px;color:#9a97ad;margin-left:auto}
-.hp-prompt{background:#17171f;border:1px solid #2a2a38;border-radius:14px;padding:10px 12px}
-.hp-prompt .hp-plabel{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8E8AA3}
-.hp-prompt .hp-ptext{font-size:13px;font-weight:600;color:#fff;margin-top:3px}
-.hp-bio{font-size:12px;line-height:1.5;color:#c9c6d6;padding:0 2px}
+/* story-bar screen switcher (replaces the pill tabs) */
+.hp-switch{margin-top:20px;width:min(100%,350px);display:grid;grid-template-columns:repeat(5,1fr);column-gap:8px;position:relative;z-index:1}
+@media (min-width:1024px){.hp-switch{width:360px}}
+@media (max-width:359px){.hp-switch{column-gap:4px}}
+.hp-tab{display:flex;flex-direction:column;align-items:center;gap:12px;height:52px;padding:0;
+  background:none;border:0;cursor:pointer;font-family:var(--text-f);-webkit-tap-highlight-color:transparent}
+.hp-bar{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.hp-fill{position:absolute;inset:0;background:var(--grad-accent);transform:scaleX(0);transform-origin:left;border-radius:2px}
+.hp-tab.done .hp-fill{transform:scaleX(1);background:rgba(255,255,255,.55)}
+.hp-tab.on .hp-fill{animation:hpProg var(--cycle-ms,3800ms) linear forwards}
+@keyframes hpProg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hp-lab{font-size:13px;font-weight:600;letter-spacing:-.005em;line-height:16px;color:var(--muted);white-space:nowrap}
+@media (max-width:359px){.hp-lab{font-size:12px}}
+.hp-tab.on .hp-lab{color:#fff}
 </style>
 </head>
 <style>
 /* ---------- sections ---------- */
 section{position:relative}
-.grad{background:var(--sunset)}
-.black{background:var(--black)}
-.pad{padding-top:80px;padding-bottom:80px}
-@media (min-width:1024px){.pad{padding-top:144px;padding-bottom:144px}}
-.pad-lg{padding-top:96px;padding-bottom:96px}
-@media (min-width:1024px){.pad-lg{padding-top:160px;padding-bottom:160px}}
-.sec-head .kicker{margin-bottom:20px}
-.sec-head{margin-bottom:52px}
-@media (min-width:1024px){.sec-head{margin-bottom:72px}}
+.black{background:var(--bg)}
+.pad{padding-top:72px;padding-bottom:72px}
+@media (min-width:1024px){.pad{padding-top:120px;padding-bottom:120px}}
+.sec-head{margin-bottom:32px}
+.sec-head .kicker{margin-bottom:12px}
+@media (min-width:1024px){.sec-head{margin-bottom:56px}}
 
 /* ---------- how it works ---------- */
-.steps{position:relative}
-.steps::before{
-  content:"";position:absolute;top:8px;bottom:8px;left:43px;width:1px;
-  background:linear-gradient(180deg,rgba(123,97,255,0),rgba(123,97,255,.65) 12%,rgba(123,97,255,.65) 88%,rgba(123,97,255,0));
-}
-.step{position:relative;display:grid;grid-template-columns:88px 1fr;gap:18px;padding:30px 0}
-.step:first-child{padding-top:6px}
+.steps{display:block}
+.step{display:grid;grid-template-columns:64px 1fr;column-gap:16px;padding:24px 0;border-top:1px solid var(--hairline)}
+.step:last-child{border-bottom:1px solid var(--hairline)}
 .step .num{
-  font-family:var(--display);font-weight:900;font-size:88px;line-height:.8;letter-spacing:-.04em;
-  color:transparent;-webkit-text-stroke:1.5px rgba(123,97,255,.8);
+  font-family:var(--display);font-weight:900;font-size:48px;line-height:1;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1.25px rgba(255,255,255,.55);
+  font-variant-numeric:tabular-nums;
 }
-.step .h3{margin-bottom:10px;display:flex;align-items:center;gap:14px}
-.step p{max-width:44ch;text-transform:uppercase;letter-spacing:.03em;font-size:14px;line-height:1.65;color:var(--body)}
-.step .mini{flex:none;width:52px;height:auto}
-.steps-cap{margin:6px 0 0 20px}
+.step:last-child .num{
+  background:var(--grad-text);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;-webkit-text-stroke:0;
+}
+.step .h3{margin-top:2px}
+.step p{margin-top:6px;max-width:44ch;font-size:16px;line-height:1.55;color:var(--body)}
 @media (min-width:1024px){
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:36px}
-  .steps::before{left:0;right:0;top:47px;bottom:auto;width:auto;height:1px;
-    background:linear-gradient(90deg,rgba(123,97,255,0),rgba(123,97,255,.65) 10%,rgba(123,97,255,.65) 90%,rgba(123,97,255,0))}
-  .step{display:block;padding:0}
-  .step .num{font-size:120px;margin-bottom:26px}
-  .step .h3{flex-direction:column;align-items:flex-start;gap:16px}
-  .steps-cap{margin:56px 0 0}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+  .step{display:block;padding:24px 0 0}
+  .step:last-child{border-bottom:0}
+  .step .num{font-size:96px;-webkit-text-stroke-width:2px}
+  .step:last-child .num{-webkit-text-stroke:0}
+  .step .h3{margin-top:24px}
+  .step p{font-size:17px}
 }
 
 /* ---------- why it's different ---------- */
+.why-sec{background:var(--bg-alt);border-top:1px solid var(--hairline-soft);border-bottom:1px solid var(--hairline-soft)}
+.cards{display:flex;flex-direction:column;gap:12px}
 .glass{
-  background:rgba(0,0,0,.55);
-  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
-  border:1px solid rgba(255,255,255,.12);
-  border-radius:24px;padding:28px;
+  background:var(--card);
+  border:1px solid var(--hairline);
+  border-radius:20px;padding:24px;
 }
-.glass .h3{margin-bottom:12px}
-.glass p{text-transform:uppercase;letter-spacing:.03em;font-size:14px;line-height:1.65;color:rgba(255,255,255,.88)}
-.cards{display:flex;flex-direction:column;gap:16px}
+.glass::before{
+  content:"";display:block;width:28px;height:3px;border-radius:2px;
+  background:var(--grad-accent);margin-bottom:16px;
+}
+.glass p{margin-top:8px;font-size:16px;line-height:1.55;color:var(--body)}
 @media (min-width:1024px){
-  .diff-grid{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
-  .diff-head{position:sticky;top:48px;margin-bottom:0}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 }
-
-/* ---------- venue ---------- */
-.venue{overflow:hidden}
-.venue .wrap{position:relative;z-index:1}
-.venue-name{
-  font-size:clamp(72px,20vw,150px);letter-spacing:-.04em;line-height:.9;margin-top:26px;
-}
-@media (min-width:1024px){.venue-name{font-size:clamp(150px,13vw,230px)}}
-.venue-street{margin-top:20px;font-weight:800;font-size:14px;letter-spacing:.24em;text-transform:uppercase;color:#fff}
-.status{
-  margin-top:30px;display:inline-flex;align-items:center;gap:11px;
-  border:1px solid var(--hair);border-radius:999px;padding:12px 20px;min-height:44px;
-  font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fff;
-}
-.dot{position:relative;width:8px;height:8px;border-radius:50%;background:var(--violet);flex:none}
-.dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--violet);
-  animation:ping 2s cubic-bezier(0,0,.2,1) infinite}
-@keyframes ping{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}
-.venue-mark{
-  position:absolute;right:-70px;bottom:-56px;width:280px;opacity:.95;pointer-events:none;
-}
-@media (min-width:1024px){.venue-mark{right:4%;bottom:auto;top:50%;transform:translateY(-50%);width:400px}}
 
 /* ---------- final CTA ---------- */
-.final{text-align:center}
-.final .mark{margin:0 auto 34px}
-.final h2{margin-bottom:24px}
-.final .lead{max-width:40ch;margin:0 auto;text-transform:uppercase;letter-spacing:.04em;font-size:15px;line-height:1.6;color:rgba(255,255,255,.92)}
-@media (min-width:1024px){.final .lead{font-size:17px}.final h2{font-size:clamp(80px,9vw,150px)}}
+.final{
+  text-align:center;
+  padding:96px 0;
+  background:linear-gradient(180deg,#000 0,rgba(0,0,0,0) 140px),var(--grad-full);
+}
+@media (min-width:1024px){.final{padding:140px 0}}
+.final .mark{margin:0 auto 24px;width:56px;height:56px}
+@media (min-width:1024px){.final .mark{width:72px;height:72px}}
+.final h2{font-size:clamp(40px,12.5vw,56px);letter-spacing:-.035em;line-height:.94;margin-bottom:24px}
+@media (min-width:1024px){.final h2{font-size:88px}}
+.final .lead{max-width:40ch;margin:0 auto;font-size:19px;color:rgba(255,255,255,.9)}
+@media (min-width:1024px){.final .lead{font-size:22px}}
 .final .cta{margin-top:40px}
 
 /* ---------- footer ---------- */
-footer{background:var(--black);padding-top:56px;padding-bottom:40px}
-@media (min-width:1024px){footer{padding-top:72px;padding-bottom:48px}}
-.foot-lines{margin-top:30px;display:flex;flex-direction:column;gap:6px}
+footer{background:var(--bg);padding:40px 0 calc(40px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--hairline-soft)}
+@media (min-width:1024px){footer{padding:48px 0 calc(48px + env(safe-area-inset-bottom))}}
+footer .lockup img.mark{width:24px;height:24px}
+footer .lockup .wordmark{font-size:16px}
+.foot-lines{margin-top:16px;display:flex;flex-direction:column;gap:6px}
 .foot-lines .meta{color:var(--muted)}
 .ig-link{
-  color:var(--violet);text-decoration:none;font-weight:800;letter-spacing:.14em;
-  font-size:13px;text-transform:uppercase;display:inline-block;padding:12px 0;
+  color:var(--body);text-decoration:none;font-weight:500;
+  font-size:15px;display:inline-flex;align-items:center;min-height:44px;padding:0;
 }
-.ig-link:hover{text-decoration:underline}
+.ig-link:hover{color:#fff;text-decoration:underline}
 @media (min-width:1024px){
   .foot-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:40px}
   .foot-lines{margin-top:0;text-align:right;align-items:flex-end}
 }
 
 /* ---------- sticky pill (mobile) ---------- */
+.pill-scrim{
+  position:fixed;left:0;right:0;bottom:0;z-index:49;pointer-events:none;
+  height:calc(96px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,0));
+  opacity:0;visibility:hidden;
+  transition:opacity 280ms var(--ease),visibility 0s 280ms;
+}
 .pill{
   position:fixed;z-index:50;
-  left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));
-  bottom:calc(16px + env(safe-area-inset-bottom));
-  transform:translateY(calc(100% + 32px));opacity:0;visibility:hidden;
-  transition:transform 220ms cubic-bezier(.4,0,1,1),opacity 220ms,visibility 0s 220ms;
+  left:16px;right:16px;max-width:358px;margin-inline:auto;
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  opacity:0;visibility:hidden;transform:translateY(24px);
+  transition:transform 280ms var(--ease),opacity 280ms var(--ease),visibility 0s 280ms;
 }
-.pill.show{transform:none;opacity:1;visibility:visible;
-  transition:transform 350ms var(--ease-out),opacity 350ms,visibility 0s}
-.pill .cta{width:100%;min-height:52px;justify-content:space-between;box-shadow:0 12px 34px rgba(0,0,0,.55)}
-@media (min-width:768px){.pill{display:none}}
-@media (max-width:767px){body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
+body.sticky-on .pill,body.sticky-on .pill-scrim{
+  opacity:1;visibility:visible;transform:none;
+  transition:transform 280ms var(--ease),opacity 280ms var(--ease),visibility 0s;
+}
+body.modal-open .pill,body.modal-open .pill-scrim{opacity:0;visibility:hidden}
+.pill .cta{width:100%;height:52px;min-height:52px;justify-content:space-between;
+  box-shadow:0 8px 24px rgba(0,0,0,.6);font-size:17px}
+.pill .cta .disc{width:36px;height:36px}
+@media (min-width:1024px){.pill,.pill-scrim{display:none}}
 
 /* ---------- header nav ---------- */
-.head-nav{margin-left:auto;display:flex;align-items:center;gap:22px}
-.head-nav a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:10px 0;white-space:nowrap}
-.head-nav a:hover{color:var(--violet)}
-@media (max-width:480px){.head-nav{gap:15px}.head-nav a{font-size:11px;letter-spacing:.12em}}
+.head-nav{margin-left:auto;display:flex;align-items:center;gap:10px}
+.head-nav a{color:var(--body);text-decoration:none;font-size:15px;font-weight:600;
+  min-height:44px;padding:0 12px;display:inline-flex;align-items:center;white-space:nowrap}
+.head-nav a:hover{color:#fff}
 
-/* ---------- request-your-bar form ---------- */
-.req-lead{margin-top:24px;max-width:46ch;text-transform:uppercase;letter-spacing:.03em;font-size:15px;line-height:1.65;color:rgba(255,255,255,.92)}
-.bar-form{margin-top:44px;display:flex;flex-direction:column;gap:16px;max-width:560px;position:relative;z-index:1}
-.field{display:flex;flex-direction:column;gap:9px}
-.field span{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#fff}
-.field input{background:var(--card);border:1px solid var(--hair);border-radius:16px;padding:16px 18px;color:#fff;font-family:var(--text);font-size:17px;width:100%;-webkit-appearance:none;appearance:none}
+/* ---------- forms ---------- */
+.req-lead{margin-top:16px;max-width:44ch}
+.bar-form{margin-top:32px;display:flex;flex-direction:column;gap:16px;max-width:560px;position:relative;z-index:1}
+.field{display:flex;flex-direction:column;gap:8px}
+.field span{font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--body)}
+.field input{background:#000;border:1px solid rgba(255,255,255,.18);border-radius:16px;
+  height:56px;padding:0 16px;color:#fff;font-family:var(--text-f);font-size:17px;width:100%;
+  -webkit-appearance:none;appearance:none}
 .field input::placeholder{color:var(--muted)}
-.field input:focus{border-color:var(--violet)}
-.bar-submit{justify-content:space-between;width:100%;border:none;cursor:pointer}
+.field input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(123,97,255,.35)}
+.bar-submit{justify-content:center;width:100%;border:none;cursor:pointer;font-size:16px;padding:0 24px}
+.bar-submit .disc{display:none}
+#barForm .bar-submit{margin-top:8px}
 @media (min-width:1024px){
-  .bar-form{flex-direction:row;align-items:flex-end;max-width:860px}
-  .field{flex:1}
-  .bar-submit{width:auto;flex:none}
+  #request .wrap{display:grid;grid-template-columns:5fr 6fr;gap:64px;align-items:start}
+  .bar-form{max-width:480px;margin-top:0}
+  #barForm .bar-submit{width:200px}
   .bar-error{position:absolute;left:0;bottom:-32px}
 }
 .bar-error{color:#FF9A8A}
 .bar-error a{color:#FF9A8A}
 .bar-done{margin-top:44px;position:relative;z-index:1}
-.bar-done .lead{text-transform:uppercase;letter-spacing:.03em;font-size:16px;line-height:1.6;color:#fff;max-width:44ch}
+.bar-done .lead{font-size:16px;line-height:1.55;color:var(--live);max-width:44ch}
+.bar-done .lead::before{
+  content:"✓";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;
+  background:var(--live);color:#000;font-size:12px;font-weight:800;margin-right:10px;vertical-align:-4px;
+}
 [hidden]{display:none!important}
 
 /* ---------- footer legal ---------- */
@@ -426,42 +492,101 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 .foot-legal a:hover{color:#fff;text-decoration:underline}
 
 /* ---------- scenarios (where next) ---------- */
-.scen-stage{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:4/3;background:var(--card)}
-@media (min-width:1024px){.scen-stage{aspect-ratio:16/8}}
+.scen-stage{position:relative;border-radius:0;overflow:hidden;aspect-ratio:4/5;background:var(--card);
+  margin-inline:-20px;border-top:1px solid var(--hairline-soft);border-bottom:1px solid var(--hairline-soft)}
+@media (min-width:600px){.scen-stage{margin-inline:-32px}}
+@media (min-width:1024px){.scen-stage{margin-inline:0;aspect-ratio:16/9;border-radius:24px;border:1px solid var(--hairline)}}
 .scen-slide{position:absolute;inset:0;opacity:0;transition:opacity 900ms var(--ease-out);pointer-events:none}
 .scen-slide.on{opacity:1;pointer-events:auto}
 .scen-slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02)}
 .scen-slide.on img{animation:scenZoom 5200ms linear both}
 @keyframes scenZoom{from{transform:scale(1.02)}to{transform:scale(1.1)}}
-.scen-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.74) 100%)}
+.scen-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(0,0,0,.8) 100%)}
 .scen-cap{position:absolute;left:22px;right:22px;bottom:20px;z-index:1;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 @media (min-width:1024px){.scen-cap{left:38px;bottom:34px}}
 .scen-h{font-size:clamp(30px,7.5vw,56px);letter-spacing:-.03em;line-height:.95;color:#fff}
-.scen-live{display:inline-flex;align-items:center;gap:8px;background:#2faf86;color:#06130d;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
+.scen-live{display:inline-flex;align-items:center;gap:8px;background:var(--live);color:#06130d;font-weight:800;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px}
 .scen-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#06130d}
-.scen-tabs{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
-.scen-tab{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--hair);
-  color:rgba(255,255,255,.78);border-radius:999px;padding:11px 18px;cursor:pointer;min-height:44px;
-  font-family:var(--text);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.scen-tabs{margin:16px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;
+  scroll-snap-type:x proximity;scroll-padding-inline:20px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);
+  mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+@media (min-width:600px){.scen-tabs{margin-inline:-32px;padding:0 32px;scroll-padding-inline:32px}}
+.scen-tabs::-webkit-scrollbar{display:none}
+.scen-tab{flex:none;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--hairline-strong);
+  color:var(--body);border-radius:999px;padding:0 18px;cursor:pointer;height:44px;scroll-snap-align:start;white-space:nowrap;
+  font-family:var(--text-f);font-size:15px;font-weight:600}
 .scen-tab:hover{border-color:rgba(255,255,255,.5);color:#fff}
 .scen-tab.on{background:#fff;color:var(--ink);border-color:#fff}
-.scen-tab .scen-dot{width:7px;height:7px;border-radius:50%;background:#2faf86;flex:none}
-.scen-note{margin-top:20px;letter-spacing:.16em;text-transform:uppercase}
+.scen-tab .scen-dot{width:7px;height:7px;border-radius:50%;background:var(--live);flex:none}
+@media (min-width:1024px){
+  .scen-tabs{margin:24px 0 0;padding:0;flex-wrap:wrap;justify-content:center;overflow:visible;
+    -webkit-mask-image:none;mask-image:none}
+}
+.scen-note{margin-top:20px}
+
+/* ---------- opening alerts hook ---------- */
+.alerts-sec{padding-top:0;padding-bottom:72px}
+@media (min-width:1024px){.alerts-sec{padding-bottom:120px}}
+.alert-card{border:1px solid var(--hairline);border-radius:24px;padding:24px;background:var(--card)}
+@media (min-width:1024px){.alert-card{padding:40px;max-width:880px;margin:0 auto}}
+.alert-h{font-family:var(--text-f);font-size:26px;font-weight:800;letter-spacing:-.015em;line-height:1.15;color:#fff;margin-top:14px;text-wrap:balance}
+@media (min-width:1024px){.alert-h{font-size:32px}}
+.alert-lead{margin-top:16px;max-width:48ch}
+.alert-form{margin-top:24px;display:flex;flex-direction:column;gap:12px;max-width:560px}
+@media (min-width:1024px){
+  .alert-form{flex-direction:row;align-items:flex-end;max-width:860px}
+  .alert-form .field{flex:1}
+  .alert-form .bar-submit{width:auto;flex:none}
+}
+.alert-card .bar-done{margin-top:24px}
+
+/* ---------- enter the room modal ---------- */
+.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:end center;padding:0}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-card{position:relative;width:100%;max-width:440px;background:var(--card);
+  border:1px solid var(--hairline);border-bottom:0;border-radius:28px 28px 0 0;
+  padding:20px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height:92svh;overflow-y:auto;
+  animation:sheetUp 320ms var(--ease)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.modal-card::before{
+  content:"";display:block;width:36px;height:4px;border-radius:2px;
+  background:rgba(255,255,255,.28);margin:0 auto 16px;
+}
+@media (min-width:1024px){
+  .modal{place-items:center;padding:18px}
+  .modal-card{border-bottom:1px solid var(--hairline);border-radius:28px;padding:32px;
+    animation:dlgIn 220ms var(--ease)}
+  .modal-card::before{display:none}
+}
+@keyframes dlgIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.modal-x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--hairline);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.modal-x svg{width:17px;height:17px}
+.modal-h{font-family:var(--text-f);font-size:26px;font-weight:800;letter-spacing:-.015em;line-height:1.15;color:#fff;margin-top:14px}
+.modal-lead{margin-top:14px;font-size:16px;line-height:1.55;color:var(--body)}
+.modal-form{margin-top:24px;display:flex;flex-direction:column;gap:16px}
+.modal-form .bar-submit{width:100%}
+.modal-card .bar-done{margin-top:24px}
+body.modal-open{overflow:hidden}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .hero .mark-draw circle.ring,.hero .mark-draw .gA,.hero .mark-draw .gB,
-  .hero .mark-draw .lensfill,.hero [data-in]{animation:none;stroke-dashoffset:0;opacity:1;transform:none}
-  .hero .mark-draw circle.ring{transform:rotate(-90deg)}
-  .hero::before{animation:none;transform:none}
-  .js .reveal{transform:none;transition:opacity 200ms linear;transition-delay:0s}
+  .hero [data-in],.hero-side{animation:none}
+  .glow{animation:none}
+  .live-dot{animation:none}
+  .hp-tab.on .hp-fill{animation:none;transform:scaleX(1)}
+  .hp-screen,.scen-slide{transition:opacity 150ms linear;transform:none}
+  .scen-slide.on img{animation:none;transform:none}
+  .js .reveal{transform:none;transition:opacity 150ms linear;transition-delay:0s}
   .cta,.cta .disc svg{transition:none}
   .cta:hover,.cta:active{transform:none}
-  .dot::after{animation:none;transform:scale(1.8);opacity:.3}
-  .pill,.pill.show{transform:none;transition:opacity 150ms linear,visibility 0s}
-  .hp-screen,.scen-slide{transition:none}
-  .scen-slide.on img{animation:none;transform:none}
+  .hp-app .a-dotlive{animation:none}
+  .pill,.pill-scrim{transform:none;transition:opacity 150ms linear,visibility 0s}
+  body.sticky-on .pill{transform:none}
+  .modal-card{animation:none}
 }
 </style>
 <body>
@@ -469,12 +594,11 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 
 <!-- ================= HERO ================= -->
 <header class="hero">
-  <img class="hero-ghost" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
   <div class="wrap">
     <nav>
       <a class="lockup" href="landing.html" aria-label="Overlap home">
         <img class="mark" src="assets/logo-two-squares.png" width="38" height="38" alt="Overlap">
-        <span class="wordmark">OVERLAP</span>
+        <span class="wordmark">Overlap</span>
       </a>
       <div class="head-nav">
         <a href="bars.html">For Bars</a>
@@ -484,82 +608,202 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     <div class="hero-main">
       <div class="hero-grid">
         <div class="hero-text">
-          <p class="kicker on-grad" data-in style="--i:0">Dating apps, but in real life.</p>
+          <p class="kicker" data-in style="--i:0">Dating apps, but in real life.</p>
           <h1 class="display h1">
-            <span data-in style="--i:0">See</span>
-            <span data-in style="--i:1">Who's</span>
-            <span data-in style="--i:2">Here.</span>
+            <span data-in style="--i:1">See Who's</span>
+            <span class="grad-word" data-in style="--i:2">Here.</span>
           </h1>
-          <p class="sub" data-in>Scan the QR. See who's single in the room right now. Wave. Match. Say hi.</p>
-          <a class="cta" id="heroCta" href="#" data-enter-room data-in>Enter the room
-            <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+          <p class="lead sub" data-in style="--i:3">Scan the sign. See who's single and here right now.</p>
+          <a class="cta" id="heroCta" href="#" data-enter-room data-in style="--i:4">Enter the room
+            <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
           </a>
+          <p class="live-chip" data-in style="--i:5"><span class="live-dot"></span>Live in Boston now</p>
         </div>
         <div class="hero-side">
-          <div class="phone-wrap">
-          <div class="phone" id="heroPhone">
-            <div class="notch"></div>
-            <div class="hp-box">
-              <div class="hp-screen on">
-                <div class="hp-head"><span class="hp-title">Boston</span><span class="hp-live"><span class="hp-pipdot"></span>Live now</span></div>
-                <div class="hp-subrow"><span class="hp-left"><span class="hp-pipdot"></span>12 here now</span><span class="hp-left">Room closes in 23:41</span></div>
-                <div class="hp-pcard">
-                  <div class="hp-photo" style="background-image:url('assets/people/maya.jpg')"><span class="hp-pinfo"><span class="hp-pname">Maya</span><br><span class="hp-pdrink">My go-to drink order: espresso martini</span></span></div>
-                  <div class="hp-pfoot"><span class="hp-wavebtn">Wave</span></div>
+          <div class="phone-stage">
+            <div class="glow" aria-hidden="true"></div>
+            <div class="phone-tilt">
+              <div class="phone-frame">
+                <div class="phone-bezel">
+                  <div class="phone-screen" id="heroPhone">
+                    <div class="hp-box">
+                      <!-- SCREEN 1: Room (the real app room, v2.html) -->
+                      <div class="hp-screen on">
+                        <div class="hp-app">
+                          <div class="a-pane">
+                            <div>
+                              <div class="a-venue">Boston</div>
+                              <div class="a-feed"><span class="a-dotlive"></span><span>Live now · 12 in the room</span><span class="a-cd">23:41</span></div>
+                            </div>
+                            <div class="a-scroll" style="margin-top:8px">
+                              <span class="a-liketeaser">💜 3 people liked you here. Wave back to find out who</span>
+                              <div class="a-sect">Here now</div>
+                              <div class="a-pcard">
+                                <div class="a-phwrap">
+                                  <img class="a-ph" src="assets/people/maya.jpg" alt="">
+                                  <span class="a-kebab">⋯</span>
+                                  <div class="a-pscrim"><div class="a-nm">Maya</div><div class="a-pdrink">💘 Espresso martini</div></div>
+                                </div>
+                                <div class="a-pbody">
+                                  <p class="a-prompt">Out with friends, and off my phone the second you say hi in person.</p>
+                                  <div class="a-actions"><span class="a-btn">Wave 👋</span><span class="a-btn ghost">Pass</span></div>
+                                </div>
+                              </div>
+                              <div class="a-sect">Waiting</div>
+                              <div class="a-wrow">
+                                <img class="a-wthumb" src="assets/people/lena.jpg" alt="">
+                                <span class="a-wname">Lena</span>
+                                <span class="a-wstate">Waved ✓</span>
+                                <span class="a-wchev">›</span>
+                              </div>
+                              <div class="a-leavewrap"><span class="a-textbtn">Leave room</span></div>
+                            </div>
+                          </div>
+                          <div class="a-tabbar"><div class="a-tabs">
+                            <span class="a-tabbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></span>
+                          </div></div>
+                        </div>
+                      </div>
+                      <!-- SCREEN 2: Liked you (anonymous, as the app renders it) -->
+                      <div class="hp-screen">
+                        <div class="hp-app">
+                          <div class="a-pane">
+                            <h2 class="a-h2">Liked you</h2>
+                            <div class="a-scroll" style="margin-top:6px">
+                              <p class="a-likehead">Someone liked you here</p>
+                              <p class="a-muted" style="margin-top:8px">Like people who are in the room. If one of them liked you, you’ll both know when you match.</p>
+                              <div class="a-likesgrid">
+                                <div class="a-likecard"><div class="a-lheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+                                <div class="a-likecard"><div class="a-lheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+                                <div class="a-likecard"><div class="a-lheart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+                              </div>
+                              <p class="a-muted small a-center" style="margin-top:14px">You’ll only find out who liked you if you like them back. Then it’s a match.</p>
+                            </div>
+                          </div>
+                          <div class="a-tabbar"><div class="a-tabs">
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></span>
+                            <span class="a-tabbtn on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></span>
+                          </div></div>
+                        </div>
+                      </div>
+                      <!-- SCREEN 3: Matches -->
+                      <div class="hp-screen">
+                        <div class="hp-app">
+                          <div class="a-pane">
+                            <h2 class="a-h2">Matches</h2>
+                            <p class="a-muted small">Matches never expire, and neither does the chat.</p>
+                            <div class="a-scroll" style="margin-top:6px">
+                              <div class="a-mgrid">
+                                <span class="a-mtile"><img src="assets/people/maya.jpg" alt=""><span class="a-mubadge">2</span><span class="a-mname">Maya</span></span>
+                                <span class="a-mtile"><img src="assets/people/lena.jpg" alt=""><span class="a-mubadge">1</span><span class="a-mname">Lena</span></span>
+                                <span class="a-mtile"><img src="assets/people/rohan.jpg" alt=""><span class="a-mname">Rohan</span></span>
+                                <span class="a-mtile"><img src="assets/people/mei.jpg" alt=""><span class="a-mname">Mei</span></span>
+                                <span class="a-mtile"><img src="assets/people/kian.jpg" alt=""><span class="a-mname">Kian</span></span>
+                                <span class="a-mtile"><img src="assets/people/ren.jpg" alt=""><span class="a-mname">Ren</span></span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="a-tabbar"><div class="a-tabs">
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></span>
+                          </div></div>
+                        </div>
+                      </div>
+                      <!-- SCREEN 4: Profile (your profile tab, as the app renders it) -->
+                      <div class="hp-screen">
+                        <div class="hp-app">
+                          <div class="a-pane">
+                            <h2 class="a-h2">Your profile</h2>
+                            <div class="a-scroll" style="margin-top:6px">
+                              <div class="a-pcard">
+                                <img class="a-ph" src="assets/people/maya.jpg" alt="">
+                                <div class="a-pbody">
+                                  <span class="a-nm">Maya</span>
+                                  <p class="a-prompt">Out with friends, and off my phone the second you say hi in person.</p>
+                                  <div><span class="a-chip">💘 Espresso martini</span><span class="a-chip">Woman</span><span class="a-chip">Interested in men</span></div>
+                                  <div class="a-igline"><span class="a-igic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="0.8" fill="currentColor" stroke="none"/></svg></span> <a href="#" onclick="return false">@maya.r</a></div>
+                                  <div class="a-actions"><span class="a-btn">Edit profile</span></div>
+                                </div>
+                              </div>
+                              <div style="text-align:center;margin:30px 0 6px"><span class="a-textbtn" style="color:#ff8a7a">Delete account</span></div>
+                            </div>
+                          </div>
+                          <div class="a-tabbar"><div class="a-tabs">
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.8" r="2.3"/></svg><span>Room</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Liked</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/></svg><span>Matches</span><span class="a-tabbadge">3</span></span>
+                            <span class="a-tabbtn on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.5c1.2-3.2 3.8-4.8 7-4.8s5.8 1.6 7 4.8"/></svg><span>Profile</span></span>
+                          </div></div>
+                        </div>
+                      </div>
+                      <!-- SCREEN 5: Chat (the app's bottom sheet over Matches) -->
+                      <div class="hp-screen">
+                        <div class="hp-app">
+                          <div class="a-pane">
+                            <h2 class="a-h2">Matches</h2>
+                            <p class="a-muted small">Matches never expire, and neither does the chat.</p>
+                            <div class="a-scroll" style="margin-top:6px">
+                              <div class="a-mgrid">
+                                <span class="a-mtile"><img src="assets/people/maya.jpg" alt=""><span class="a-mubadge">2</span><span class="a-mname">Maya</span></span>
+                                <span class="a-mtile"><img src="assets/people/lena.jpg" alt=""><span class="a-mubadge">1</span><span class="a-mname">Lena</span></span>
+                                <span class="a-mtile"><img src="assets/people/rohan.jpg" alt=""><span class="a-mname">Rohan</span></span>
+                                <span class="a-mtile"><img src="assets/people/mei.jpg" alt=""><span class="a-mname">Mei</span></span>
+                                <span class="a-mtile"><img src="assets/people/kian.jpg" alt=""><span class="a-mname">Kian</span></span>
+                                <span class="a-mtile"><img src="assets/people/ren.jpg" alt=""><span class="a-mname">Ren</span></span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="a-backdrop"></div>
+                          <div class="a-sheet">
+                            <div class="a-chathead">
+                              <div class="a-chatwho">
+                                <img class="a-chatava" src="assets/people/maya.jpg" alt="">
+                                <div>
+                                  <h2>Maya</h2>
+                                  <div class="a-chatig"><a href="#" onclick="return false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="0.8" fill="currentColor" stroke="none"/></svg> @maya.r</a></div>
+                                </div>
+                              </div>
+                              <span class="a-kebab2">⋯</span>
+                            </div>
+                            <div class="a-chatmsgs">
+                              <div class="a-msg">Hey! We matched 👋</div>
+                              <div class="a-msg me">Hi! I think I just saw you by the bar</div>
+                              <div class="a-msg">You did. Come say hi in person</div>
+                              <div class="a-msg me">On my way</div>
+                            </div>
+                            <div class="a-chatchips">
+                              <span class="a-chatchip">Want to grab a drink?</span>
+                              <span class="a-chatchip">Where are you sitting?</span>
+                              <span class="a-chatchip">What are you drinking?</span>
+                            </div>
+                            <div class="a-chatrow">
+                              <span class="a-chatin">Say hi…</span>
+                              <span class="a-sendbtn">Send</span>
+                            </div>
+                            <span class="a-closebtn">Close</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="hp-pcard">
-                  <div class="hp-photo" style="background-image:url('assets/people/lena.jpg')"><span class="hp-pinfo"><span class="hp-pname">Lena</span><br><span class="hp-pdrink">My go-to drink order: aperol spritz</span></span></div>
-                  <div class="hp-pfoot"><span class="hp-wavedbtn">Waved &#10003;</span></div>
-                </div>
-                <div class="hp-tabs"><span class="act">Room</span><span>Liked<span class="hp-tbadge">2</span></span><span>Matches</span><span>Profile</span></div>
-              </div>
-              <div class="hp-screen">
-                <div class="hp-head"><span class="hp-title">Liked you</span><span class="hp-new">3 new</span></div>
-                <p class="hp-count">Anonymous until you wave back</p>
-                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/mei.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/kian.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
-                <div class="hp-card"><span class="hp-avaimg hp-blurimg" style="background-image:url('assets/people/ren.jpg')"></span><span class="hp-who"><span class="hp-mask" style="display:block"></span><span class="hp-mask sm" style="display:block"></span></span><span class="hp-wave">Wave</span></div>
-                <p class="hp-note"><b>Someone here likes you.</b> They stay anonymous until you wave back. Match, and you both see everything.</p>
-                <div class="hp-tabs"><span>Room</span><span class="act">Liked</span><span>Matches</span><span>Profile</span></div>
-              </div>
-              <div class="hp-screen">
-                <div class="hp-head"><span class="hp-title">Matches</span></div>
-                <p class="hp-count">6 matches · say hi in person</p>
-                <div class="hp-grid">
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/maya.jpg')"></span><span class="hp-badge">2</span><span class="hp-tname">Maya</span></div>
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/lena.jpg')"></span><span class="hp-badge">1</span><span class="hp-tname">Lena</span></div>
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/rohan.jpg')"></span><span class="hp-tname">Rohan</span></div>
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/mei.jpg')"></span><span class="hp-tname">Mei</span></div>
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/kian.jpg')"></span><span class="hp-tname">Kian</span></div>
-                  <div class="hp-tile"><span class="hp-tphoto" style="background-image:url('assets/people/ren.jpg')"></span><span class="hp-tname">Ren</span></div>
-                </div>
-                <div class="hp-tabs"><span>Room</span><span>Liked</span><span class="act">Matches</span><span>Profile</span></div>
-              </div>
-              <div class="hp-screen">
-                <div class="hp-banner" style="background-image:url('assets/people/maya.jpg')"><span class="hp-pinfo"><span class="hp-pname" style="font-size:17px">Maya, 24</span><span class="hp-matchpill">Matched</span><br><span class="hp-pdrink">Here now · Boston</span></span></div>
-                <div class="hp-igrow"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg><span class="hp-ighandle">@maya.r</span><span class="hp-igsub">Instagram</span></div>
-                <div class="hp-prompt"><p class="hp-plabel">My go-to drink order</p><p class="hp-ptext">Espresso martini</p></div>
-                <p class="hp-bio">Out with friends, and off my phone the second you say hi in person.</p>
-                <div class="hp-tabs"><span>Room</span><span>Liked</span><span>Matches</span><span class="act">Profile</span></div>
-              </div>
-              <div class="hp-screen">
-                <div class="hp-head"><span class="hp-avaimg sm" style="background-image:url('assets/people/maya.jpg')"></span><span class="hp-who"><span class="hp-name">Maya</span><br><span class="hp-sub">@maya.r</span></span><span class="hp-live"><span class="hp-pipdot"></span>Here now</span></div>
-                <div class="hp-bub in">Hey! We matched &#128075;</div>
-                <div class="hp-bub out">Hi! I think I just saw you by the bar</div>
-                <div class="hp-bub in">You did. Come say hi in person</div>
-                <div class="hp-bub out">On my way</div>
-                <div class="hp-input"><span>Message Maya</span><span class="hp-send"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div>
               </div>
             </div>
+            <div class="hp-switch" role="tablist" aria-label="App screens" style="--cycle-ms:3800ms">
+              <button type="button" class="hp-tab on" data-go="0" role="tab" aria-selected="true" aria-label="Room screen"><span class="hp-bar"><span class="hp-fill"></span></span><span class="hp-lab">Room</span></button>
+              <button type="button" class="hp-tab" data-go="1" role="tab" aria-selected="false" aria-label="Liked screen"><span class="hp-bar"><span class="hp-fill"></span></span><span class="hp-lab">Liked</span></button>
+              <button type="button" class="hp-tab" data-go="2" role="tab" aria-selected="false" aria-label="Matches screen"><span class="hp-bar"><span class="hp-fill"></span></span><span class="hp-lab">Matches</span></button>
+              <button type="button" class="hp-tab" data-go="3" role="tab" aria-selected="false" aria-label="Profile screen"><span class="hp-bar"><span class="hp-fill"></span></span><span class="hp-lab">Profile</span></button>
+              <button type="button" class="hp-tab" data-go="4" role="tab" aria-selected="false" aria-label="Chat screen"><span class="hp-bar"><span class="hp-fill"></span></span><span class="hp-lab">Chat</span></button>
+            </div>
           </div>
-          <div class="hp-dots" role="tablist" aria-label="App screens">
-            <button type="button" class="hp-tab on" data-go="0" role="tab" aria-selected="true"><span class="hp-pip"></span>Room</button>
-            <button type="button" class="hp-tab" data-go="1" role="tab" aria-selected="false"><span class="hp-pip"></span>Liked</button>
-            <button type="button" class="hp-tab" data-go="2" role="tab" aria-selected="false"><span class="hp-pip"></span>Matches</button>
-            <button type="button" class="hp-tab" data-go="3" role="tab" aria-selected="false"><span class="hp-pip"></span>Profile</button>
-            <button type="button" class="hp-tab" data-go="4" role="tab" aria-selected="false"><span class="hp-pip"></span>Chat</button>
-          </div>
-        </div>
         </div>
       </div>
     </div>
@@ -577,42 +821,31 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       <div class="step reveal" style="--i:0">
         <div class="num">01</div>
         <div>
-          <h3 class="display h3">Scan.
-            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
-          </h3>
+          <h3 class="h3">Scan.</h3>
           <p>Find the QR at the bar. No download. Just your camera.</p>
         </div>
       </div>
       <div class="step reveal" style="--i:1">
         <div class="num">02</div>
         <div>
-          <h3 class="display h3">See who's here.
-            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
-          </h3>
+          <h3 class="h3">See who's here.</h3>
           <p>Every single in the room, right now.</p>
         </div>
       </div>
       <div class="step reveal" style="--i:2">
         <div class="num">03</div>
         <div>
-          <h3 class="display h3">Wave.
-            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
-          </h3>
+          <h3 class="h3">Wave.</h3>
           <p>See someone? Wave. They wave back? Match.</p>
         </div>
       </div>
       <div class="step reveal" style="--i:3">
         <div class="num">04</div>
         <div>
-          <h3 class="display h3">Meet.
-            <img class="mini" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
-          </h3>
+          <h3 class="h3">Meet.</h3>
           <p>Swap Instagrams. Look up. Say hi.</p>
         </div>
       </div>
-    </div>
-    <div class="steps-cap reveal" style="--i:4">
-      <img class="mark" src="assets/logo-two-squares.png" width="46" height="46" alt="Overlap">
     </div>
   </div>
 </section>
@@ -620,9 +853,9 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 <!-- ================= OPENING ALERTS ================= -->
 <section class="black alerts-sec" id="alerts">
   <div class="wrap">
-    <div class="alert-card reveal">
+    <div class="alert-card reveal" data-no-sticky>
       <p class="kicker">Opening alerts</p>
-      <h2 class="display alert-h">Get the text when<br>a room opens.</h2>
+      <h2 class="alert-h">Get the text when a room opens.</h2>
       <p class="lead alert-lead">Add your phone number to be alerted of events near you. When a room opens at a bar near you, we text you. That is the whole deal.</p>
       <form class="alert-form" id="alertForm" novalidate>
         <label class="field"><span>Phone number</span>
@@ -644,30 +877,28 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 </section>
 
 <!-- ================= WHY IT'S DIFFERENT ================= -->
-<section class="grad pad">
+<section class="why-sec pad">
   <div class="wrap">
-    <div class="diff-grid">
-      <div class="sec-head diff-head reveal">
-        <p class="kicker on-grad">Why Overlap</p>
-        <h2 class="display h2">No swiping.<br>No ghosting.<br>No catfish.<br>Just people.</h2>
+    <div class="sec-head reveal">
+      <p class="kicker">Why it's different</p>
+      <h2 class="display h2">No swiping.<br>No ghosting.<br>No catfish.<br>Just people.</h2>
+    </div>
+    <div class="cards">
+      <div class="glass reveal" style="--i:0">
+        <h3 class="h3">No swiping.</h3>
+        <p>The room is the feed. Everyone you see is here.</p>
       </div>
-      <div class="cards">
-        <div class="glass reveal" style="--i:0">
-          <h3 class="display h3">No swiping.</h3>
-          <p>The room is the feed. Everyone you see is here.</p>
-        </div>
-        <div class="glass reveal" style="--i:1">
-          <h3 class="display h3">0% ghosting.</h3>
-          <p>Matches and chat stay open 24 hours. Then they're gone. So say something.</p>
-        </div>
-        <div class="glass reveal" style="--i:2">
-          <h3 class="display h3">Everyone's verified.</h3>
-          <p>Real faces. Real people. No catfish.</p>
-        </div>
-        <div class="glass reveal" style="--i:3">
-          <h3 class="display h3">Meet your match. Not your pen pal.</h3>
-          <p>They're across the room, not across a screen.</p>
-        </div>
+      <div class="glass reveal" style="--i:1">
+        <h3 class="h3"><span class="grad-word">0%</span> ghosting.</h3>
+        <p>Matches and chat stay open 24 hours. Then they're gone. So say something.</p>
+      </div>
+      <div class="glass reveal" style="--i:2">
+        <h3 class="h3">Everyone's verified.</h3>
+        <p>Real faces. Real people. No catfish.</p>
+      </div>
+      <div class="glass reveal" style="--i:3">
+        <h3 class="h3">Meet your match. Not your pen pal.</h3>
+        <p>They're across the room, not across a screen.</p>
       </div>
     </div>
   </div>
@@ -717,7 +948,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 </section>
 
 <!-- ================= REQUEST YOUR BAR ================= -->
-<section class="black pad-lg venue" id="request">
+<section class="black pad venue" id="request" data-no-sticky>
   <div class="wrap">
     <div class="reveal">
       <p class="kicker">Request your bar</p>
@@ -740,16 +971,15 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       <p class="lead">You're on the list. We'll bring Overlap to <span data-city>your city</span> bars soon.</p>
     </div>
   </div>
-  <img class="venue-mark" src="assets/logo-two-squares.png" alt="" aria-hidden="true">
 </section>
 
 <!-- ================= FINAL CTA ================= -->
-<section class="grad pad-lg final" id="finalCta">
+<section class="final" id="finalCta" data-no-sticky>
   <div class="wrap">
     <div class="reveal">
       <img class="mark" src="assets/logo-two-squares.png" width="84" height="84" alt="Overlap">
     </div>
-    <h2 class="display h2 reveal" style="--i:1">Boston,<br>your move.</h2>
+    <h2 class="display reveal" style="--i:1">Boston,<br>your move.</h2>
     <p class="lead reveal" style="--i:2">Your person isn't on your phone. They're in the room.</p>
     <div class="reveal" style="--i:3">
       <a class="cta" href="#" data-enter-room>Make your move
@@ -760,11 +990,11 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
 </section>
 
 <!-- ================= FOOTER ================= -->
-<footer id="siteFooter">
+<footer id="siteFooter" data-no-sticky>
   <div class="wrap foot-flex">
     <a class="lockup" href="landing.html" aria-label="Overlap back to top">
       <img class="mark" src="assets/logo-two-squares.png" width="38" height="38" alt="Overlap">
-      <span class="wordmark">OVERLAP</span>
+      <span class="wordmark">Overlap</span>
     </a>
     <div class="foot-lines">
       <a class="ig-link" href="https://www.instagram.com/overlapboston/" target="_blank" rel="noopener">Follow the room @overlapboston</a>
@@ -784,7 +1014,7 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <p class="kicker">Enter the room</p>
-    <h3 class="display modal-h" id="roomModalTitle">Almost in.</h3>
+    <h3 class="modal-h" id="roomModalTitle">Almost in.</h3>
     <p class="modal-lead">The app opens soon. Drop your phone and email and we will text you the moment a room opens near you.</p>
     <form class="modal-form" id="roomForm" novalidate>
       <label class="field"><span>Phone number</span>
@@ -803,54 +1033,20 @@ footer{background:var(--black);padding-top:56px;padding-bottom:40px}
     </div>
   </div>
 </div>
-<style>
-/* ---------- opening alerts hook ---------- */
-.alerts-sec{padding-top:8px;padding-bottom:72px}
-@media (min-width:1024px){.alerts-sec{padding-top:8px;padding-bottom:110px}}
-.alert-card{border:1px solid var(--hair);border-radius:24px;padding:30px 24px;background:var(--card)}
-@media (min-width:1024px){.alert-card{padding:44px}}
-.alert-h{font-size:clamp(30px,7vw,46px);letter-spacing:-.03em;line-height:.95;margin-top:16px}
-.alert-lead{margin-top:16px;max-width:48ch}
-.alert-form{margin-top:30px;display:flex;flex-direction:column;gap:16px;max-width:560px}
-@media (min-width:1024px){
-  .alert-form{flex-direction:row;align-items:flex-end;max-width:860px}
-  .alert-form .field{flex:1}
-  .alert-form .bar-submit{width:auto;flex:none}
-}
-.alert-card .bar-done{margin-top:30px}
-
-/* ---------- enter the room modal ---------- */
-.modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px}
-.modal[hidden]{display:none}
-.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.modal-card{position:relative;width:100%;max-width:440px;background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:30px 24px 28px}
-@media (min-width:1024px){.modal-card{padding:38px 34px 32px}}
-.modal-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
-.modal-x svg{width:17px;height:17px}
-.modal-h{font-size:34px;letter-spacing:-.03em;line-height:.95;margin-top:14px}
-.modal-lead{margin-top:14px;font-size:15.5px;line-height:1.55;color:var(--body)}
-.modal-form{margin-top:24px;display:flex;flex-direction:column;gap:16px}
-.modal-form .bar-submit{width:100%}
-.modal-card .bar-done{margin-top:24px}
-body.modal-open{overflow:hidden}
-</style>
 
 <!-- sticky mobile CTA -->
-<div class="pill" id="stickyPill">
-  <a class="cta" href="#" data-enter-room>Enter the room
+<div class="pill-scrim" aria-hidden="true"></div>
+<div class="pill" id="stickyPill" aria-hidden="true">
+  <a class="cta" href="#" data-enter-room tabindex="-1">Enter the room
     <span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
   </a>
 </div>
 
-<style>.hero::before{animation-play-state:var(--drift-play,running)}</style>
 <script>
 (function () {
   var revealEls = document.querySelectorAll('.reveal');
   var pill = document.getElementById('stickyPill');
   var heroCta = document.getElementById('heroCta');
-  var finalCta = document.getElementById('finalCta');
-  var footer = document.getElementById('siteFooter');
-  var hero = document.querySelector('.hero');
 
   if (!('IntersectionObserver' in window)) {
     revealEls.forEach(function (el) { el.classList.add('is-in'); });
@@ -865,42 +1061,56 @@ body.modal-open{overflow:hidden}
         revealIO.unobserve(en.target);
       }
     });
-  }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
   revealEls.forEach(function (el) { revealIO.observe(el); });
 
-  /* Sticky pill: appears once the hero CTA scrolls off the top,
-     hides again over the final CTA and footer. */
-  var heroCtaPast = false;
-  var endVisible = false;
-  function updatePill() {
-    if (pill) pill.classList.toggle('show', heroCtaPast && !endVisible);
+  /* Sticky pill: shows once the hero CTA has scrolled past, hides over
+     sections that carry their own CTA or form (data-no-sticky), while a
+     form field has focus, and while the modal is open (CSS handles the
+     modal case). No body padding compensation: the pill is gone before
+     the page end. */
+  var pillPast = false;
+  var pillFocus = false;
+  var pillBlockers = new Set();
+  function updPill() {
+    var on = pillPast && !pillFocus && pillBlockers.size === 0;
+    document.body.classList.toggle('sticky-on', on);
+    if (pill) {
+      pill.setAttribute('aria-hidden', on ? 'false' : 'true');
+      var a = pill.querySelector('a');
+      if (a) a.tabIndex = on ? 0 : -1;
+    }
   }
   if (heroCta) {
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        heroCtaPast = !en.isIntersecting && en.boundingClientRect.top < 0;
-        updatePill();
+        pillPast = !en.isIntersecting && en.boundingClientRect.top < 0;
+        updPill();
       });
     }, { threshold: 0 }).observe(heroCta);
   }
-  var endStates = new Map();
-  var endIO = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) { endStates.set(en.target, en.isIntersecting); });
-    endVisible = false;
-    endStates.forEach(function (v) { if (v) endVisible = true; });
-    updatePill();
-  }, { threshold: 0.05 });
-  if (finalCta) endIO.observe(finalCta);
-  if (footer) endIO.observe(footer);
-
-  /* Pause the hero gradient drift while the hero is offscreen */
-  if (hero) {
+  document.querySelectorAll('[data-no-sticky]').forEach(function (el) {
     new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        hero.style.setProperty('--drift-play', en.isIntersecting ? 'running' : 'paused');
+        if (en.intersectionRatio >= 0.2) pillBlockers.add(en.target);
+        else pillBlockers.delete(en.target);
+        updPill();
       });
-    }, { threshold: 0 }).observe(hero);
-  }
+    }, { threshold: [0, 0.2, 0.5] }).observe(el);
+  });
+  document.addEventListener('focusin', function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+      pillFocus = true;
+      updPill();
+    }
+  });
+  document.addEventListener('focusout', function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      pillFocus = !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+      updPill();
+    }, 50);
+  });
 })();
 </script>
 <script>
@@ -1046,7 +1256,18 @@ body.modal-open{overflow:hidden}
       slides.forEach(function (sl, k) { sl.classList.toggle('on', k === i); });
       tabs.forEach(function (t, k) {
         t.classList.toggle('on', k === i);
+        t.classList.toggle('done', k < i);
         if (t.getAttribute('role') === 'tab') t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        if (k === i && t.classList.contains('scen-tab')) {
+          /* Center the active chip inside the rail only. scrollIntoView
+             would also scroll the window (it fires on load, before the
+             section is anywhere near the viewport). */
+          var rail = t.parentNode;
+          if (rail && rail.scrollWidth > rail.clientWidth) {
+            var rr = rail.getBoundingClientRect(), tr = t.getBoundingClientRect();
+            rail.scrollBy({ left: tr.left - rr.left - (rr.width - tr.width) / 2, behavior: reduce ? 'auto' : 'smooth' });
+          }
+        }
       });
     }
     function start() { if (reduce || timer) return; timer = setInterval(function () { show(i + 1); }, ms); }
@@ -1066,7 +1287,7 @@ body.modal-open{overflow:hidden}
     show(i);
     start();
   }
-  cycler(document.getElementById('heroPhone') ? document.getElementById('heroPhone').closest('.phone-wrap') : null, '.hp-screen', '.hp-tab', 3800, 0);
+  cycler(document.getElementById('heroPhone') ? document.getElementById('heroPhone').closest('.phone-stage') : null, '.hp-screen', '.hp-tab', 3800, 0);
   cycler(document.getElementById('scen'), '.scen-slide', '.scen-tab', 4600, 2);
 })();
 </script>
